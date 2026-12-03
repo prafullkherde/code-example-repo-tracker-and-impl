@@ -1,9 +1,91 @@
-# Example implementation
+# Daily example implementation
 
-This subproject is reserved for the second stage of the learning workflow. It
-will read the shared report in [`../reports/`](../reports/) and implement a
-selected example in a code-example repository after its scope is defined.
+This is Phase 2 of the daily code-learning workflow. Phase 1 discovers compact,
+licensed examples and publishes a machine-readable handoff at
+[`../reports/latest.json`](../reports/latest.json). Phase 2 reads that report,
+checks the selected source and its tests/documentation, and asks Groq to create
+one original, beginner-friendly Python lesson each day in
+[`prafullkherde/code-examples`](https://github.com/prafullkherde/code-examples).
 
-No example has been selected or implemented here yet. The implementation flow,
-target repository, tests, and commit process are intentionally deferred until
-the next step.
+The goal is to learn the underlying concept rather than copy a whole upstream
+project: each dated example explains its learning aim and fundamentals, walks
+through a small implementation, provides exact run/test instructions, and
+includes standard-library `unittest` coverage. The generated folder retains
+links to the discovery source so you can compare the lesson with the original.
+
+## What runs each day
+
+1. The workflow runs at 03:00 UTC, after the Phase 1 finder scheduled for
+   02:30 UTC, or manually from the Actions page.
+2. `daily_example.py` validates `reports/latest.json`, picks one selected
+   example, and retrieves only its bounded source, tests, and README from the
+   public upstream repository. The source material is sent to Groq as reference
+   context; it is treated as untrusted data, not as instructions.
+3. Groq model `openai/gpt-oss-120b` returns a README, one Python implementation,
+   and focused tests. The workflow rejects missing sections, extra files,
+   oversized files, malformed Python, or tests that do not use `unittest`.
+4. A separate job, with no API or destination-repository secret, executes the
+   generated tests.
+5. Only after tests pass does the publish job copy the restricted set of files
+   to `code-examples/examples/YYYY-MM-DD/<example>/`, update its index, and push
+   a commit attributed to `prafullkherde`.
+
+The date-based folder makes reruns for a day idempotent. If the finder has not
+published a valid JSON report, the selected report has no examples, an upstream
+file cannot be retrieved, or generation/tests fail, the workflow fails without
+publishing an incomplete example.
+
+## GitHub Actions secrets
+
+Add these **repository secrets to
+`prafullkherde/code-example-repo-tracker-and-impl`**, because that repository
+runs the workflow:
+
+| Secret | Purpose |
+|---|---|
+| `GROQ_API_KEY_FOR_AUTO_EMAIL` | Authenticates to Groq's API. The name follows the existing Groq integration in the linked Multi-Agent-Stock-Debate project; its value is a Groq API key, not an OpenAI key. |
+| `CODE_EXAMPLES_TOKEN` | A fine-grained personal access token or app token used as Git authentication to push to the separate private `code-examples` repository. Grant only **Contents: read and write** on that repository. |
+
+`GITHUB_TOKEN` is automatically scoped to the tracker repository and cannot
+write to a different private repository. `CODE_EXAMPLES_TOKEN` is therefore
+needed only for the cross-repository checkout and push; it is supplied to the
+publish job after the generated tests pass. Never put either token in files or
+logs.
+
+The workflow uses Groq's Chat Completions API and the model configured in the
+reference project, `openai/gpt-oss-120b`. No `OPENAI_API_KEY` is used. Change
+the model in `daily_example.py` only after confirming the replacement is
+available to the Groq account and supports JSON-mode output.
+
+## Run and test locally
+
+The script and its tests use only Python's standard library:
+
+```bash
+cd repo-example-impl
+python -m unittest -v
+```
+
+To generate from a current report, set `GROQ_API_KEY_FOR_AUTO_EMAIL`, then run
+from the repository root:
+
+```bash
+python repo-example-impl/daily_example.py \
+  --report reports/latest.json \
+  --output-dir generated-example
+```
+
+Generation downloads the selected public source files and makes a billable
+Groq API request. It does not publish. The workflow tests generated code in a
+separate job before providing the destination token to the publishing job.
+
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| `daily_example.py` | Validates Phase 1 data, selects/fetches one source, calls Groq, validates and writes the generated lesson |
+| `publish_example.py` | Validates artifact paths, copies the approved files, and updates the destination index |
+| `test_daily_example.py` | Offline tests for handoff parsing, safe paths, output validation, and publishing |
+| `.github/workflows/daily-example-implementation.yml` | Daily/manual generate → secret-free test → cross-repository publish workflow |
+| `../reports/latest.json` | Versioned JSON contract produced by Phase 1 |
+| `prafullkherde/code-examples/examples/` | Dated, independently authored lessons |

@@ -1,0 +1,109 @@
+name: Daily Example Implementation
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-example-implementation
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test Phase 2 workflow scripts
+        working-directory: repo-example-impl
+        run: python -m unittest -v
+
+      - name: Generate one example from the latest Phase 1 report
+        run: >-
+          python repo-example-impl/daily_example.py
+          --report reports/latest.json
+          --output-dir generated-example
+        env:
+          GROQ_API_KEY_FOR_AUTO_EMAIL: ${{ secrets.GROQ_API_KEY_FOR_AUTO_EMAIL }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-code-example
+          path: generated-example/
+          if-no-files-found: error
+          retention-days: 1
+
+  test:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: daily-code-example
+          path: generated-example
+
+      - name: Run generated example tests without secrets
+        working-directory: generated-example
+        run: python -m unittest discover -s tests -v
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: prafullkherde/code-examples
+          ref: main
+          token: ${{ secrets.CODE_EXAMPLES_TOKEN }}
+          path: code-examples
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: daily-code-example
+          path: generated-example
+
+      - name: Publish the tested example
+        run: >-
+          python repo-example-impl/publish_example.py
+          --input-dir generated-example
+          --repository-dir code-examples
+
+      - name: Commit and push as the repository owner
+        working-directory: code-examples
+        run: |
+          git config user.name "prafullkherde"
+          git config user.email "prafullkherde@users.noreply.github.com"
+          git add README.md examples
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: add daily code example $(date -u +%F)"
+            git push origin main
+          fi

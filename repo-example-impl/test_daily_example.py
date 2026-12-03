@@ -1,0 +1,194 @@
+import json
+import os
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+from unittest import mock
+
+import daily_example
+import publish_example
+
+
+def candidate_report():
+    return {
+        "schema_version": 1,
+        "learning_levels": [
+            {
+                "name": "L3 - LLM basics",
+                "goal": "Learn a model interaction.",
+                "status": "selected",
+                "selection": {
+                    "repository": {
+                        "full_name": "sample/repo",
+                        "default_branch": "main",
+                    },
+                    "examples": [
+                        {
+                            "title": "Tool Calling",
+                            "path": "examples/tools",
+                            "url": "https://github.com/sample/repo/tree/main/examples/tools",
+                            "matched_concepts": ["tool call"],
+                            "matched_languages": ["python"],
+                            "code_files": [{"path": "examples/tools/agent.py"}],
+                            "test_files": [],
+                        }
+                    ],
+                },
+            }
+        ],
+    }
+
+
+class CandidateTests(unittest.TestCase):
+    def test_selects_report_candidate_and_uses_stable_dated_rotation(self):
+        report = candidate_report()
+        selected = daily_example.choose_candidate(report, date(2026, 12, 3))
+        self.assertEqual(selected["repository"]["full_name"], "sample/repo")
+        self.assertEqual(
+            daily_example.destination_for(selected, date(2026, 12, 3)),
+            "examples/2026-12-03/repo-tool-calling",
+        )
+
+    def test_rejects_missing_or_incompatible_report(self):
+        with self.assertRaisesRegex(ValueError, "schema_version"):
+            daily_example.selected_candidates({"schema_version": 2})
+        with self.assertRaisesRegex(ValueError, "no selected examples"):
+            daily_example.selected_candidates({
+                "schema_version": 1,
+                "learning_levels": [],
+            })
+
+    def test_source_urls_and_paths_are_constrained(self):
+        self.assertEqual(
+            daily_example.raw_file_url("sample/repo", "main", "examples/a.py"),
+            "https://raw.githubusercontent.com/sample/repo/main/examples/a.py",
+        )
+        with self.assertRaises(ValueError):
+            daily_example.raw_file_url("sample/repo", "main", "../secret.py")
+        with self.assertRaises(ValueError):
+            daily_example.raw_file_url("bad/repo/name", "main", "a.py")
+
+
+class GeneratedOutputTests(unittest.TestCase):
+    def valid_files(self):
+        return {
+            "README.md": "\n".join(
+                f"## {section}" for section in (
+                    "Learning aim", "Fundamentals", "How the code works",
+                    "Folder structure", "Requirements", "Run the example",
+                    "Run the tests", "Expected result", "Try changing it",
+                )
+            ),
+            "src/example.py": "def add(a, b):\n    return a + b\n",
+            "tests/__init__.py": '"""Generated example tests."""\n',
+            "tests/test_example.py": (
+                "import unittest\nfrom src.example import add\n"
+                "class AddTests(unittest.TestCase):\n"
+                "    def test_sum(self):\n        self.assertEqual(add(2, 3), 5)\n"
+            ),
+        }
+
+    def test_accepts_well_formed_example(self):
+        files = daily_example.validate_generated_files(self.valid_files())
+        self.assertIn("src/example.py", files)
+
+    def test_source_links_are_added_from_validated_report_metadata(self):
+        candidate = daily_example.choose_candidate(candidate_report(), date(2026, 12, 3))
+        files = daily_example.add_source_references(self.valid_files(), candidate)
+        self.assertIn(
+            "https://github.com/sample/repo/tree/main/examples/tools",
+            files["README.md"],
+        )
+        self.assertIn("original teaching code", files["README.md"])
+
+    @mock.patch.dict(os.environ, {"GROQ_API_KEY_FOR_AUTO_EMAIL": "test-key"})
+    @mock.patch.object(daily_example, "gather_source", return_value=[])
+    @mock.patch.object(daily_example, "request_groq")
+    def test_generate_writes_dated_lesson_and_provenance(self, request_groq, _gather_source):
+        request_groq.return_value = self.valid_files()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            report_path = root / "latest.json"
+            report_path.write_text(json.dumps(candidate_report()), encoding="utf-8")
+            output_dir = root / "generated"
+
+            daily_example.generate(
+                report_path,
+                output_dir,
+                date(2026, 12, 3),
+            )
+
+            record = json.loads((output_dir / "source.json").read_text(encoding="utf-8"))
+            self.assertEqual(
+                record["directory"],
+                "examples/2026-12-03/repo-tool-calling",
+            )
+            self.assertIn(
+                "https://github.com/sample/repo/tree/main/examples/tools",
+                (output_dir / "README.md").read_text(encoding="utf-8"),
+            )
+            request_groq.assert_called_once()
+
+    def test_rejects_extra_files_invalid_python_and_incomplete_readme(self):
+        with self.assertRaisesRegex(ValueError, "exactly"):
+            daily_example.validate_generated_files({**self.valid_files(), "run.sh": ""})
+        broken = self.valid_files()
+        broken["src/example.py"] = "def broken(:\n"
+        with self.assertRaisesRegex(ValueError, "invalid syntax"):
+            daily_example.validate_generated_files(broken)
+        incomplete = self.valid_files()
+        incomplete["README.md"] = "# Short"
+        with self.assertRaisesRegex(ValueError, "missing the"):
+            daily_example.validate_generated_files(incomplete)
+
+
+class PublishingTests(unittest.TestCase):
+    def test_publisher_copies_only_expected_files_and_updates_index_idempotently(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            generated = root / "generated"
+            destination_repo = root / "repo"
+            generated.mkdir()
+            (destination_repo).mkdir()
+            (destination_repo / "README.md").write_text(
+                "# Code examples\n\nExisting intro.\n", encoding="utf-8"
+            )
+            record = {
+                "date": "2026-12-03",
+                "directory": "examples/2026-12-03/repo-tool-calling",
+                "learning_level": "L3",
+                "example": {"title": "Tool calling"},
+            }
+            for relative_path in publish_example.ALLOWED_FILES:
+                target = generated / relative_path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if relative_path == "source.json":
+                    target.write_text(json.dumps(record), encoding="utf-8")
+                else:
+                    target.write_text("example content\n", encoding="utf-8")
+
+            publish_example.publish(generated, destination_repo)
+            publish_example.publish(generated, destination_repo)
+            self.assertTrue(
+                (destination_repo / record["directory"] / "src/example.py").is_file()
+            )
+            index = (destination_repo / "README.md").read_text(encoding="utf-8")
+            self.assertEqual(index.count("Tool calling"), 1)
+            self.assertIn("Existing intro.", index)
+
+    def test_publisher_rejects_path_traversal(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            generated = root / "generated"
+            generated.mkdir()
+            (generated / "source.json").write_text(
+                json.dumps({"directory": "examples/../../.github"}),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "dated examples"):
+                publish_example.publish(generated, root / "repo")
+
+
+if __name__ == "__main__":
+    unittest.main()
