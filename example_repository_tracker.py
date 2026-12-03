@@ -476,11 +476,17 @@ def score_concept_relevance(unit, level):
     searchable = " ".join(
         [unit["path"]]
         + [path.rsplit("/", 1)[-1] for path in unit["code_files"]]
-    ).casefold().replace("_", " ").replace("-", " ")
-    matched_terms = {
-        term for term in level["concept_keywords"]
-        if term.casefold() in searchable
-    }
+    )
+    searchable = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", searchable)
+    searchable = re.sub(r"[^A-Za-z0-9]+", " ", searchable).casefold()
+    matched_terms = set()
+    for term in level["concept_keywords"]:
+        normalized_term = re.sub(r"[^A-Za-z0-9]+", " ", term).strip().casefold()
+        if not normalized_term:
+            continue
+        pattern = r"(?<![a-z0-9])" + re.escape(normalized_term).replace(r"\ ", r"\s+") + r"(?![a-z0-9])"
+        if re.search(pattern, searchable):
+            matched_terms.add(term)
     extensions = {Path(path).suffix.lower() for path in unit["code_files"]}
     unit["matched_languages"] = sorted(
         language for language in level["source_languages"]

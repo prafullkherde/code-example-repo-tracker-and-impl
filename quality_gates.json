@@ -4,7 +4,7 @@
   "per_query": 40,
   "inspect_limit_per_level": 40,
   "min_example_readme_bytes": 80,
-  "max_code_files_per_example": 12,
+  "max_code_files_per_example": 5,
   "max_examples_per_repository": 3,
   "search_pause_seconds": 1,
   "require_license": true,

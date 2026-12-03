@@ -29,7 +29,7 @@ LEVELS = {
         {
             "name": "L1 - Basics",
             "goal": "Learn one small concept.",
-            "concept_keywords": ["basic", "function"],
+            "concept_keywords": ["basic", "basics", "function"],
             "source_languages": ["python"],
             "queries": ["language:python topic:examples"],
         }
@@ -201,6 +201,18 @@ class ExampleFolderDiscoveryTests(unittest.TestCase):
         self.assertEqual(unit["matched_languages"], ["typescript"])
         self.assertEqual(unit["matched_concepts"], [])
 
+    def test_keyword_matching_uses_word_boundaries_and_splits_camel_case(self):
+        unit = {
+            "path": "src/clients/go/samples/ListOperationsTask",
+            "code_files": ["src/clients/go/samples/ListOperationsTask/main.go"],
+        }
+        level = {
+            "concept_keywords": ["cli", "list", "task"],
+            "source_languages": ["go"],
+        }
+        self.assertEqual(tracker.score_concept_relevance(unit, level), 2)
+        self.assertEqual(unit["matched_concepts"], ["list", "task"])
+
     def test_inspection_handles_tree_truncation_and_malformed_payload(self):
         with mock.patch.object(tracker, "github_api", return_value={"tree": [], "truncated": True}):
             result = tracker.inspect_repository(repository(), GATES)
@@ -232,7 +244,7 @@ class CandidateSelectionTests(unittest.TestCase):
             )
         self.assertEqual(pick["repository"]["full_name"], "example/project")
         self.assertEqual(pick["facts"]["example_units"][0]["path"], "lessons/01_basics")
-        self.assertIn("basic", pick["facts"]["example_units"][0]["matched_concepts"])
+        self.assertIn("basics", pick["facts"]["example_units"][0]["matched_concepts"])
         self.assertEqual(diagnostics["inspected"], 1)
 
     def test_reports_rejection_reasons_and_skips_missing_repositories(self):
