@@ -602,6 +602,42 @@ class ReportTests(unittest.TestCase):
         self.assertIn("8 unique repositories from 12 search results", report)
         self.assertIn("4 no eligible small example folder", report)
 
+    def test_machine_report_has_stable_example_handoff_fields(self):
+        pick = {
+            "repository": repository(),
+            "facts": example_unit_facts(),
+            "star_delta": 7,
+            "score": 4.2,
+            "is_repeat": False,
+        }
+        payload = tracker.build_report_payload(
+            "2026-12-03T12:34:56Z",
+            [(LEVELS["learning_levels"][0], pick, tracker._new_diagnostics())],
+        )
+
+        self.assertEqual(payload["schema_version"], 1)
+        self.assertEqual(payload["source"], "repo-finder")
+        level = payload["learning_levels"][0]
+        self.assertEqual(level["status"], "selected")
+        self.assertEqual(level["selection"]["repository"]["full_name"], "example/project")
+        example = level["selection"]["examples"][0]
+        self.assertEqual(example["path"], "lessons/01_basics")
+        self.assertEqual(example["readme_path"], "lessons/01_basics/README.en.md")
+        self.assertEqual(example["code_files"][0]["path"], "lessons/01_basics/demo.py")
+        self.assertEqual(example["test_files"][0]["path"], "lessons/01_basics/test_exercise.py")
+        self.assertEqual(
+            example["source_overview_url"],
+            "https://github.com/example/project/blob/main/lessons/01_basics/demo.py",
+        )
+
+    def test_machine_report_marks_missing_level_selection(self):
+        payload = tracker.build_report_payload(
+            "2026-12-03T12:34:56Z",
+            [(LEVELS["learning_levels"][0], None, tracker._new_diagnostics())],
+        )
+        self.assertEqual(payload["learning_levels"][0]["status"], "not_found")
+        self.assertIsNone(payload["learning_levels"][0]["selection"])
+
     def test_timestamped_index_keeps_multiple_runs_on_one_day(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             index = Path(temporary_directory) / "INDEX.md"
@@ -639,6 +675,11 @@ class ReportTests(unittest.TestCase):
             self.assertNotEqual(reports[0].name, reports[1].name)
             self.assertRegex(reports[0].name, r"^\d{8}T\d{12}Z\.md$")
             self.assertEqual((reports_dir / "INDEX.md").read_text().count("Z.md"), 2)
+            json_reports = list(reports_dir.glob("*.json"))
+            self.assertEqual(len(json_reports), 3)
+            latest = json.loads((reports_dir / "latest.json").read_text())
+            self.assertEqual(latest["schema_version"], 1)
+            self.assertEqual(latest["learning_levels"][0]["status"], "not_found")
 
 
 if __name__ == "__main__":

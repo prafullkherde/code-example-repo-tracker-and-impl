@@ -21,7 +21,7 @@ API_URL = "https://api.github.com"
 LEVELS_PATH = ROOT / "learning_levels.json"
 QUALITY_GATES_PATH = ROOT / "quality_gates.json"
 STATE_PATH = ROOT / "tracker_state.json"
-REPORTS_DIR = ROOT / "reports"
+REPORTS_DIR = ROOT.parent / "reports"
 REQUEST_TIMEOUT_SECONDS = 30
 MAX_HTTP_ATTEMPTS = 3
 CODE_EXTENSIONS = {
@@ -843,6 +843,80 @@ def render_report(generated_at, picks):
     return "\n".join(lines) + "\n"
 
 
+def build_report_payload(generated_at, picks):
+    """Build the stable JSON handoff consumed by other project components."""
+    levels = []
+    for level, pick, diagnostics in picks:
+        selection = None
+        if pick is not None:
+            repository = pick["repository"]
+            facts = pick["facts"]
+            branch = repository["default_branch"]
+            repository_name = repository["full_name"]
+            examples = []
+            for unit in facts["example_units"]:
+                source_overview_file = unit.get("source_overview_file")
+                examples.append({
+                    "title": unit["title"],
+                    "path": unit["path"],
+                    "url": _github_folder_url(repository_name, unit["path"], branch),
+                    "readme_path": unit.get("readme"),
+                    "readme_url": (
+                        _github_file_url(repository_name, unit["readme"], branch)
+                        if unit.get("readme") else None
+                    ),
+                    "code_files": [
+                        {
+                            "path": path,
+                            "url": _github_file_url(repository_name, path, branch),
+                        }
+                        for path in unit["code_files"]
+                    ],
+                    "test_files": [
+                        {
+                            "path": path,
+                            "url": _github_file_url(repository_name, path, branch),
+                        }
+                        for path in unit["test_files"]
+                    ],
+                    "matched_concepts": unit.get("matched_concepts", []),
+                    "matched_languages": unit.get("matched_languages", []),
+                    "source_overview": unit.get("source_overview"),
+                    "source_overview_file": source_overview_file,
+                    "source_overview_url": (
+                        _github_file_url(repository_name, source_overview_file, branch)
+                        if source_overview_file else None
+                    ),
+                })
+            selection = {
+                "repository": {
+                    "full_name": repository_name,
+                    "url": repository["html_url"],
+                    "default_branch": branch,
+                    "description": repository.get("description"),
+                    "language": repository.get("language"),
+                    "stargazers_count": repository.get("stargazers_count"),
+                },
+                "score": pick.get("score"),
+                "star_delta": pick.get("star_delta"),
+                "is_repeat": bool(pick.get("is_repeat")),
+                "examples": examples,
+            }
+        levels.append({
+            "name": level["name"],
+            "goal": level["goal"],
+            "status": "selected" if selection else "not_found",
+            "selection": selection,
+            "diagnostics": diagnostics,
+        })
+    return {
+        "schema_version": 1,
+        "generated_at": generated_at,
+        "source": "repo-finder",
+        "learning_levels": levels,
+    }
+
+
 def update_report_index(index_path, generated_at, picks):
     selected_names = ", ".join(
         pick["repository"]["full_name"] for _, pick, _ in picks if pick
@@ -1022,9 +1096,13 @@ def main():
     add_source_overviews(picks)
     picks = retain_explained_picks(picks, state, previously_selected, today)
     report = render_report(generated_at, picks)
-    report_filename = now.strftime("%Y%m%dT%H%M%S%fZ.md")
-    report_path = REPORTS_DIR / report_filename
+    report_stem = now.strftime("%Y%m%dT%H%M%S%fZ")
+    report_path = REPORTS_DIR / f"{report_stem}.md"
+    payload = build_report_payload(generated_at, picks)
+    machine_report = json.dumps(payload, indent=2, sort_keys=True) + "\n"
     _write_text_atomically(report_path, report)
+    _write_text_atomically(REPORTS_DIR / f"{report_stem}.json", machine_report)
+    _write_text_atomically(REPORTS_DIR / "latest.json", machine_report)
     _write_text_atomically(STATE_PATH, json.dumps(state, indent=2, sort_keys=True) + "\n")
     update_report_index(REPORTS_DIR / "INDEX.md", generated_at, picks)
     print(report, end="")

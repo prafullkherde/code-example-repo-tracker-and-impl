@@ -1,4 +1,4 @@
-name: Daily Example Repository Tracker
+name: Daily Repo Finder
 
 on:
   schedule:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: example-repository-tracker
+  group: repo-finder
   cancel-in-progress: false
 
 jobs:
@@ -24,9 +24,11 @@ jobs:
           python-version: "3.12"
 
       - name: Run unit tests
+        working-directory: repo-finder
         run: python -m unittest -v
 
       - name: Discover and report example repositories
+        working-directory: repo-finder
         run: python example_repository_tracker.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -35,7 +37,7 @@ jobs:
         run: |
           git config user.name "example-repository-tracker-bot"
           git config user.email "example-repository-tracker-bot@users.noreply.github.com"
-          git add reports tracker_state.json
+          git add reports repo-finder/tracker_state.json
           if ! git diff --cached --quiet; then
             git commit -m "docs: publish example repository report $(date -u +%F)"
             git push
