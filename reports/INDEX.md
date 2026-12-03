@@ -7,3 +7,4 @@
 - [2026-12-03T13:46:04.240567Z](20261203T134604240567Z.md): GoogleCloudPlatform/professional-services, prisma/orm, vllm-project/vllm, bytedance/deer-flow
 - [2026-12-03T13:52:17.507339Z](20261203T135217507339Z.md): GoogleCloudPlatform/professional-services, prisma/orm
 - [2026-12-03T14:34:40.655478Z](20261203T143440655478Z.md): GoogleCloudPlatform/professional-services, prisma/orm, firecrawl/firecrawl, thedotmack/claude-mem, gobyexample-cn/gobyexample
+- [2026-12-03T14:42:52.556557Z](20261203T144252556557Z.md): GoogleCloudPlatform/professional-services, jeecgboot/JeecgBoot, vllm-project/vllm, lobehub/lobehub, inancgumus/learngo
