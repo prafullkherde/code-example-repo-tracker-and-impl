@@ -29,6 +29,8 @@ LEVELS = {
         {
             "name": "L1 - Basics",
             "goal": "Learn one small concept.",
+            "concept_keywords": ["basic", "function"],
+            "source_languages": ["python"],
             "queries": ["language:python topic:examples"],
         }
     ]
@@ -65,6 +67,8 @@ def example_unit_facts():
                 "title": "Basics",
                 "readme": "lessons/01_basics/README.en.md",
                 "readme_is_english": True,
+                "matched_concepts": ["basic", "function"],
+                "matched_languages": ["python"],
                 "code_files": [
                     "lessons/01_basics/demo.py",
                     "lessons/01_basics/exercise.py",
@@ -172,6 +176,31 @@ class ExampleFolderDiscoveryTests(unittest.TestCase):
         ]
         self.assertEqual(tracker.discover_example_units(entries, gates), [])
 
+    def test_skips_test_source_and_build_configuration_folders(self):
+        entries = [
+            tree_file("examples/feature/README.md"),
+            tree_file("examples/feature/test/README.md"),
+            tree_file("examples/feature/test/timeouts.ts"),
+            tree_file("examples/plugin/README.md"),
+            tree_file("examples/plugin/vitest.config.ts"),
+            tree_file("examples/zig_example/README.md"),
+            tree_file("examples/zig_example/build.zig"),
+        ]
+        self.assertEqual(tracker.discover_example_units(entries, GATES), [])
+
+    def test_requires_concept_keyword_match_as_well_as_language(self):
+        unit = {
+            "path": "examples/plugin-smoke",
+            "code_files": ["examples/plugin-smoke/vitest.config.ts"],
+        }
+        level = {
+            "concept_keywords": ["llm", "prompt", "model"],
+            "source_languages": ["typescript"],
+        }
+        self.assertEqual(tracker.score_concept_relevance(unit, level), 0)
+        self.assertEqual(unit["matched_languages"], ["typescript"])
+        self.assertEqual(unit["matched_concepts"], [])
+
     def test_inspection_handles_tree_truncation_and_malformed_payload(self):
         with mock.patch.object(tracker, "github_api", return_value={"tree": [], "truncated": True}):
             result = tracker.inspect_repository(repository(), GATES)
@@ -192,6 +221,7 @@ class CandidateSelectionTests(unittest.TestCase):
     def test_selects_small_example_folder_even_for_a_large_repository(self):
         repo = repository()
         facts = example_unit_facts()
+        facts["example_units"][0]["path"] = "lessons/01_basics"
         diagnostics = tracker._new_diagnostics()
         with mock.patch.object(tracker, "discover", return_value=[repo]), \
                 mock.patch.object(
@@ -202,6 +232,7 @@ class CandidateSelectionTests(unittest.TestCase):
             )
         self.assertEqual(pick["repository"]["full_name"], "example/project")
         self.assertEqual(pick["facts"]["example_units"][0]["path"], "lessons/01_basics")
+        self.assertIn("basic", pick["facts"]["example_units"][0]["matched_concepts"])
         self.assertEqual(diagnostics["inspected"], 1)
 
     def test_reports_rejection_reasons_and_skips_missing_repositories(self):
@@ -253,11 +284,11 @@ class CandidateSelectionTests(unittest.TestCase):
         repo = repository()
         facts = example_unit_facts()
         facts["example_units"].append({
-            "path": "examples/other",
+            "path": "examples/function_other",
             "title": "Other",
-            "readme": "examples/other/README.md",
+            "readme": "examples/function_other/README.md",
             "readme_is_english": False,
-            "code_files": ["examples/other/main.py"],
+            "code_files": ["examples/function_other/main.py"],
             "test_files": [],
         })
         state = self.state(selected_examples={"example/project:lessons/01_basics": "2026-12-03"})
@@ -266,27 +297,29 @@ class CandidateSelectionTests(unittest.TestCase):
             pick = tracker.pick_for_level(
                 LEVELS["learning_levels"][0], GATES, state, TODAY
             )
-        self.assertEqual(pick["facts"]["example_units"][0]["path"], "examples/other")
+        self.assertEqual(
+            pick["facts"]["example_units"][0]["path"], "examples/function_other"
+        )
 
     def test_tracker_persists_folder_level_deduplication(self):
         state = self.state()
         repo = repository()
         facts = example_unit_facts()
         facts["example_units"].append({
-            "path": "examples/other",
+            "path": "examples/function_other",
             "title": "Other",
-            "readme": "examples/other/README.md",
+            "readme": "examples/function_other/README.md",
             "readme_is_english": False,
-            "code_files": ["examples/other/main.py"],
+            "code_files": ["examples/function_other/main.py"],
             "test_files": [],
         })
         facts["example_units"].extend([
             {
-                "path": f"examples/extra_{index}",
+                "path": f"examples/function_extra_{index}",
                 "title": f"Extra {index}",
-                "readme": f"examples/extra_{index}/README.md",
+                "readme": f"examples/function_extra_{index}/README.md",
                 "readme_is_english": False,
-                "code_files": [f"examples/extra_{index}/main.py"],
+                "code_files": [f"examples/function_extra_{index}/main.py"],
                 "test_files": [],
             }
             for index in range(3)
@@ -362,6 +395,8 @@ class ReportTests(unittest.TestCase):
         self.assertIn("Small concepts to study", report)
         self.assertIn("`lessons/01_basics`", report)
         self.assertIn("README.en.md", report)
+        self.assertIn("Topic match:** basic, function", report)
+        self.assertIn("python; 3 implementation file(s)", report)
         self.assertIn("test_exercise.py", report)
         self.assertIn("read the demo/example → try the exercise → compare with the solution", report)
         self.assertIn("2026-12-03T12:34:56Z", report)
@@ -385,11 +420,11 @@ class ReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary_directory:
             index = Path(temporary_directory) / "INDEX.md"
             picks = [(LEVELS["learning_levels"][0], None, tracker._new_diagnostics())]
-            tracker.update_report_index(index, "2026-12-03T12:34:56Z", picks)
-            tracker.update_report_index(index, "2026-12-03T12:35:56Z", picks)
+            tracker.update_report_index(index, "2026-12-03T12:34:56.000000Z", picks)
+            tracker.update_report_index(index, "2026-12-03T12:35:56.000000Z", picks)
             text = index.read_text()
-            self.assertIn("20261203T123456Z.md", text)
-            self.assertIn("20261203T123556Z.md", text)
+            self.assertIn("20261203T123456000000Z.md", text)
+            self.assertIn("20261203T123556000000Z.md", text)
             self.assertEqual(text.count("2026-12-03T"), 2)
 
     def test_main_writes_a_unique_timestamped_report_for_each_run(self):
@@ -416,7 +451,7 @@ class ReportTests(unittest.TestCase):
             reports = sorted(path for path in reports_dir.glob("*.md") if path.name != "INDEX.md")
             self.assertEqual(len(reports), 2)
             self.assertNotEqual(reports[0].name, reports[1].name)
-            self.assertRegex(reports[0].name, r"^\d{8}T\d{6}\.\d{6}Z\.md$")
+            self.assertRegex(reports[0].name, r"^\d{8}T\d{12}Z\.md$")
             self.assertEqual((reports_dir / "INDEX.md").read_text().count("Z.md"), 2)
 
 

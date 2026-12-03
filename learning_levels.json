@@ -3,6 +3,27 @@
     {
       "name": "L1 - Language fundamentals",
       "goal": "Study one small implementation of a basic language feature, such as data structures, functions, parsing, or file I/O.",
+      "concept_keywords": [
+        "array",
+        "basic",
+        "collection",
+        "data structure",
+        "file",
+        "function",
+        "hello",
+        "intro",
+        "list",
+        "loop",
+        "parse",
+        "string",
+        "type",
+        "variable"
+      ],
+      "source_languages": [
+        "python",
+        "typescript",
+        "java"
+      ],
       "queries": [
         "language:python topic:examples",
         "language:typescript topic:examples",
@@ -12,6 +33,24 @@
     {
       "name": "L2 - Small application features",
       "goal": "Find a single focused feature such as one REST endpoint, CRUD operation, CLI command, or SQLite interaction.",
+      "concept_keywords": [
+        "api",
+        "command",
+        "crud",
+        "database",
+        "endpoint",
+        "http",
+        "route",
+        "server",
+        "sqlite",
+        "todo"
+      ],
+      "source_languages": [
+        "python",
+        "typescript",
+        "java",
+        "go"
+      ],
       "queries": [
         "topic:rest-api",
         "topic:crud",
@@ -25,6 +64,23 @@
     {
       "name": "L3 - LLM application basics",
       "goal": "Read a small implementation of one model interaction, prompt, structured response, or tool call.",
+      "concept_keywords": [
+        "chat",
+        "completion",
+        "inference",
+        "llm",
+        "model",
+        "ollama",
+        "openai",
+        "prompt",
+        "structured",
+        "tool call"
+      ],
+      "source_languages": [
+        "python",
+        "typescript",
+        "java"
+      ],
       "queries": [
         "topic:llm",
         "topic:openai-api",
@@ -36,6 +92,20 @@
     {
       "name": "L4 - Retrieval and agent patterns",
       "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
+      "concept_keywords": [
+        "agent",
+        "memory",
+        "mcp",
+        "rag",
+        "retrieval",
+        "tool",
+        "vector"
+      ],
+      "source_languages": [
+        "python",
+        "typescript",
+        "java"
+      ],
       "queries": [
         "topic:rag",
         "topic:mcp",
@@ -46,6 +116,17 @@
     {
       "name": "L5 - Systems languages",
       "goal": "Study a small runnable example in Rust, Go, or Zig, such as an HTTP handler, parser, concurrency primitive, or CLI.",
+      "concept_keywords": [
+        "cli",
+        "concurrency",
+        "http",
+        "parser"
+      ],
+      "source_languages": [
+        "rust",
+        "go",
+        "zig"
+      ],
       "queries": [
         "language:rust topic:examples",
         "language:rust topic:tutorial",

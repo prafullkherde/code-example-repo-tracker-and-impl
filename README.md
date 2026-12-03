@@ -3,7 +3,8 @@
 Daily discovery of small, documented code folders for each configured learning
 level. The tracker searches GitHub, inspects repository trees, and links directly
 to a lesson or example folder, its English README when available, source files,
-and tests.
+and tests. It aims to surface one teachable concept—not ask you to read an entire
+repository.
 
 This is a focused companion to the existing Repo Trend Tracker. The existing
 project measures repository growth and lifecycle; this project finds
@@ -18,10 +19,11 @@ depend on the existing tracker.
    paths such as `examples/`, `lessons/`, or `tutorials/`.
 3. Prefers a folder with a small number of source files and a local README;
    links to English notes, code, and tests are included when found.
-4. Requires a license by default, records why searches have no qualifying
-   folder, and ranks candidates using activity, stars, and example-folder
-   quality.
-5. Writes a uniquely timestamped report for every run, maintains
+4. Requires a license by default, checks the folder against that learning level's
+   concept keywords and programming languages, and records why candidates fail.
+5. Ranks relevant candidates using activity, stars, English documentation, tests,
+   and folder size.
+6. Writes a uniquely timestamped report for every run, maintains
    `reports/INDEX.md`, and tracks which example folders have already appeared.
 
 The GitHub Actions workflow runs daily at 02:30 UTC and can also be started
@@ -84,8 +86,13 @@ quality requirements. A candidate needs a license (configurable) and at least
 one small source-code folder under a recognized example/lesson/tutorial path
 with a local or inherited README. The maximum source-file count applies to that
 folder, not the entire repository. This allows a useful small sample inside a
-larger project. A test file is highlighted but is not mandatory for every
-example folder.
+larger project. Test, build, and configuration-only folders are excluded. A test
+file is highlighted but is not mandatory for every example folder.
+
+Each level in `learning_levels.json` defines its learning goal, search queries,
+`concept_keywords`, and accepted `source_languages`. A result must match at least
+one concept keyword and contain code in a listed language; matching a broad
+repository topic alone is not enough.
 
 The score is:
 
@@ -97,17 +104,20 @@ log10(stars)
 + small-folder preference
 ```
 
-Edit learning goals and GitHub query fragments in `learning_levels.json`. Tune
-star/age thresholds, search breadth, inspection budgets, accepted example folder
-names, and source-file limits in `quality_gates.json`. Reports include per-level
-candidate counts and rejection reasons, so widen query coverage or inspection
-budgets before relaxing quality gates. Queries rely on GitHub repository
-topics/language metadata, so projects without matching metadata may not appear.
+Edit learning goals, GitHub query fragments, concept keywords, and languages in
+`learning_levels.json`. Tune star/age thresholds, search breadth, inspection
+budgets, accepted example folder names, and source-file limits in
+`quality_gates.json`. Reports include per-level candidate counts and rejection
+reasons, so widen query coverage or inspection budgets before relaxing quality
+gates. Queries rely on GitHub repository topics/language metadata, so projects
+without matching metadata may not appear.
 
 Reports link to a repository's English README (`README.en.md`) or English
 lesson-specific notes when available. They do not reproduce or machine-translate
 whole third-party documents. If no English notes exist, the report gives a short
-English navigation guide based on the folder and source-file structure.
+English navigation guide based on the folder name, matched concept keywords,
+language, and source/test filenames. This is a navigation summary, not a
+translation or a claim that the code was executed.
 
 ## Interpretation and limitations
 

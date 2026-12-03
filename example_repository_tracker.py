@@ -27,6 +27,24 @@ CODE_EXTENSIONS = {
     ".tsx", ".zig",
 }
 TEST_FILE_MARKERS = ("test_", "_test.", ".test.", ".spec.")
+IGNORED_EXAMPLE_DIRECTORY_NAMES = {
+    "__tests__", "bin", "build", "dist", "node_modules", "src", "test", "tests",
+    "ui", "vendor",
+}
+IGNORED_SOURCE_FILENAMES = {
+    "build.zig", "cmakelists.txt", "makefile", "setup.py", "vitest.config.ts",
+}
+LANGUAGE_EXTENSIONS = {
+    "c": {".c", ".h"},
+    "c++": {".cc", ".cpp", ".cxx", ".h", ".hpp"},
+    "go": {".go"},
+    "java": {".java"},
+    "javascript": {".js", ".jsx"},
+    "python": {".py"},
+    "rust": {".rs"},
+    "typescript": {".ts", ".tsx"},
+    "zig": {".zig"},
+}
 
 
 class GitHubAPIError(RuntimeError):
@@ -150,11 +168,19 @@ def _readme_priority(path):
 
 
 def _is_code_file(path):
-    return Path(path).suffix.lower() in CODE_EXTENSIONS and not _is_test_file(path)
+    name = path.rsplit("/", 1)[-1].lower()
+    return (
+        Path(path).suffix.lower() in CODE_EXTENSIONS
+        and not _is_test_file(path)
+        and name not in IGNORED_SOURCE_FILENAMES
+    )
 
 
 def _humanize_example_path(path):
-    name = path.rsplit("/", 1)[-1]
+    parts = path.split("/")
+    name = parts[-1]
+    if name.casefold() in {"c", "cpp", "cxx", "go", "java", "js", "py", "python", "rust", "ts", "zig"} and len(parts) > 1:
+        name = parts[-2]
     name = re.sub(r"^\d+[_-]*", "", name)
     return re.sub(r"[_-]+", " ", name).strip().title() or path
 
@@ -185,6 +211,8 @@ def discover_example_units(tree_entries, gates, rejections=None):
     units = []
     for directory, entries in files_by_directory.items():
         path_parts = directory.split("/") if directory else []
+        if not path_parts or path_parts[-1].casefold() in IGNORED_EXAMPLE_DIRECTORY_NAMES:
+            continue
         marker_indexes = [
             index for index, part in enumerate(path_parts)
             if part.casefold() in example_markers
@@ -296,8 +324,8 @@ def score_repository(repository, facts, star_delta, gates, today):
         + max(0, 1 - days_since_push / gates["max_age_days"])
     )
     unit = facts["example_units"][0]
-    score += 1 if unit["readme_is_english"] else 0
-    score += 0.5 if unit["test_files"] else 0
+    score += 0.4 if unit["readme_is_english"] else 0
+    score += 0.3 if unit["test_files"] else 0
     score -= min(len(unit["code_files"]), 12) * 0.05
     return round(score, 3)
 
@@ -309,6 +337,7 @@ def _new_diagnostics():
         "inspected": 0,
         "without_license": 0,
         "without_documented_examples": 0,
+        "without_level_relevance": 0,
         "example_folders_missing_readme": 0,
         "example_folders_with_short_readme": 0,
         "example_folders_with_too_many_files": 0,
@@ -375,6 +404,23 @@ def pick_for_level(level, gates, state, today, diagnostics=None):
         if not facts["example_units"]:
             diagnostics["without_documented_examples"] += 1
             continue
+        relevant_units = []
+        for unit in facts["example_units"]:
+            relevance = score_concept_relevance(unit, level)
+            if relevance:
+                unit["concept_relevance"] = relevance
+                relevant_units.append(unit)
+        if not relevant_units:
+            diagnostics["without_level_relevance"] += 1
+            continue
+        relevant_units.sort(key=lambda unit: (
+            -unit["concept_relevance"],
+            not unit["readme_is_english"],
+            not bool(unit["test_files"]),
+            len(unit["code_files"]),
+            unit["path"],
+        ))
+        facts["example_units"] = relevant_units
 
         selected_prefix = f"{name}:"
         facts["example_units"] = [
@@ -398,8 +444,19 @@ def pick_for_level(level, gates, state, today, diagnostics=None):
         best_name = best["repository"]["full_name"] if best else None
         if (
             best is None
-            or candidate["score"] > best["score"]
-            or (candidate["score"] == best["score"] and candidate_name < best_name)
+            or candidate["facts"]["example_units"][0]["concept_relevance"]
+            > best["facts"]["example_units"][0]["concept_relevance"]
+            or (
+                candidate["facts"]["example_units"][0]["concept_relevance"]
+                == best["facts"]["example_units"][0]["concept_relevance"]
+                and candidate["score"] > best["score"]
+            )
+            or (
+                candidate["facts"]["example_units"][0]["concept_relevance"]
+                == best["facts"]["example_units"][0]["concept_relevance"]
+                and candidate["score"] == best["score"]
+                and candidate_name < best_name
+            )
         ):
             best = candidate
 
@@ -413,6 +470,24 @@ def _markdown_text(value):
 
 def _markdown_code(value):
     return f"`{str(value).replace('`', '')}`"
+
+
+def score_concept_relevance(unit, level):
+    searchable = " ".join(
+        [unit["path"]]
+        + [path.rsplit("/", 1)[-1] for path in unit["code_files"]]
+    ).casefold().replace("_", " ").replace("-", " ")
+    matched_terms = {
+        term for term in level["concept_keywords"]
+        if term.casefold() in searchable
+    }
+    extensions = {Path(path).suffix.lower() for path in unit["code_files"]}
+    unit["matched_languages"] = sorted(
+        language for language in level["source_languages"]
+        if extensions & LANGUAGE_EXTENSIONS[language]
+    )
+    unit["matched_concepts"] = sorted(matched_terms)
+    return len(matched_terms) if unit["matched_languages"] else 0
 
 
 def _github_file_url(repository, path, branch):
@@ -437,6 +512,7 @@ def _format_diagnostics(diagnostics):
     for key, label in (
         ("without_license", "no license"),
         ("without_documented_examples", "no small documented example folder"),
+        ("without_level_relevance", "no folder matching this level's concept keywords"),
         ("already_selected_examples", "example folders already reported"),
         ("not_recently_pushed", "missing push date"),
     ):
@@ -509,10 +585,17 @@ def render_report(generated_at, picks):
                 f"[open {_markdown_code(unit['path'])}]({folder_url}); "
                 f"[read {'English notes' if unit['readme_is_english'] else 'folder README'}]"
                 f"({readme_url}).",
-                f"  - **Concept focus:** {_markdown_text(unit['title'])} example "
-                f"({len(unit['code_files'])} implementation file(s)); this is a folder-level "
+                f"  - **Concept focus:** {_markdown_text(unit['title'])} "
+                f"({', '.join(unit['matched_languages'])}; "
+                f"{len(unit['code_files'])} implementation file(s)); this is a folder-level "
                 "learning unit, not a recommendation to clone and study the entire project.",
             ])
+            if unit.get("matched_concepts"):
+                lines.append(
+                    "  - **Topic match:** "
+                    + ", ".join(_markdown_text(term) for term in unit["matched_concepts"])
+                    + "."
+                )
             code_links = [
                 f"[{_markdown_code(path.rsplit('/', 1)[-1])}]"
                 f"({_github_file_url(name, path, branch)})"
@@ -563,7 +646,9 @@ def update_report_index(index_path, generated_at, picks):
     selected_names = ", ".join(
         pick["repository"]["full_name"] for _, pick, _ in picks if pick
     ) or "none"
-    timestamp = generated_at.replace(":", "").replace("-", "")
+    timestamp = datetime.strptime(
+        generated_at, "%Y-%m-%dT%H:%M:%S.%fZ"
+    ).strftime("%Y%m%dT%H%M%S%fZ")
     report_filename = f"{timestamp}.md"
     entry_prefix = f"- [{generated_at}]"
     lines = (
@@ -658,6 +743,14 @@ def validate_learning_levels(levels_config):
             isinstance(query, str) and query.strip() for query in level["queries"]
         ):
             raise ValueError(f"Learning level {level['name']!r} must define search queries")
+        if not isinstance(level.get("concept_keywords"), list) or not all(
+            isinstance(term, str) and term.strip() for term in level["concept_keywords"]
+        ):
+            raise ValueError(f"Learning level {level['name']!r} must define concept keywords")
+        if not isinstance(level.get("source_languages"), list) or not all(
+            language in LANGUAGE_EXTENSIONS for language in level["source_languages"]
+        ):
+            raise ValueError(f"Learning level {level['name']!r} has unsupported source languages")
         names.add(level["name"])
 
 
@@ -685,7 +778,7 @@ def main():
     today = now.date()
     picks = run_tracker(levels_config, gates, state, today)
     report = render_report(generated_at, picks)
-    report_filename = generated_at.replace("-", "").replace(":", "") + ".md"
+    report_filename = now.strftime("%Y%m%dT%H%M%S%fZ.md")
     report_path = REPORTS_DIR / report_filename
     _write_text_atomically(report_path, report)
     _write_text_atomically(STATE_PATH, json.dumps(state, indent=2, sort_keys=True) + "\n")
