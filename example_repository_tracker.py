@@ -239,6 +239,8 @@ def extract_source_overview(source, extension):
         "for more tutorials",
         "more tutorials:",
         "https://",
+        "unless required by applicable law",
+        "distributed on an as is basis",
     )
     for comment in comments:
         text = " ".join(comment.split())
@@ -251,6 +253,15 @@ def extract_source_overview(source, extension):
                 and "LATIN" not in unicodedata.name(char, "")
                 for char in text
             )
+        ):
+            continue
+        words = re.findall(r"[A-Za-z][A-Za-z0-9_]*", text)
+        if len(words) < 7 or not re.search(
+            r"\b(returns?|reads?|parses?|maps?|demonstrates?|creates?|handles?|uses?|"
+            r"implements?|extracts?|processes?|loads?|saves?|stores?|provides?|converts?|"
+            r"retrieves?|sends?|writes?|shows?|counts?|validates?|builds?|fetches?|scans?)\b",
+            text,
+            re.IGNORECASE,
         ):
             continue
         sentences = re.split(r"(?<=[.!?])\s+", text)

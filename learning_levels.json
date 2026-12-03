@@ -20,6 +20,10 @@
         "cloud",
         "dlp",
         "nlp",
+        "bq",
+        "gcs",
+        "storage",
+        "email",
         "serverless",
         "lambda"
       ],
