@@ -1,0 +1,315 @@
+{
+  "generated_at": "2026-12-03T17:33:38.991028Z",
+  "learning_levels": [
+    {
+      "diagnostics": {
+        "already_selected_examples": 0,
+        "example_folders_missing_readme": 482,
+        "example_folders_with_large_source_files": 110,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 104,
+        "inspected": 40,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "reused_previous_examples": 0,
+        "search_results": 230,
+        "unique_repositories": 229,
+        "without_documented_examples": 26,
+        "without_level_relevance": 14,
+        "without_license": 2,
+        "without_source_overview": 0
+      },
+      "goal": "Study one small implementation of a foundational concept, such as arrays, functions, loops, parsing, recursion, or variables.",
+      "name": "L1 - Foundational programming concepts",
+      "selection": null,
+      "status": "not_found"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 1,
+        "example_folders_missing_readme": 81,
+        "example_folders_with_large_source_files": 43,
+        "example_folders_with_short_readme": 2,
+        "example_folders_with_too_many_files": 14,
+        "inspected": 40,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "reused_previous_examples": 0,
+        "search_results": 280,
+        "unique_repositories": 262,
+        "without_documented_examples": 21,
+        "without_level_relevance": 17,
+        "without_license": 1,
+        "without_source_overview": 4
+      },
+      "goal": "Find a single focused feature such as one REST endpoint, CRUD operation, CLI command, or SQLite interaction.",
+      "name": "L2 - Small application features",
+      "selection": null,
+      "status": "not_found"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 3,
+        "example_folders_missing_readme": 148,
+        "example_folders_with_large_source_files": 128,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 20,
+        "inspected": 40,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "reused_previous_examples": 1,
+        "search_results": 200,
+        "unique_repositories": 179,
+        "without_documented_examples": 22,
+        "without_level_relevance": 14,
+        "without_license": 0,
+        "without_source_overview": 1
+      },
+      "goal": "Read a small implementation of one model interaction, prompt, structured response, or tool call.",
+      "name": "L3 - LLM application basics",
+      "selection": {
+        "examples": [
+          {
+            "code_files": [
+              {
+                "path": "examples/openai_swarm_firecrawl/main.py",
+                "url": "https://github.com/firecrawl/firecrawl/blob/main/examples/openai_swarm_firecrawl/main.py"
+              }
+            ],
+            "matched_concepts": [
+              "openai"
+            ],
+            "matched_languages": [
+              "python"
+            ],
+            "path": "examples/openai_swarm_firecrawl",
+            "readme_path": "examples/openai_swarm_firecrawl/README.md",
+            "readme_url": "https://github.com/firecrawl/firecrawl/blob/main/examples/openai_swarm_firecrawl/README.md",
+            "source_overview": "Create a campaign idea based on target audience and goals using OpenAI.",
+            "source_overview_file": "examples/openai_swarm_firecrawl/main.py",
+            "source_overview_url": "https://github.com/firecrawl/firecrawl/blob/main/examples/openai_swarm_firecrawl/main.py",
+            "test_files": [],
+            "title": "Openai Swarm Firecrawl",
+            "url": "https://github.com/firecrawl/firecrawl/tree/main/examples/openai_swarm_firecrawl"
+          },
+          {
+            "code_files": [
+              {
+                "path": "examples/openai_swarm_firecrawl_web_extractor/main.py",
+                "url": "https://github.com/firecrawl/firecrawl/blob/main/examples/openai_swarm_firecrawl_web_extractor/main.py"
+              }
+            ],
+            "matched_concepts": [
+              "openai"
+            ],
+            "matched_languages": [
+              "python"
+            ],
+            "path": "examples/openai_swarm_firecrawl_web_extractor",
+            "readme_path": null,
+            "readme_url": null,
+            "source_overview": "Map a website's pages using Firecrawl.",
+            "source_overview_file": "examples/openai_swarm_firecrawl_web_extractor/main.py",
+            "source_overview_url": "https://github.com/firecrawl/firecrawl/blob/main/examples/openai_swarm_firecrawl_web_extractor/main.py",
+            "test_files": [],
+            "title": "Openai Swarm Firecrawl Web Extractor",
+            "url": "https://github.com/firecrawl/firecrawl/tree/main/examples/openai_swarm_firecrawl_web_extractor"
+          }
+        ],
+        "is_repeat": true,
+        "repository": {
+          "default_branch": "main",
+          "description": "Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.",
+          "full_name": "firecrawl/firecrawl",
+          "language": "TypeScript",
+          "stargazers_count": 216075,
+          "url": "https://github.com/firecrawl/firecrawl"
+        },
+        "score": 7.289,
+        "star_delta": 101
+      },
+      "status": "selected"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 6,
+        "example_folders_missing_readme": 106,
+        "example_folders_with_large_source_files": 49,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 16,
+        "inspected": 40,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "reused_previous_examples": 1,
+        "search_results": 160,
+        "unique_repositories": 123,
+        "without_documented_examples": 16,
+        "without_level_relevance": 18,
+        "without_license": 0,
+        "without_source_overview": 0
+      },
+      "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
+      "name": "L4 - Retrieval and agent patterns",
+      "selection": {
+        "examples": [
+          {
+            "code_files": [
+              {
+                "path": "examples/happiness-vector/provision_swarm.sh",
+                "url": "https://github.com/ruvnet/RuView/blob/main/examples/happiness-vector/provision_swarm.sh"
+              },
+              {
+                "path": "examples/happiness-vector/seed_query.py",
+                "url": "https://github.com/ruvnet/RuView/blob/main/examples/happiness-vector/seed_query.py"
+              }
+            ],
+            "matched_concepts": [
+              "vector"
+            ],
+            "matched_languages": [
+              "python"
+            ],
+            "path": "examples/happiness-vector",
+            "readme_path": "examples/happiness-vector/README.md",
+            "readme_url": "https://github.com/ruvnet/RuView/blob/main/examples/happiness-vector/README.md",
+            "source_overview": "Cognitum Seed \u2014 Happiness Vector Query Tool Query the Seed's vector store for happiness patterns across ESP32 swarm nodes. Demonstrates kNN search, drift monitoring, and witness chain verification.",
+            "source_overview_file": "examples/happiness-vector/seed_query.py",
+            "source_overview_url": "https://github.com/ruvnet/RuView/blob/main/examples/happiness-vector/seed_query.py",
+            "test_files": [],
+            "title": "Happiness Vector",
+            "url": "https://github.com/ruvnet/RuView/tree/main/examples/happiness-vector"
+          }
+        ],
+        "is_repeat": true,
+        "repository": {
+          "default_branch": "main",
+          "description": "\u03c0 RuView turns commodity WiFi signals into real-time spatial intelligence, vital sign monitoring, and presence detection \u2014 all without a single pixel of video.",
+          "full_name": "ruvnet/RuView",
+          "language": "Rust",
+          "stargazers_count": 105960,
+          "url": "https://github.com/ruvnet/RuView"
+        },
+        "score": 6.513,
+        "star_delta": 14
+      },
+      "status": "selected"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 2,
+        "example_folders_missing_readme": 125,
+        "example_folders_with_large_source_files": 32,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 2,
+        "inspected": 40,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "reused_previous_examples": 1,
+        "search_results": 111,
+        "unique_repositories": 109,
+        "without_documented_examples": 22,
+        "without_level_relevance": 16,
+        "without_license": 2,
+        "without_source_overview": 0
+      },
+      "goal": "Study a small runnable example in Rust, Go, or Zig, such as an HTTP handler, parser, concurrency primitive, or CLI.",
+      "name": "L5 - Systems languages",
+      "selection": {
+        "examples": [
+          {
+            "code_files": [
+              {
+                "path": "23-input-scanning/exercises/06-log-parser/main.go",
+                "url": "https://github.com/inancgumus/learngo/blob/master/23-input-scanning/exercises/06-log-parser/main.go"
+              }
+            ],
+            "matched_concepts": [
+              "parser"
+            ],
+            "matched_languages": [
+              "go"
+            ],
+            "path": "23-input-scanning/exercises/06-log-parser",
+            "readme_path": "23-input-scanning/exercises/README.md",
+            "readme_url": "https://github.com/inancgumus/learngo/blob/master/23-input-scanning/exercises/README.md",
+            "source_overview": "You've watched the lecture. Now, try to create the same",
+            "source_overview_file": "23-input-scanning/exercises/06-log-parser/main.go",
+            "source_overview_url": "https://github.com/inancgumus/learngo/blob/master/23-input-scanning/exercises/06-log-parser/main.go",
+            "test_files": [],
+            "title": "Log Parser",
+            "url": "https://github.com/inancgumus/learngo/tree/master/23-input-scanning/exercises/06-log-parser"
+          },
+          {
+            "code_files": [
+              {
+                "path": "25-functions/exercises/rewrite-log-parser-using-funcs/main.go",
+                "url": "https://github.com/inancgumus/learngo/blob/master/25-functions/exercises/rewrite-log-parser-using-funcs/main.go"
+              }
+            ],
+            "matched_concepts": [
+              "parser"
+            ],
+            "matched_languages": [
+              "go"
+            ],
+            "path": "25-functions/exercises/rewrite-log-parser-using-funcs",
+            "readme_path": "25-functions/exercises/README.md",
+            "readme_url": "https://github.com/inancgumus/learngo/blob/master/25-functions/exercises/README.md",
+            "source_overview": "result stores the parsed result for a domain",
+            "source_overview_file": "25-functions/exercises/rewrite-log-parser-using-funcs/main.go",
+            "source_overview_url": "https://github.com/inancgumus/learngo/blob/master/25-functions/exercises/rewrite-log-parser-using-funcs/main.go",
+            "test_files": [],
+            "title": "Rewrite Log Parser Using Funcs",
+            "url": "https://github.com/inancgumus/learngo/tree/master/25-functions/exercises/rewrite-log-parser-using-funcs"
+          },
+          {
+            "code_files": [
+              {
+                "path": "26-pointers/exercises/05-log-parser/main.go",
+                "url": "https://github.com/inancgumus/learngo/blob/master/26-pointers/exercises/05-log-parser/main.go"
+              },
+              {
+                "path": "26-pointers/exercises/05-log-parser/parser.go",
+                "url": "https://github.com/inancgumus/learngo/blob/master/26-pointers/exercises/05-log-parser/parser.go"
+              }
+            ],
+            "matched_concepts": [
+              "parser"
+            ],
+            "matched_languages": [
+              "go"
+            ],
+            "path": "26-pointers/exercises/05-log-parser",
+            "readme_path": "26-pointers/exercises/README.md",
+            "readme_url": "https://github.com/inancgumus/learngo/blob/master/26-pointers/exercises/README.md",
+            "source_overview": "Scan the standard-in line by line",
+            "source_overview_file": "26-pointers/exercises/05-log-parser/main.go",
+            "source_overview_url": "https://github.com/inancgumus/learngo/blob/master/26-pointers/exercises/05-log-parser/main.go",
+            "test_files": [],
+            "title": "Log Parser",
+            "url": "https://github.com/inancgumus/learngo/tree/master/26-pointers/exercises/05-log-parser"
+          }
+        ],
+        "is_repeat": true,
+        "repository": {
+          "default_branch": "master",
+          "description": "\u2764\ufe0f 1000+ Hand-Crafted Go Examples, Exercises, and Quizzes. \ud83d\ude80 Learn Go by fixing 1000+ tiny programs.",
+          "full_name": "inancgumus/learngo",
+          "language": "Go",
+          "stargazers_count": 20201,
+          "url": "https://github.com/inancgumus/learngo"
+        },
+        "score": 5.225,
+        "star_delta": 0
+      },
+      "status": "selected"
+    }
+  ],
+  "schema_version": 1,
+  "source": "repo-finder"
+}
