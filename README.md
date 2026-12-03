@@ -27,6 +27,24 @@ The GitHub Actions workflow runs daily at 02:30 UTC and can also be started
 manually. It runs the unit tests before making API calls and commits report/state
 updates to the repository.
 
+## Run and test with GitHub Actions
+
+1. Open the repository on GitHub and select **Actions**.
+2. Select **Daily Example Repository Tracker** from the workflow list.
+3. Select **Run workflow**, choose the `main` branch, and confirm **Run workflow**.
+4. Open the new run. The **Run unit tests** step should pass before the tracker
+   makes GitHub API calls. The final step commits the daily report and
+   `tracker_state.json` if they changed.
+5. After a successful run, find the generated report under `reports/` and its
+   entry in `reports/INDEX.md`.
+
+The workflow is also scheduled for 02:30 UTC daily. It uses Python 3.12 and
+Python's standard library only; there are no packages to install and no
+repository secrets to configure. `GITHUB_TOKEN` is supplied automatically by
+GitHub Actions. The workflow requests `contents: write` in its YAML; in the
+repository's **Settings → Actions → General → Workflow permissions**, allow
+workflows read and write access to contents if the commit step is denied.
+
 ## Repository layout
 
 | Path | Purpose |
