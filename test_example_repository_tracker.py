@@ -250,6 +250,7 @@ class ExampleFolderDiscoveryTests(unittest.TestCase):
 
     def test_source_file_reader_decodes_github_content(self):
         encoded = base64.b64encode(b"def example():\n    pass\n").decode("ascii")
+        encoded = f"{encoded[:8]}\n{encoded[8:]}"
         with mock.patch.object(
             tracker, "github_api", return_value={"encoding": "base64", "content": encoded}
         ):

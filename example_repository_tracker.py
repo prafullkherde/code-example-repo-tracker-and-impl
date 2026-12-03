@@ -246,7 +246,8 @@ def _read_repository_file(repository, branch, path):
     if not isinstance(response, dict) or response.get("encoding") != "base64":
         raise RuntimeError(f"GitHub returned an unsupported file response for {path}")
     try:
-        return base64.b64decode(response["content"], validate=True).decode("utf-8")
+        encoded_content = "".join(response["content"].split())
+        return base64.b64decode(encoded_content, validate=True).decode("utf-8")
     except (KeyError, ValueError, UnicodeDecodeError) as error:
         raise RuntimeError(f"GitHub returned invalid file content for {path}") from error
 
