@@ -102,7 +102,7 @@ class GeneratedOutputTests(unittest.TestCase):
         )
         self.assertIn("original teaching code", files["README.md"])
 
-    @mock.patch.dict(os.environ, {"GROQ_API_KEY_FOR_AUTO_EMAIL": "test-key"})
+    @mock.patch.dict(os.environ, {"GROQ_API_KEY_FOR_CODE_EXAMPLES": "test-key"})
     @mock.patch.object(daily_example, "gather_source", return_value=[])
     @mock.patch.object(daily_example, "request_groq")
     def test_generate_writes_dated_lesson_and_provenance(self, request_groq, _gather_source):

@@ -35,7 +35,7 @@ jobs:
           --report reports/latest.json
           --output-dir generated-example
         env:
-          GROQ_API_KEY_FOR_AUTO_EMAIL: ${{ secrets.GROQ_API_KEY_FOR_AUTO_EMAIL }}
+          GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
 
       - uses: actions/upload-artifact@v4
         with:

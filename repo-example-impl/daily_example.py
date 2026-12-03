@@ -296,9 +296,9 @@ def generate(report_path, output_dir, target_day):
 
     candidate = choose_candidate(report, target_day)
     source_files = gather_source(candidate)
-    api_key = os.environ.get("GROQ_API_KEY_FOR_AUTO_EMAIL")
+    api_key = os.environ.get("GROQ_API_KEY_FOR_CODE_EXAMPLES")
     if not api_key:
-        raise RuntimeError("Missing GROQ_API_KEY_FOR_AUTO_EMAIL secret")
+        raise RuntimeError("Missing GROQ_API_KEY_FOR_CODE_EXAMPLES secret")
     system, user = build_prompt(candidate, source_files, target_day)
     generated_files = add_source_references(
         request_groq(system, user, api_key),

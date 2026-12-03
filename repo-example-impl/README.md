@@ -43,7 +43,7 @@ runs the workflow:
 
 | Secret | Purpose |
 |---|---|
-| `GROQ_API_KEY_FOR_AUTO_EMAIL` | Authenticates to Groq's API. The name follows the existing Groq integration in the linked Multi-Agent-Stock-Debate project; its value is a Groq API key, not an OpenAI key. |
+| `GROQ_API_KEY_FOR_CODE_EXAMPLES` | Project-specific Groq API key used only to generate these lessons with Groq's API. This is not an OpenAI key. |
 | `CODE_EXAMPLES_TOKEN` | A fine-grained personal access token or app token used as Git authentication to push to the separate private `code-examples` repository. Grant only **Contents: read and write** on that repository. |
 
 `GITHUB_TOKEN` is automatically scoped to the tracker repository and cannot
@@ -51,6 +51,32 @@ write to a different private repository. `CODE_EXAMPLES_TOKEN` is therefore
 needed only for the cross-repository checkout and push; it is supplied to the
 publish job after the generated tests pass. Never put either token in files or
 logs.
+
+### Create `CODE_EXAMPLES_TOKEN`
+
+This token is Git authentication for the workflow, not an API key for Groq.
+The workflow checks out the separate private `code-examples` repo and pushes
+the tested lesson there, so the tracker repo's automatic `GITHUB_TOKEN` is not
+sufficient.
+
+1. While signed in as an account that can administer `prafullkherde/code-examples`,
+   open GitHub **Settings → Developer settings → Personal access tokens →
+   Fine-grained tokens → Generate new token**.
+2. Set **Resource owner** to `prafullkherde`, choose an appropriate expiration,
+   and under **Repository access** select **Only select repositories** →
+   `code-examples`.
+3. Under **Repository permissions**, grant **Contents: Read and write**.
+   No other repository permissions are needed for this workflow.
+4. Generate the token and copy it once. In
+   `prafullkherde/code-example-repo-tracker-and-impl`, open **Settings →
+   Secrets and variables → Actions → New repository secret**. Set the name to
+   `CODE_EXAMPLES_TOKEN` and paste the token as the value.
+5. Store the Groq API key separately in the same tracker repository as
+   `GROQ_API_KEY_FOR_CODE_EXAMPLES`.
+
+The token value is only shown at creation. Do not commit it, put it in workflow
+YAML, or print it in logs. Rotate it by creating a replacement with the same
+limited access, updating the repository secret, and revoking the old token.
 
 The workflow uses Groq's Chat Completions API and the model configured in the
 reference project, `openai/gpt-oss-120b`. No `OPENAI_API_KEY` is used. Change
@@ -66,7 +92,7 @@ cd repo-example-impl
 python -m unittest -v
 ```
 
-To generate from a current report, set `GROQ_API_KEY_FOR_AUTO_EMAIL`, then run
+To generate from a current report, set `GROQ_API_KEY_FOR_CODE_EXAMPLES`, then run
 from the repository root:
 
 ```bash
