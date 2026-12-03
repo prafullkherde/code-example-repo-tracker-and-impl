@@ -1,23 +1,16 @@
 {
   "learning_levels": [
     {
-      "name": "L1 - Language fundamentals",
-      "goal": "Study one small implementation of a basic language feature, such as data structures, functions, parsing, or file I/O.",
+      "name": "L1 - Foundational programming concepts",
+      "goal": "Study one small implementation of a foundational concept, such as arrays, functions, loops, parsing, recursion, or variables.",
       "concept_keywords": [
+        "algorithm",
         "array",
-        "basic",
-        "basics",
-        "collection",
         "data structure",
-        "file",
         "function",
-        "hello",
-        "intro",
-        "list",
         "loop",
         "parse",
-        "string",
-        "type",
+        "recursion",
         "variable"
       ],
       "source_languages": [
@@ -27,7 +20,10 @@
       ],
       "queries": [
         "language:python topic:examples",
+        "language:python topic:beginner",
+        "language:python topic:algorithms",
         "language:typescript topic:examples",
+        "language:typescript topic:beginner",
         "language:java topic:examples"
       ]
     },

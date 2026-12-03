@@ -181,6 +181,12 @@ def _humanize_example_path(path):
     name = parts[-1]
     if name.casefold() in {"c", "cpp", "cxx", "go", "java", "js", "py", "python", "rust", "ts", "zig"} and len(parts) > 1:
         name = parts[-2]
+    if name.casefold() in {
+        "chapter", "chapters", "demo", "demos", "example", "examples",
+        "exercise", "exercises", "lesson", "lessons", "sample", "samples",
+        "tutorial", "tutorials",
+    } and len(parts) > 1:
+        name = parts[-2]
     name = re.sub(r"^\d+[_-]*", "", name)
     return re.sub(r"[_-]+", " ", name).strip().title() or path
 
@@ -630,8 +636,9 @@ def render_report(generated_at, picks):
                 lines.append(f"  - **Check behavior:** {' · '.join(test_links)}.")
             if not unit["readme_is_english"]:
                 lines.append(
-                    "  - No explicitly English-named README was found; the short English "
-                    "guide above is based on the folder and file structure, not a full translation."
+                    "  - No explicitly English-labeled README was found; the linked folder "
+                    "README may still be English. The English cues above come from folder and "
+                    "file names, not a full translation."
                 )
         lines.extend([
             "",
