@@ -11,3 +11,4 @@
 - [2026-12-03T14:48:21.996551Z](20261203T144821996551Z.md): GoogleCloudPlatform/professional-services, jeecgboot/JeecgBoot, rohitg00/ai-engineering-from-scratch, ruvnet/ruflo, inancgumus/learngo
 - [2026-12-03T14:59:31.022810Z](20261203T145931022810Z.md): openai/openai-cookbook, thedotmack/claude-mem, inancgumus/learngo
 - [2026-12-03T17:33:38.991028Z](20261203T173338991028Z.md): firecrawl/firecrawl, ruvnet/RuView, inancgumus/learngo
+- [2026-12-03T17:44:14.855257Z](20261203T174414855257Z.md): firecrawl/firecrawl, thedotmack/claude-mem, inancgumus/learngo
