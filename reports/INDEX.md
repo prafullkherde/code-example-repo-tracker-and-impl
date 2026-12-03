@@ -5,3 +5,4 @@
 - [2026-12-03T13:33:37.207849Z](20261203T133337207849Z.md): GoogleCloudPlatform/professional-services, prisma/orm, headroomlabs-ai/headroom, ruvnet/RuView, tigerbeetle/tigerbeetle
 - [2026-12-03T13:40:16.431249Z](20261203T134016431249Z.md): rticommunity/rticonnextdds-examples, prisma/orm, firecrawl/firecrawl, D4Vinci/Scrapling, inancgumus/learngo
 - [2026-12-03T13:46:04.240567Z](20261203T134604240567Z.md): GoogleCloudPlatform/professional-services, prisma/orm, vllm-project/vllm, bytedance/deer-flow
+- [2026-12-03T13:52:17.507339Z](20261203T135217507339Z.md): GoogleCloudPlatform/professional-services, prisma/orm
