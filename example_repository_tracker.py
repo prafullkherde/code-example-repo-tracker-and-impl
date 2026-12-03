@@ -8,6 +8,7 @@ import os
 import re
 import tempfile
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -225,12 +226,29 @@ def extract_source_overview(source, extension):
         for line in source.splitlines():
             stripped = line.strip()
             if stripped.startswith(("///", "//", "#", "/*", "*")):
-                comments.append(re.sub(r"^(///|//|#|/\*|\*)\s?", "", stripped))
+                comment = re.sub(r"^(///|//|#|/\*|\*)\s?", "", stripped)
+                comments.append(re.sub(r"\s*\*/$", "", comment).strip())
 
-    ignored_markers = ("copyright", "licensed under", "license agreement", "all rights reserved")
+    ignored_markers = (
+        "copyright",
+        "license",
+        "you may not use this file",
+        "all rights reserved",
+        "entry point to",
+        "creates source code for",
+    )
     for comment in comments:
         text = " ".join(comment.split())
-        if len(text) < 30 or any(marker in text.casefold() for marker in ignored_markers):
+        if (
+            len(text) < 30
+            or any(marker in text.casefold() for marker in ignored_markers)
+            or any(
+                char.isalpha()
+                and not char.isascii()
+                and "LATIN" not in unicodedata.name(char, "")
+                for char in text
+            )
+        ):
             continue
         sentences = re.split(r"(?<=[.!?])\s+", text)
         return " ".join(sentences[:2]).strip()
@@ -254,28 +272,46 @@ def _read_repository_file(repository, branch, path):
 
 def add_source_overviews(picks):
     """Attach concise source-authored explanations to the chosen example folders."""
-    for level, pick, diagnostics in picks:
+    for index, (level, pick, diagnostics) in enumerate(picks):
         if pick is None:
             continue
-        repository = pick["repository"]
-        for unit in pick["facts"]["example_units"]:
-            for path in unit["code_files"][:3]:
-                try:
-                    source = _read_repository_file(
-                        repository["full_name"], repository["default_branch"], path
-                    )
-                except GitHubAPIError as error:
-                    if error.status_code == 404:
-                        diagnostics["inspection_errors"].append(
-                            f"{repository['full_name']}/{path}: source file not found"
+        candidates = [pick, *pick.get("alternates", [])]
+        for candidate in candidates[:4]:
+            repository = candidate["repository"]
+            for unit in candidate["facts"]["example_units"]:
+                for path in unit["code_files"][:3]:
+                    try:
+                        source = _read_repository_file(
+                            repository["full_name"], repository["default_branch"], path
                         )
-                        continue
-                    raise
-                overview = extract_source_overview(source, Path(path).suffix.lower())
-                if overview:
-                    unit["source_overview"] = overview
-                    unit["source_overview_file"] = path
-                    break
+                    except GitHubAPIError as error:
+                        if error.status_code == 404:
+                            diagnostics["inspection_errors"].append(
+                                f"{repository['full_name']}/{path}: source file not found"
+                            )
+                            continue
+                        raise
+                    overview = extract_source_overview(source, Path(path).suffix.lower())
+                    if overview:
+                        unit["source_overview"] = overview
+                        unit["source_overview_file"] = path
+                        break
+            explained_units = [
+                unit for unit in candidate["facts"]["example_units"]
+                if unit.get("source_overview")
+            ]
+            diagnostics["without_source_overview"] += (
+                len(candidate["facts"]["example_units"]) - len(explained_units)
+            )
+            if explained_units:
+                candidate["facts"]["example_units"] = explained_units
+                candidate.pop("alternates", None)
+                picks[index] = (level, candidate, diagnostics)
+                if candidate["is_repeat"]:
+                    diagnostics["reused_previous_examples"] += 1
+                break
+        else:
+            picks[index] = (level, None, diagnostics)
 
 
 def discover_example_units(tree_entries, gates, rejections=None):
@@ -448,8 +484,8 @@ def _new_diagnostics():
 def pick_for_level(level, gates, state, today, diagnostics=None):
     diagnostics = diagnostics if diagnostics is not None else _new_diagnostics()
     candidates = discover(level, gates, today, diagnostics)
-    best = None
-    fallback = None
+    fresh_candidates = []
+    repeat_candidates = []
 
     for repository in candidates:
         if not repository.get("license") and gates["require_license"]:
@@ -548,34 +584,22 @@ def pick_for_level(level, gates, state, today, diagnostics=None):
             "score": score_repository(repository, facts, star_delta, gates, today),
             "is_repeat": is_repeat,
         }
-        if is_repeat:
-            if _is_better_candidate(candidate, fallback):
-                fallback = candidate
-        elif _is_better_candidate(candidate, best):
-            best = candidate
+        (repeat_candidates if is_repeat else fresh_candidates).append(candidate)
 
-    selected = best or fallback
-    if selected and selected["is_repeat"]:
-        diagnostics["reused_previous_examples"] += 1
+    fresh_candidates.sort(key=_candidate_order)
+    repeat_candidates.sort(key=_candidate_order)
+    ordered_candidates = fresh_candidates + repeat_candidates
+    selected = ordered_candidates[0] if ordered_candidates else None
+    if selected:
+        selected["alternates"] = ordered_candidates[1:4]
     return selected
 
 
-def _is_better_candidate(candidate, current):
-    if current is None:
-        return True
-    relevance = candidate["facts"]["example_units"][0]["concept_relevance"]
-    current_relevance = current["facts"]["example_units"][0]["concept_relevance"]
+def _candidate_order(candidate):
     return (
-        relevance > current_relevance
-        or (
-            relevance == current_relevance
-            and candidate["score"] > current["score"]
-        )
-        or (
-            relevance == current_relevance
-            and candidate["score"] == current["score"]
-            and candidate["repository"]["full_name"] < current["repository"]["full_name"]
-        )
+        -candidate["facts"]["example_units"][0]["concept_relevance"],
+        -candidate["score"],
+        candidate["repository"]["full_name"],
     )
 
 
@@ -592,6 +616,16 @@ def score_concept_relevance(unit, level):
     searchable = unit["path"]
     searchable = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", searchable)
     searchable = re.sub(r"[^A-Za-z0-9]+", " ", searchable).casefold()
+    excluded_terms = level.get("excluded_path_keywords", [])
+    for term in excluded_terms:
+        normalized_term = re.sub(r"[^A-Za-z0-9]+", " ", term).strip().casefold()
+        if normalized_term and re.search(
+            r"(?<![a-z0-9])" + re.escape(normalized_term).replace(r"\ ", r"\s+") + r"(?![a-z0-9])",
+            searchable,
+        ):
+            unit["matched_languages"] = []
+            unit["matched_concepts"] = []
+            return 0
     matched_terms = set()
     for term in level["concept_keywords"]:
         normalized_term = re.sub(r"[^A-Za-z0-9]+", " ", term).strip().casefold()

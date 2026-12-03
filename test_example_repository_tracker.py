@@ -233,6 +233,15 @@ class ExampleFolderDiscoveryTests(unittest.TestCase):
         }
         self.assertEqual(tracker.score_concept_relevance(unit, level), 0)
 
+    def test_foundation_excludes_cloud_function_deployments(self):
+        config = json.loads(tracker.LEVELS_PATH.read_text(encoding="utf-8"))
+        foundation = config["learning_levels"][0]
+        unit = {
+            "path": "examples/cloud-functions-act-as/function",
+            "code_files": ["examples/cloud-functions-act-as/function/main.py"],
+        }
+        self.assertEqual(tracker.score_concept_relevance(unit, foundation), 0)
+
     def test_foundation_syllabus_accepts_all_supported_source_languages(self):
         config = json.loads(tracker.LEVELS_PATH.read_text(encoding="utf-8"))
         foundation = config["learning_levels"][0]
@@ -246,6 +255,26 @@ class ExampleFolderDiscoveryTests(unittest.TestCase):
         )
         self.assertIsNone(
             tracker.extract_source_overview("def select_items(items):\n    return items\n", ".py")
+        )
+        self.assertIsNone(
+            tracker.extract_source_overview(
+                "// You may not use this file except in compliance with the License.\n"
+                "package example\n",
+                ".go",
+            )
+        )
+        self.assertIsNone(
+            tracker.extract_source_overview(
+                "// 使用 net/http 包实现一个简单的 HTTP 服务器。\npackage main\n",
+                ".go",
+            )
+        )
+        self.assertEqual(
+            tracker.extract_source_overview(
+                "/* Keep the selected project outside model control, including ID-based reads. */\n",
+                ".ts",
+            ),
+            "Keep the selected project outside model control, including ID-based reads.",
         )
 
     def test_source_file_reader_decodes_github_content(self):
@@ -390,7 +419,44 @@ class CandidateSelectionTests(unittest.TestCase):
             )
         self.assertIsNotNone(pick)
         self.assertTrue(pick["is_repeat"])
-        self.assertEqual(diagnostics["reused_previous_examples"], 1)
+
+    def test_source_overview_falls_back_to_an_alternate_with_english_documentation(self):
+        primary = {
+            "repository": repository("example/non-english"),
+            "facts": {"example_units": [{
+                "path": "examples/http",
+                "code_files": ["examples/http/main.go"],
+                "concept_relevance": 1,
+            }]},
+            "score": 5,
+            "is_repeat": False,
+        }
+        alternate = {
+            "repository": repository("example/english"),
+            "facts": {"example_units": [{
+                "path": "examples/http",
+                "code_files": ["examples/http/server.go"],
+                "concept_relevance": 1,
+            }]},
+            "score": 4,
+            "is_repeat": False,
+        }
+        primary["alternates"] = [alternate]
+        diagnostics = tracker._new_diagnostics()
+        picks = [(LEVELS["learning_levels"][0], primary, diagnostics)]
+
+        with mock.patch.object(
+            tracker,
+            "_read_repository_file",
+            side_effect=[
+                "// 使用 net/http 实现服务器功能。\npackage main\n",
+                "// This example handles one HTTP request and writes a response.\npackage main\n",
+            ],
+        ):
+            tracker.add_source_overviews(picks)
+
+        self.assertEqual(picks[0][1]["repository"]["full_name"], "example/english")
+        self.assertEqual(diagnostics["without_source_overview"], 1)
 
     def test_candidate_without_source_explanation_is_not_persisted_as_selected(self):
         state = self.state(selected_examples={"old/repo:examples/old": "2026-12-01"})

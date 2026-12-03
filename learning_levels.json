@@ -14,6 +14,12 @@
         "recursion",
         "variable"
       ],
+      "excluded_path_keywords": [
+        "cloud functions",
+        "api function",
+        "serverless",
+        "lambda"
+      ],
       "concept_guides": {
         "algorithm": {
           "what": "A finite sequence of steps that transforms input into an answer.",
