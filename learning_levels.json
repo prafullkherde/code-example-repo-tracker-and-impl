@@ -1,8 +1,8 @@
 {
   "min_stars": 100,
   "max_age_days": 90,
-  "per_query": 15,
-  "inspect_limit": 10,
+  "per_query": 30,
+  "inspect_limit": 30,
   "min_readme_bytes": 1500,
   "max_dependencies": 15,
   "max_repository_size_kb": 20000,

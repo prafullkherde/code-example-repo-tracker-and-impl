@@ -94,9 +94,11 @@ log10(stars)
 + dependency_simplicity_bonus
 ```
 
-Tune thresholds and `learning_levels[].queries` in `learning_levels.json`.
-Queries rely on GitHub repository topics, so projects without matching topics
-may not appear.
+Tune thresholds, `per_query` (search breadth), `inspect_limit` (candidates
+checked per learning level), and `learning_levels[].queries` in
+`learning_levels.json`. Increase the search/inspection budgets before relaxing
+the quality gates when a run finds no matches. Queries rely on GitHub repository
+topics, so projects without matching topics may not appear.
 
 ## Interpretation and limitations
 
