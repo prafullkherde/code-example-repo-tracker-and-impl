@@ -181,6 +181,8 @@ class ExampleFolderDiscoveryTests(unittest.TestCase):
             tree_file("examples/feature/README.md"),
             tree_file("examples/feature/test/README.md"),
             tree_file("examples/feature/test/timeouts.ts"),
+            tree_file("examples/feature/tests/export_function/README.md"),
+            tree_file("examples/feature/tests/export_function/main.py"),
             tree_file("examples/plugin/README.md"),
             tree_file("examples/plugin/vitest.config.ts"),
             tree_file("examples/zig_example/README.md"),
@@ -200,6 +202,17 @@ class ExampleFolderDiscoveryTests(unittest.TestCase):
         self.assertEqual(tracker.score_concept_relevance(unit, level), 0)
         self.assertEqual(unit["matched_languages"], ["typescript"])
         self.assertEqual(unit["matched_concepts"], [])
+
+    def test_concept_match_uses_folder_name_not_incidental_source_filename(self):
+        unit = {
+            "path": "examples/qaoa",
+            "code_files": ["examples/qaoa/parse_raw_sat.py"],
+        }
+        level = {
+            "concept_keywords": ["parser", "parsing"],
+            "source_languages": ["python"],
+        }
+        self.assertEqual(tracker.score_concept_relevance(unit, level), 0)
 
     def test_keyword_matching_uses_word_boundaries_and_splits_camel_case(self):
         unit = {

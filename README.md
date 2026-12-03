@@ -91,8 +91,10 @@ file is highlighted but is not mandatory for every example folder.
 
 Each level in `learning_levels.json` defines its learning goal, search queries,
 `concept_keywords`, and accepted `source_languages`. A result must match at least
-one concept keyword and contain code in a listed language; matching a broad
-repository topic alone is not enough.
+one concept keyword in its example-folder path and contain code in a listed
+language; incidental words in source filenames and matching a broad repository
+topic alone are not enough. Folders nested under test directories are excluded
+so test fixtures are not presented as implementation examples.
 
 The score is:
 

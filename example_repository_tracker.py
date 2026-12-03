@@ -217,7 +217,11 @@ def discover_example_units(tree_entries, gates, rejections=None):
     units = []
     for directory, entries in files_by_directory.items():
         path_parts = directory.split("/") if directory else []
-        if not path_parts or path_parts[-1].casefold() in IGNORED_EXAMPLE_DIRECTORY_NAMES:
+        if (
+            not path_parts
+            or path_parts[-1].casefold() in IGNORED_EXAMPLE_DIRECTORY_NAMES
+            or any(part.casefold() in {"__tests__", "test", "tests"} for part in path_parts)
+        ):
             continue
         marker_indexes = [
             index for index, part in enumerate(path_parts)
@@ -479,10 +483,7 @@ def _markdown_code(value):
 
 
 def score_concept_relevance(unit, level):
-    searchable = " ".join(
-        [unit["path"]]
-        + [path.rsplit("/", 1)[-1] for path in unit["code_files"]]
-    )
+    searchable = unit["path"]
     searchable = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", searchable)
     searchable = re.sub(r"[^A-Za-z0-9]+", " ", searchable).casefold()
     matched_terms = set()
