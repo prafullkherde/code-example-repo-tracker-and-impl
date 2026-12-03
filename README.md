@@ -90,10 +90,11 @@ one small source-code folder under a recognized example/lesson/tutorial path.
 README files are optional. A folder is selected only when at least one of its
 source files contains an author-written comment or docstring that can support a
 specific implementation overview; otherwise it is rejected rather than filled
-with a guessed summary. The source-file count and per-file byte limit apply to
-that folder, not the entire repository. Test, build, and configuration-only
-folders are excluded. A test file is highlighted but is not mandatory for every
-example folder.
+with a guessed summary. Non-English source comments are not presented as
+English summaries. The source-file count and per-file byte limit apply to that
+folder, not the entire repository. Test, build, and configuration-only folders
+are excluded. A test file is highlighted but is not mandatory for every example
+folder.
 
 Each level in `learning_levels.json` defines its learning goal, search queries,
 `concept_keywords`, concept overviews, and accepted `source_languages`. A result

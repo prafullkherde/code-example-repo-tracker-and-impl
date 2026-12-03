@@ -236,6 +236,9 @@ def extract_source_overview(source, extension):
         "all rights reserved",
         "entry point to",
         "creates source code for",
+        "for more tutorials",
+        "more tutorials:",
+        "https://",
     )
     for comment in comments:
         text = " ".join(comment.split())
@@ -251,7 +254,9 @@ def extract_source_overview(source, extension):
         ):
             continue
         sentences = re.split(r"(?<=[.!?])\s+", text)
-        return " ".join(sentences[:2]).strip()
+        summary = " ".join(sentences[:2]).strip()
+        words = summary.split()
+        return " ".join(words[:30]) + ("..." if len(words) > 30 else "")
     return None
 
 
@@ -804,8 +809,8 @@ def render_report(generated_at, picks):
             if not unit["readme_is_english"]:
                 if unit.get("readme"):
                     lines.append(
-                        "  - README language is not verified; overview is generated from the "
-                        "configured syllabus and folder/source names, not a translation."
+                        "  - README language is not verified; the source overview is "
+                        "author-written and is not translated."
                     )
                 else:
                     lines.append(
@@ -933,6 +938,13 @@ def validate_learning_levels(levels_config):
             isinstance(term, str) and term.strip() for term in level["concept_keywords"]
         ):
             raise ValueError(f"Learning level {level['name']!r} must define concept keywords")
+        excluded_terms = level.get("excluded_path_keywords", [])
+        if not isinstance(excluded_terms, list) or not all(
+            isinstance(term, str) and term.strip() for term in excluded_terms
+        ):
+            raise ValueError(
+                f"Learning level {level['name']!r} has invalid excluded path keywords"
+            )
         guides = level.get("concept_guides")
         if not isinstance(guides, dict) or any(
             not isinstance(guides.get(term), dict)

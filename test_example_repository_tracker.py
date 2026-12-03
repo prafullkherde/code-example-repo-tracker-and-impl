@@ -265,6 +265,12 @@ class ExampleFolderDiscoveryTests(unittest.TestCase):
         )
         self.assertIsNone(
             tracker.extract_source_overview(
+                "// For more tutorials: https://learngoprogramming.com\npackage main\n",
+                ".go",
+            )
+        )
+        self.assertIsNone(
+            tracker.extract_source_overview(
                 "// 使用 net/http 包实现一个简单的 HTTP 服务器。\npackage main\n",
                 ".go",
             )

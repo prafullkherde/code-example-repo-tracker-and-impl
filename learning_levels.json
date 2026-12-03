@@ -15,8 +15,11 @@
         "variable"
       ],
       "excluded_path_keywords": [
-        "cloud functions",
-        "api function",
+        "api",
+        "bigquery",
+        "cloud",
+        "dlp",
+        "nlp",
         "serverless",
         "lambda"
       ],
