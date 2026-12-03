@@ -1,3 +1,4 @@
+import base64
 import contextlib
 import copy
 import io
@@ -19,6 +20,7 @@ GATES = {
     "inspect_limit_per_level": 10,
     "min_example_readme_bytes": 80,
     "max_code_files_per_example": 12,
+    "max_source_file_bytes": 12000,
     "max_examples_per_repository": 3,
     "search_pause_seconds": 0,
     "require_license": True,
@@ -30,6 +32,10 @@ LEVELS = {
             "name": "L1 - Basics",
             "goal": "Learn one small concept.",
             "concept_keywords": ["basic", "basics", "function"],
+            "concept_guides": {
+                term: {"what": "A test concept.", "useful_for": "checking behavior."}
+                for term in ("basic", "basics", "function")
+            },
             "source_languages": ["python"],
             "queries": ["language:python topic:examples"],
         }
@@ -75,6 +81,8 @@ def example_unit_facts():
                     "lessons/01_basics/solution.py",
                 ],
                 "test_files": ["lessons/01_basics/test_exercise.py"],
+                "source_overview": "This function returns a filtered list of records.",
+                "source_overview_file": "lessons/01_basics/demo.py",
             }
         ],
     }
@@ -166,7 +174,7 @@ class ExampleFolderDiscoveryTests(unittest.TestCase):
         )
         self.assertTrue(by_path["examples/with_english/python"]["readme_is_english"])
 
-    def test_rejects_undocumented_and_oversized_concept_folders(self):
+    def test_accepts_readme_less_folders_and_rejects_oversized_ones(self):
         gates = {**GATES, "max_code_files_per_example": 1}
         entries = [
             tree_file("examples/no_readme/main.py"),
@@ -174,7 +182,18 @@ class ExampleFolderDiscoveryTests(unittest.TestCase):
             tree_file("examples/too_big/one.py"),
             tree_file("examples/too_big/two.py"),
         ]
-        self.assertEqual(tracker.discover_example_units(entries, gates), [])
+        units = tracker.discover_example_units(entries, gates)
+        self.assertEqual([unit["path"] for unit in units], ["examples/no_readme"])
+        self.assertIsNone(units[0]["readme"])
+
+    def test_rejects_a_large_single_file_as_a_small_learning_example(self):
+        entries = [
+            tree_file("examples/python_function/README.md"),
+            tree_file("examples/python_function/python_code.py", 17335),
+        ]
+        rejections = {}
+        self.assertEqual(tracker.discover_example_units(entries, GATES, rejections), [])
+        self.assertEqual(rejections["source_file_too_large"], 1)
 
     def test_skips_test_source_and_build_configuration_folders(self):
         entries = [
@@ -213,6 +232,31 @@ class ExampleFolderDiscoveryTests(unittest.TestCase):
             "source_languages": ["python"],
         }
         self.assertEqual(tracker.score_concept_relevance(unit, level), 0)
+
+    def test_foundation_syllabus_accepts_all_supported_source_languages(self):
+        config = json.loads(tracker.LEVELS_PATH.read_text(encoding="utf-8"))
+        foundation = config["learning_levels"][0]
+        self.assertEqual(set(foundation["source_languages"]), set(tracker.LANGUAGE_EXTENSIONS))
+
+    def test_extracts_concise_source_authored_overview(self):
+        source = '''def select_items(items):\n    """Returns matching items after applying the requested filters.\n\n    This is the example entry point.\n    """\n'''
+        self.assertEqual(
+            tracker.extract_source_overview(source, ".py"),
+            "Returns matching items after applying the requested filters. This is the example entry point.",
+        )
+        self.assertIsNone(
+            tracker.extract_source_overview("def select_items(items):\n    return items\n", ".py")
+        )
+
+    def test_source_file_reader_decodes_github_content(self):
+        encoded = base64.b64encode(b"def example():\n    pass\n").decode("ascii")
+        with mock.patch.object(
+            tracker, "github_api", return_value={"encoding": "base64", "content": encoded}
+        ):
+            self.assertEqual(
+                tracker._read_repository_file("owner/repo", "main", "examples/demo.py"),
+                "def example():\n    pass\n",
+            )
 
     def test_keyword_matching_uses_word_boundaries_and_splits_camel_case(self):
         unit = {
@@ -326,6 +370,44 @@ class CandidateSelectionTests(unittest.TestCase):
             pick["facts"]["example_units"][0]["path"], "examples/function_other"
         )
 
+    def test_reuses_previously_selected_example_when_no_fresh_candidate_exists(self):
+        repo = repository()
+        facts = example_unit_facts()
+        selected = {
+            f"example/project:{unit['path']}": "2026-12-02"
+            for unit in facts["example_units"]
+        }
+        diagnostics = tracker._new_diagnostics()
+        with mock.patch.object(tracker, "discover", return_value=[repo]), \
+                mock.patch.object(tracker, "inspect_repository", return_value=facts):
+            pick = tracker.pick_for_level(
+                LEVELS["learning_levels"][0],
+                GATES,
+                self.state(selected_examples=selected),
+                TODAY,
+                diagnostics,
+            )
+        self.assertIsNotNone(pick)
+        self.assertTrue(pick["is_repeat"])
+        self.assertEqual(diagnostics["reused_previous_examples"], 1)
+
+    def test_candidate_without_source_explanation_is_not_persisted_as_selected(self):
+        state = self.state(selected_examples={"old/repo:examples/old": "2026-12-01"})
+        pick = {
+            "repository": repository(),
+            "facts": example_unit_facts(),
+            "is_repeat": False,
+        }
+        pick["facts"]["example_units"][0].pop("source_overview")
+        diagnostics = tracker._new_diagnostics()
+        picks = [(LEVELS["learning_levels"][0], pick, diagnostics)]
+
+        tracker.retain_explained_picks(picks, state, state["selected_examples"], TODAY)
+
+        self.assertIsNone(picks[0][1])
+        self.assertEqual(diagnostics["without_source_overview"], 1)
+        self.assertEqual(state["selected_examples"], {"old/repo:examples/old": "2026-12-01"})
+
     def test_tracker_persists_folder_level_deduplication(self):
         state = self.state()
         repo = repository()
@@ -420,7 +502,13 @@ class ReportTests(unittest.TestCase):
         self.assertIn("Small concepts to study", report)
         self.assertIn("`lessons/01_basics`", report)
         self.assertIn("README.en.md", report)
-        self.assertIn("Topic match:** basic, function", report)
+        self.assertIn("Exact concept:** basic", report)
+        self.assertIn("Overview:**", report)
+        self.assertIn(
+            "What this code does:** This function returns a filtered list of records\\.",
+            report,
+        )
+        self.assertIn("Folder evidence:** `lessons/01_basics` matches basic, function", report)
         self.assertIn("python; 3 implementation file(s)", report)
         self.assertIn("test_exercise.py", report)
         self.assertIn("read the demo/example → try the exercise → compare with the solution", report)
@@ -439,7 +527,7 @@ class ReportTests(unittest.TestCase):
             [(LEVELS["learning_levels"][0], None, diagnostics)],
         )
         self.assertIn("8 unique repositories from 12 search results", report)
-        self.assertIn("4 no small documented example folder", report)
+        self.assertIn("4 no eligible small example folder", report)
 
     def test_timestamped_index_keeps_multiple_runs_on_one_day(self):
         with tempfile.TemporaryDirectory() as temporary_directory:

@@ -14,18 +14,67 @@
         "recursion",
         "variable"
       ],
+      "concept_guides": {
+        "algorithm": {
+          "what": "A finite sequence of steps that transforms input into an answer.",
+          "useful_for": "breaking a problem into repeatable, testable operations."
+        },
+        "array": {
+          "what": "An ordered collection of values accessed by position.",
+          "useful_for": "processing lists of related data."
+        },
+        "data structure": {
+          "what": "A way to organize data so common operations are clear and efficient.",
+          "useful_for": "choosing how a program stores, finds, or updates information."
+        },
+        "function": {
+          "what": "A named unit of logic that can accept inputs and produce a result.",
+          "useful_for": "reusing behavior and testing one operation independently."
+        },
+        "loop": {
+          "what": "A control structure that repeats work over items or until a condition changes.",
+          "useful_for": "processing collections and repeating predictable steps."
+        },
+        "parser": {
+          "what": "Code that reads structured input and turns it into usable data.",
+          "useful_for": "handling text or data formats consistently."
+        },
+        "parsing": {
+          "what": "Reading structured input and turning it into usable data.",
+          "useful_for": "handling text or data formats consistently."
+        },
+        "recursion": {
+          "what": "A function solving a problem by calling itself on a smaller case.",
+          "useful_for": "working with trees and problems that naturally divide into subproblems."
+        },
+        "variable": {
+          "what": "A named value that a program can read or update.",
+          "useful_for": "tracking inputs and intermediate results as a program runs."
+        }
+      },
       "source_languages": [
+        "c",
+        "c++",
+        "go",
+        "java",
+        "javascript",
         "python",
+        "rust",
         "typescript",
-        "java"
+        "zig"
       ],
       "queries": [
+        "language:c topic:examples",
+        "language:c++ topic:examples",
+        "language:go topic:examples",
+        "language:java topic:examples",
+        "language:javascript topic:examples",
         "language:python topic:examples",
         "language:python topic:beginner",
         "language:python topic:algorithms",
+        "language:rust topic:examples",
         "language:typescript topic:examples",
-        "language:typescript topic:beginner",
-        "language:java topic:examples"
+        "language:zig topic:examples"
       ]
     },
     {
@@ -43,6 +92,48 @@
         "sqlite",
         "todo"
       ],
+      "concept_guides": {
+        "api": {
+          "what": "A defined interface through which an application exposes or consumes functionality.",
+          "useful_for": "connecting a focused feature to other parts of an application."
+        },
+        "command": {
+          "what": "A user-invoked operation with arguments and a defined result.",
+          "useful_for": "building repeatable terminal workflows."
+        },
+        "crud": {
+          "what": "Create, read, update, and delete operations on application data.",
+          "useful_for": "understanding the common lifecycle of stored records."
+        },
+        "database": {
+          "what": "A component that stores and retrieves application data.",
+          "useful_for": "seeing how an application persists information."
+        },
+        "endpoint": {
+          "what": "A specific URL and method that accepts a request and returns a response.",
+          "useful_for": "learning one independently testable web feature."
+        },
+        "http": {
+          "what": "Request-and-response communication used by web applications.",
+          "useful_for": "connecting clients and services."
+        },
+        "route": {
+          "what": "The mapping from a request path and method to application behavior.",
+          "useful_for": "following how a web request reaches its handler."
+        },
+        "server": {
+          "what": "A program that accepts requests and provides responses or services.",
+          "useful_for": "understanding the boundary between a client and a service."
+        },
+        "sqlite": {
+          "what": "A lightweight relational database accessed from an application.",
+          "useful_for": "learning local persistence and SQL-backed features."
+        },
+        "todo": {
+          "what": "A small task-tracking feature that creates, lists, or updates tasks.",
+          "useful_for": "practicing application flows and persistence with a familiar example."
+        }
+      },
       "source_languages": [
         "python",
         "typescript",
@@ -74,6 +165,48 @@
         "structured",
         "tool call"
       ],
+      "concept_guides": {
+        "chat": {
+          "what": "A conversation request that sends messages to a language model.",
+          "useful_for": "learning how application context is passed to a model."
+        },
+        "completion": {
+          "what": "A model-generated continuation or response to supplied input.",
+          "useful_for": "connecting a prompt to generated output."
+        },
+        "inference": {
+          "what": "Running a trained model to produce output from input.",
+          "useful_for": "understanding the application boundary around model execution."
+        },
+        "llm": {
+          "what": "An application interaction with a large language model.",
+          "useful_for": "seeing how inputs, model settings, and outputs fit together."
+        },
+        "model": {
+          "what": "A configured model invocation that maps input to generated output.",
+          "useful_for": "understanding how an application selects and calls a model."
+        },
+        "ollama": {
+          "what": "A local-model interaction using Ollama's API.",
+          "useful_for": "trying model-backed application code without a hosted model API."
+        },
+        "openai": {
+          "what": "An application request to an OpenAI model API.",
+          "useful_for": "learning the request/response integration pattern."
+        },
+        "prompt": {
+          "what": "Instructions and input supplied to a model.",
+          "useful_for": "seeing how application intent is represented for a model."
+        },
+        "structured": {
+          "what": "A model interaction that requests output in a defined data shape.",
+          "useful_for": "using generated results in code that expects predictable fields."
+        },
+        "tool call": {
+          "what": "A model-requested invocation of a program function or external tool.",
+          "useful_for": "connecting model decisions to controlled application actions."
+        }
+      },
       "source_languages": [
         "python",
         "typescript",
@@ -99,6 +232,36 @@
         "tool",
         "vector"
       ],
+      "concept_guides": {
+        "agent": {
+          "what": "A program that uses a model and tools to carry out a bounded task.",
+          "useful_for": "learning how model decisions are connected to application actions."
+        },
+        "memory": {
+          "what": "Information retained and retrieved to provide context across interactions.",
+          "useful_for": "making later steps use relevant earlier information."
+        },
+        "mcp": {
+          "what": "A protocol for exposing tools and context to model applications.",
+          "useful_for": "understanding a reusable client-to-tool integration."
+        },
+        "rag": {
+          "what": "Retrieval-augmented generation: retrieve relevant material before model generation.",
+          "useful_for": "grounding model answers in selected source material."
+        },
+        "retrieval": {
+          "what": "Finding relevant records or documents for a query.",
+          "useful_for": "supplying focused context to search or model workflows."
+        },
+        "tool": {
+          "what": "A callable operation made available to an application or agent.",
+          "useful_for": "turning a request into a concrete, testable action."
+        },
+        "vector": {
+          "what": "A numeric representation used to compare semantic similarity.",
+          "useful_for": "finding related text beyond exact keyword matches."
+        }
+      },
       "source_languages": [
         "python",
         "typescript",
@@ -120,6 +283,24 @@
         "http",
         "parser"
       ],
+      "concept_guides": {
+        "cli": {
+          "what": "A command-line interface that accepts user input and runs an operation.",
+          "useful_for": "building small tools that can be composed in scripts."
+        },
+        "concurrency": {
+          "what": "Coordinating multiple operations that make progress during overlapping time.",
+          "useful_for": "using resources efficiently while keeping shared state safe."
+        },
+        "http": {
+          "what": "Request-and-response communication used by web applications.",
+          "useful_for": "connecting clients and services."
+        },
+        "parser": {
+          "what": "Code that reads structured input and turns it into usable data.",
+          "useful_for": "handling text or data formats consistently."
+        }
+      },
       "source_languages": [
         "rust",
         "go",

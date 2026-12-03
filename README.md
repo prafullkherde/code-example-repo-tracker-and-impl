@@ -1,10 +1,10 @@
 # Code Example Repository Tracker
 
-Daily discovery of small, documented code folders for each configured learning
-level. The tracker searches GitHub, inspects repository trees, and links directly
-to a lesson or example folder, its English README when available, source files,
-and tests. It aims to surface one teachable concept—not ask you to read an entire
-repository.
+Daily discovery of small code folders for each configured learning level. The
+tracker searches GitHub, inspects repository trees, and links directly to an
+example folder, its README when available, source files, and tests. Reports add
+a concise syllabus-based concept overview; they aim to surface one teachable
+concept, not ask you to read an entire repository.
 
 This is a focused companion to the existing Repo Trend Tracker. The existing
 project measures repository growth and lifecycle; this project finds
@@ -17,10 +17,12 @@ depend on the existing tracker.
    `learning_levels.json`.
 2. Inspects a bounded number of candidates and finds compact folders beneath
    paths such as `examples/`, `lessons/`, or `tutorials/`.
-3. Prefers a folder with a small number of source files and a local README;
-   links to English notes, code, and tests are included when found.
+3. Prefers a folder with a small number of small source files; it links to
+   README notes and tests when found, and still reports a learning card when a
+   folder has no README.
 4. Requires a license by default, checks the folder against that learning level's
-   concept keywords and programming languages, and records why candidates fail.
+   concept keywords and programming languages, and reads source comments/docstrings
+   before selecting an example.
 5. Ranks relevant candidates using activity, stars, English documentation, tests,
    and folder size.
 6. Writes a uniquely timestamped report for every run, maintains
@@ -76,25 +78,30 @@ The token improves API rate limits. The workflow uses its built-in
 contents so it can commit generated reports and state.
 
 Every run creates a new report named `reports/YYYYMMDDTHHMMSSffffffZ.md` in UTC,
-including multiple manual runs on the same day. Previously reported example
-folders are skipped; other folders from the same repository can still be selected.
+including multiple manual runs on the same day. New matching folders are
+preferred; if none are found, a previously reported matching folder can be
+reused instead of leaving the learning level empty.
 
 ## Quality gates and scoring
 
 `quality_gates.json` is the separate configuration for operational limits and
 quality requirements. A candidate needs a license (configurable) and at least
-one small source-code folder under a recognized example/lesson/tutorial path
-with a local or inherited README. The maximum source-file count applies to that
-folder, not the entire repository. This allows a useful small sample inside a
-larger project. Test, build, and configuration-only folders are excluded. A test
-file is highlighted but is not mandatory for every example folder.
+one small source-code folder under a recognized example/lesson/tutorial path.
+README files are optional. A folder is selected only when at least one of its
+source files contains an author-written comment or docstring that can support a
+specific implementation overview; otherwise it is rejected rather than filled
+with a guessed summary. The source-file count and per-file byte limit apply to
+that folder, not the entire repository. Test, build, and configuration-only
+folders are excluded. A test file is highlighted but is not mandatory for every
+example folder.
 
 Each level in `learning_levels.json` defines its learning goal, search queries,
-`concept_keywords`, and accepted `source_languages`. A result must match at least
-one concept keyword in its example-folder path and contain code in a listed
-language; incidental words in source filenames and matching a broad repository
-topic alone are not enough. Folders nested under test directories are excluded
-so test fixtures are not presented as implementation examples.
+`concept_keywords`, concept overviews, and accepted `source_languages`. A result
+must match at least one concept keyword in its example-folder path and contain
+code in a listed language; incidental words in source filenames and matching a
+broad repository topic alone are not enough. L1 covers all languages currently
+supported by the tracker. Folders nested under test directories are excluded so
+test fixtures are not presented as implementation examples.
 
 The score is:
 
@@ -114,12 +121,13 @@ reasons, so widen query coverage or inspection budgets before relaxing quality
 gates. Queries rely on GitHub repository topics/language metadata, so projects
 without matching metadata may not appear.
 
-Reports link to a repository's English README (`README.en.md`) or English
-lesson-specific notes when available. They do not reproduce or machine-translate
-whole third-party documents. If no English notes exist, the report gives a short
-English navigation guide based on the folder name, matched concept keywords,
-language, and source/test filenames. This is a navigation summary, not a
-translation or a claim that the code was executed.
+Reports link to repository notes when available and do not reproduce or
+machine-translate third-party documents. Each learning card includes the
+syllabus definition/usefulness plus a short source-authored comment/docstring
+from the implementation. This is evidence for what the example intends to do,
+not an independent correctness review, a verified run command, or proof that
+the tests were executed. Use the linked implementation and tests to confirm the
+behavior before copying or adapting code.
 
 ## Interpretation and limitations
 
@@ -131,5 +139,5 @@ translation or a claim that the code was executed.
   a complete ranking of all its examples.
 - Search results and repository metadata come from GitHub and can change
   between runs. This is a discovery aid, not an endorsement or security audit.
-- Selected folders are not selected again unless `tracker_state.json` is
-  intentionally changed.
+- New folders are preferred, but a prior matching folder can be reused when no
+  new candidate is available.

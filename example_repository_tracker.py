@@ -1,5 +1,7 @@
 """Discover one small, maintained example repository for each learning level."""
 
+import ast
+import base64
 import json
 import math
 import os
@@ -202,6 +204,79 @@ def _source_file_priority(path):
     return 3
 
 
+def extract_source_overview(source, extension):
+    """Return a short author-written code comment/docstring, if present."""
+    comments = []
+    if extension == ".py":
+        try:
+            tree = ast.parse(source)
+        except SyntaxError:
+            tree = None
+        if tree is not None:
+            nodes = [
+                node for node in ast.walk(tree)
+                if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            ]
+            for node in nodes:
+                docstring = ast.get_docstring(node)
+                if docstring:
+                    comments.append(docstring)
+    if not comments:
+        for line in source.splitlines():
+            stripped = line.strip()
+            if stripped.startswith(("///", "//", "#", "/*", "*")):
+                comments.append(re.sub(r"^(///|//|#|/\*|\*)\s?", "", stripped))
+
+    ignored_markers = ("copyright", "licensed under", "license agreement", "all rights reserved")
+    for comment in comments:
+        text = " ".join(comment.split())
+        if len(text) < 30 or any(marker in text.casefold() for marker in ignored_markers):
+            continue
+        sentences = re.split(r"(?<=[.!?])\s+", text)
+        return " ".join(sentences[:2]).strip()
+    return None
+
+
+def _read_repository_file(repository, branch, path):
+    encoded_path = urllib.parse.quote(path, safe="/")
+    response = github_api(
+        f"/repos/{repository}/contents/{encoded_path}",
+        {"ref": branch},
+    )
+    if not isinstance(response, dict) or response.get("encoding") != "base64":
+        raise RuntimeError(f"GitHub returned an unsupported file response for {path}")
+    try:
+        return base64.b64decode(response["content"], validate=True).decode("utf-8")
+    except (KeyError, ValueError, UnicodeDecodeError) as error:
+        raise RuntimeError(f"GitHub returned invalid file content for {path}") from error
+
+
+def add_source_overviews(picks):
+    """Attach concise source-authored explanations to the chosen example folders."""
+    for level, pick, diagnostics in picks:
+        if pick is None:
+            continue
+        repository = pick["repository"]
+        for unit in pick["facts"]["example_units"]:
+            for path in unit["code_files"][:3]:
+                try:
+                    source = _read_repository_file(
+                        repository["full_name"], repository["default_branch"], path
+                    )
+                except GitHubAPIError as error:
+                    if error.status_code == 404:
+                        diagnostics["inspection_errors"].append(
+                            f"{repository['full_name']}/{path}: source file not found"
+                        )
+                        continue
+                    raise
+                overview = extract_source_overview(source, Path(path).suffix.lower())
+                if overview:
+                    unit["source_overview"] = overview
+                    unit["source_overview_file"] = path
+                    break
+
+
 def discover_example_units(tree_entries, gates, rejections=None):
     """Find small, documented code folders under configured example-like paths."""
     rejections = rejections if rejections is not None else {}
@@ -233,6 +308,15 @@ def discover_example_units(tree_entries, gates, rejections=None):
         code_files = sorted(entry["path"] for entry in entries if _is_code_file(entry["path"]))
         if not code_files:
             continue
+        if any(
+            entry["path"] in code_files
+            and entry.get("size", 0) > gates["max_source_file_bytes"]
+            for entry in entries
+        ):
+            rejections["source_file_too_large"] = (
+                rejections.get("source_file_too_large", 0) + 1
+            )
+            continue
         if len(code_files) > gates["max_code_files_per_example"]:
             rejections["too_many_source_files"] = rejections.get("too_many_source_files", 0) + 1
             continue
@@ -260,10 +344,9 @@ def discover_example_units(tree_entries, gates, rejections=None):
         )[1]
         if readme is None:
             rejections["missing_readme"] = rejections.get("missing_readme", 0) + 1
-            continue
-        if readme.get("size", 0) < gates["min_example_readme_bytes"]:
+        elif readme.get("size", 0) < gates["min_example_readme_bytes"]:
             rejections["readme_too_short"] = rejections.get("readme_too_short", 0) + 1
-            continue
+            readme = None
 
         direct_tests = sorted(
             entry["path"] for entry in entries
@@ -276,8 +359,8 @@ def discover_example_units(tree_entries, gates, rejections=None):
         units.append({
             "path": directory,
             "title": _humanize_example_path(directory),
-            "readme": readme["path"],
-            "readme_is_english": _readme_priority(readme["path"]) == 0,
+            "readme": readme["path"] if readme else None,
+            "readme_is_english": bool(readme and _readme_priority(readme["path"]) == 0),
             "code_files": source_files,
             "test_files": direct_tests,
         })
@@ -347,11 +430,14 @@ def _new_diagnostics():
         "inspected": 0,
         "without_license": 0,
         "without_documented_examples": 0,
+        "without_source_overview": 0,
         "without_level_relevance": 0,
         "example_folders_missing_readme": 0,
         "example_folders_with_short_readme": 0,
         "example_folders_with_too_many_files": 0,
+        "example_folders_with_large_source_files": 0,
         "already_selected_examples": 0,
+        "reused_previous_examples": 0,
         "not_recently_pushed": 0,
         "query_errors": [],
         "inspection_errors": [],
@@ -362,6 +448,7 @@ def pick_for_level(level, gates, state, today, diagnostics=None):
     diagnostics = diagnostics if diagnostics is not None else _new_diagnostics()
     candidates = discover(level, gates, today, diagnostics)
     best = None
+    fallback = None
 
     for repository in candidates:
         if not repository.get("license") and gates["require_license"]:
@@ -411,6 +498,9 @@ def pick_for_level(level, gates, state, today, diagnostics=None):
         diagnostics["example_folders_with_too_many_files"] += example_rejections.get(
             "too_many_source_files", 0
         )
+        diagnostics["example_folders_with_large_source_files"] += example_rejections.get(
+            "source_file_too_large", 0
+        )
         if not facts["example_units"]:
             diagnostics["without_documented_examples"] += 1
             continue
@@ -433,14 +523,20 @@ def pick_for_level(level, gates, state, today, diagnostics=None):
         facts["example_units"] = relevant_units
 
         selected_prefix = f"{name}:"
-        facts["example_units"] = [
+        previously_selected = [
+            unit for unit in facts["example_units"]
+            if f"{selected_prefix}{unit['path']}" in state["selected_examples"]
+        ]
+        fresh_units = [
             unit for unit in facts["example_units"]
             if f"{selected_prefix}{unit['path']}" not in state["selected_examples"]
         ]
-        if not facts["example_units"]:
+        is_repeat = not fresh_units
+        facts["example_units"] = (
+            fresh_units if fresh_units else previously_selected
+        )[:gates["max_examples_per_repository"]]
+        if is_repeat:
             diagnostics["already_selected_examples"] += 1
-            continue
-        facts["example_units"] = facts["example_units"][:gates["max_examples_per_repository"]]
 
         if not passes_quality_gates(repository, facts, gates):
             continue
@@ -449,28 +545,37 @@ def pick_for_level(level, gates, state, today, diagnostics=None):
             "facts": facts,
             "star_delta": star_delta,
             "score": score_repository(repository, facts, star_delta, gates, today),
+            "is_repeat": is_repeat,
         }
-        candidate_name = candidate["repository"]["full_name"]
-        best_name = best["repository"]["full_name"] if best else None
-        if (
-            best is None
-            or candidate["facts"]["example_units"][0]["concept_relevance"]
-            > best["facts"]["example_units"][0]["concept_relevance"]
-            or (
-                candidate["facts"]["example_units"][0]["concept_relevance"]
-                == best["facts"]["example_units"][0]["concept_relevance"]
-                and candidate["score"] > best["score"]
-            )
-            or (
-                candidate["facts"]["example_units"][0]["concept_relevance"]
-                == best["facts"]["example_units"][0]["concept_relevance"]
-                and candidate["score"] == best["score"]
-                and candidate_name < best_name
-            )
-        ):
+        if is_repeat:
+            if _is_better_candidate(candidate, fallback):
+                fallback = candidate
+        elif _is_better_candidate(candidate, best):
             best = candidate
 
-    return best
+    selected = best or fallback
+    if selected and selected["is_repeat"]:
+        diagnostics["reused_previous_examples"] += 1
+    return selected
+
+
+def _is_better_candidate(candidate, current):
+    if current is None:
+        return True
+    relevance = candidate["facts"]["example_units"][0]["concept_relevance"]
+    current_relevance = current["facts"]["example_units"][0]["concept_relevance"]
+    return (
+        relevance > current_relevance
+        or (
+            relevance == current_relevance
+            and candidate["score"] > current["score"]
+        )
+        or (
+            relevance == current_relevance
+            and candidate["score"] == current["score"]
+            and candidate["repository"]["full_name"] < current["repository"]["full_name"]
+        )
+    )
 
 
 def _markdown_text(value):
@@ -524,8 +629,9 @@ def _format_diagnostics(diagnostics):
     rejected = []
     for key, label in (
         ("without_license", "no license"),
-        ("without_documented_examples", "no small documented example folder"),
+        ("without_documented_examples", "no eligible small example folder"),
         ("without_level_relevance", "no folder matching this level's concept keywords"),
+        ("without_source_overview", "no source-authored overview available"),
         ("already_selected_examples", "example folders already reported"),
         ("not_recently_pushed", "missing push date"),
     ):
@@ -533,9 +639,10 @@ def _format_diagnostics(diagnostics):
             rejected.append(f"{diagnostics[key]} {label}")
     folder_rejections = []
     for key, label in (
-        ("example_folders_missing_readme", "example folders missing a README"),
+        ("example_folders_missing_readme", "folders without a README (tracker guide used)"),
         ("example_folders_with_short_readme", "example folders with a short README"),
         ("example_folders_with_too_many_files", "example folders over the source-file limit"),
+        ("example_folders_with_large_source_files", "folders with an oversized source file"),
     ):
         if diagnostics[key]:
             folder_rejections.append(f"{diagnostics[key]} {label}")
@@ -554,8 +661,8 @@ def render_report(generated_at, picks):
     lines = [
         f"# Small code examples — {generated_at}",
         "",
-        "Each result points to a documented code folder that can be studied as one "
-        "implementation concept. The English guide is linked when the repository provides one.",
+        "Each result is a small code folder with a tracker-generated learning overview. "
+        "Repository documentation and tests are linked when available.",
         "",
     ]
 
@@ -563,7 +670,7 @@ def render_report(generated_at, picks):
         lines.extend([f"## {level['name']}", "", f"**Learning goal:** {level['goal']}", ""])
         if pick is None:
             lines.extend([
-                "_No matching documented example folder found._",
+                "_No eligible small concept example found._",
                 "",
                 f"Search result: {_format_diagnostics(level_diagnostics)}",
                 "",
@@ -585,27 +692,49 @@ def render_report(generated_at, picks):
             f"({repository['stargazers_count']} stars; "
             f"{_markdown_text(repository.get('language') or 'language not specified')})",
             f"**Project summary:** {description}",
-            f"**Why selected:** score {pick['score']}; observed star change "
-            f"+{pick['star_delta']} since the previous scan.",
+            f"**Why selected:** {'Previously selected fallback; no new matching example was found. ' if pick.get('is_repeat') else ''}"
+            f"score {pick['score']}; observed star change +{pick['star_delta']} since the previous scan.",
             "",
             "**Small concepts to study:**",
         ])
         for unit in facts["example_units"]:
             folder_url = _github_folder_url(name, unit["path"], branch)
-            readme_url = _github_file_url(name, unit["readme"], branch)
-            lines.extend([
+            lines.append(
                 f"- **{_markdown_text(unit['title'])}** — "
-                f"[open {_markdown_code(unit['path'])}]({folder_url}); "
-                f"[read {'English notes' if unit['readme_is_english'] else 'folder README'}]"
-                f"({readme_url}).",
-                f"  - **Concept focus:** {_markdown_text(unit['title'])} "
-                f"({', '.join(unit['matched_languages'])}; "
-                f"{len(unit['code_files'])} implementation file(s)); this is a folder-level "
-                "learning unit, not a recommendation to clone and study the entire project.",
+                f"[open {_markdown_code(unit['path'])}]({folder_url})."
+            )
+            if unit.get("readme"):
+                readme_url = _github_file_url(name, unit["readme"], branch)
+                lines.append(
+                    f"  - [Read {'English notes' if unit['readme_is_english'] else 'project README'}]"
+                    f"({readme_url})."
+                )
+            matched_concepts = unit.get("matched_concepts", [])
+            primary_concept = next(
+                (term for term in level["concept_keywords"] if term in matched_concepts),
+                None,
+            )
+            guide = level.get("concept_guides", {}).get(primary_concept, {})
+            useful_for = guide.get("useful_for") or "studying this topic in a small code sample"
+            lines.extend([
+                f"  - **Exact concept:** {_markdown_text(primary_concept or unit['title'])} "
+                f"in {', '.join(unit['matched_languages'])}; "
+                f"{len(unit['code_files'])} implementation file(s).",
+                f"  - **Overview:** {_markdown_text(guide.get('what') or 'The folder name and linked source identify this learning topic.')} "
+                f"Useful for {_markdown_text(useful_for.rstrip('. '))}."
             ])
+            if unit.get("source_overview"):
+                overview_path = unit["source_overview_file"]
+                overview_url = _github_file_url(name, overview_path, branch)
+                lines.append(
+                    f"  - **What this code does:** {_markdown_text(unit['source_overview'])} "
+                    f"[Source]({overview_url})."
+                )
             if unit.get("matched_concepts"):
                 lines.append(
-                    "  - **Topic match:** "
+                    "  - **Folder evidence:** "
+                    + _markdown_code(unit["path"])
+                    + " matches "
                     + ", ".join(_markdown_text(term) for term in unit["matched_concepts"])
                     + "."
                 )
@@ -635,12 +764,19 @@ def render_report(generated_at, picks):
                     for path in unit["test_files"][:2]
                 ]
                 lines.append(f"  - **Check behavior:** {' · '.join(test_links)}.")
+            else:
+                lines.append("  - **Check behavior:** No test file was found in this folder.")
             if not unit["readme_is_english"]:
-                lines.append(
-                    "  - No explicitly English-labeled README was found; the linked folder "
-                    "README may still be English. The English cues above come from folder and "
-                    "file names, not a full translation."
-                )
+                if unit.get("readme"):
+                    lines.append(
+                        "  - README language is not verified; overview is generated from the "
+                        "configured syllabus and folder/source names, not a translation."
+                    )
+                else:
+                    lines.append(
+                        "  - No README was found; the implementation overview comes from "
+                        "author-written source documentation. Run instructions were not verified."
+                    )
         lines.extend([
             "",
             f"**Search result:** {_format_diagnostics(level_diagnostics)}",
@@ -717,6 +853,7 @@ def validate_quality_gates(gates):
         "inspect_limit_per_level",
         "min_example_readme_bytes",
         "max_code_files_per_example",
+        "max_source_file_bytes",
         "max_examples_per_repository",
     )
     for key in positive_integer_keys:
@@ -761,6 +898,20 @@ def validate_learning_levels(levels_config):
             isinstance(term, str) and term.strip() for term in level["concept_keywords"]
         ):
             raise ValueError(f"Learning level {level['name']!r} must define concept keywords")
+        guides = level.get("concept_guides")
+        if not isinstance(guides, dict) or any(
+            not isinstance(guides.get(term), dict)
+            or any(
+                not isinstance(guides[term].get(field), str)
+                or not guides[term][field].strip()
+                for field in ("what", "useful_for")
+            )
+            for term in level["concept_keywords"]
+        ):
+            raise ValueError(
+                f"Learning level {level['name']!r} must define what/usefulness guides "
+                "for every concept keyword"
+            )
         if not isinstance(level.get("source_languages"), list) or not all(
             language in LANGUAGE_EXTENSIONS for language in level["source_languages"]
         ):
@@ -781,16 +932,37 @@ def run_tracker(levels_config, gates, state, today):
     return picks
 
 
+def retain_explained_picks(picks, state, previously_selected, today):
+    state["selected_examples"] = dict(previously_selected)
+    for index, (level, pick, diagnostics) in enumerate(picks):
+        if pick is None:
+            continue
+        units = pick["facts"]["example_units"]
+        explained_units = [unit for unit in units if unit.get("source_overview")]
+        diagnostics["without_source_overview"] += len(units) - len(explained_units)
+        if not explained_units:
+            picks[index] = (level, None, diagnostics)
+            continue
+        pick["facts"]["example_units"] = explained_units
+        repository_name = pick["repository"]["full_name"]
+        for unit in explained_units:
+            state["selected_examples"][f"{repository_name}:{unit['path']}"] = today.isoformat()
+    return picks
+
+
 def main():
     levels_config = json.loads(LEVELS_PATH.read_text(encoding="utf-8"))
     gates = json.loads(QUALITY_GATES_PATH.read_text(encoding="utf-8"))
     validate_learning_levels(levels_config)
     validate_quality_gates(gates)
     state = load_state()
+    previously_selected = dict(state["selected_examples"])
     now = datetime.now(timezone.utc)
     generated_at = now.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
     today = now.date()
     picks = run_tracker(levels_config, gates, state, today)
+    add_source_overviews(picks)
+    picks = retain_explained_picks(picks, state, previously_selected, today)
     report = render_report(generated_at, picks)
     report_filename = now.strftime("%Y%m%dT%H%M%S%fZ.md")
     report_path = REPORTS_DIR / report_filename
