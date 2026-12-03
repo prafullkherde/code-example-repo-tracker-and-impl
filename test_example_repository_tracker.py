@@ -1,6 +1,10 @@
+import contextlib
+import copy
+import io
 import json
 import tempfile
 import unittest
+import urllib.error
 from datetime import date
 from pathlib import Path
 from unittest import mock
@@ -8,251 +12,412 @@ from unittest import mock
 import example_repository_tracker as tracker
 
 
-CONFIG = {
-    "min_stars": 100,
-    "max_age_days": 90,
-    "per_query": 15,
-    "inspect_limit": 10,
-    "min_readme_bytes": 1500,
-    "max_dependencies": 15,
-    "max_repository_size_kb": 20000,
+GATES = {
+    "min_stars": 25,
+    "max_age_days": 365,
+    "per_query": 20,
+    "inspect_limit_per_level": 10,
+    "min_example_readme_bytes": 80,
+    "max_code_files_per_example": 12,
+    "max_examples_per_repository": 3,
     "search_pause_seconds": 0,
-    "learning_levels": [{"name": "Level 1", "queries": ["topic:examples"]}],
+    "require_license": True,
+    "example_directory_names": ["examples", "lessons", "tutorials"],
+}
+LEVELS = {
+    "learning_levels": [
+        {
+            "name": "L1 - Basics",
+            "goal": "Learn one small concept.",
+            "queries": ["language:python topic:examples"],
+        }
+    ]
 }
 TODAY = date(2026, 12, 3)
-GOOD_FACTS = {"has_tests": True, "readme_bytes": 3000, "dependency_count": 2}
 
 
-def repository(
-    name="example/project",
-    stars=1000,
-    pushed_at="2026-12-01T00:00:00Z",
-    size=500,
-    licensed=True,
-):
+def repository(name="example/project", stars=1000, pushed_at="2026-12-01T00:00:00Z",
+               licensed=True, default_branch="main"):
     return {
         "full_name": name,
         "stargazers_count": stars,
         "pushed_at": pushed_at,
-        "size": size,
         "license": {"key": "mit"} if licensed else None,
+        "default_branch": default_branch,
         "html_url": f"https://github.com/{name}",
         "description": "A useful example.",
         "language": "Python",
     }
 
 
-def entry(name, entry_type="file", size=0, download_url="https://raw.example/manifest"):
+def tree_file(path, size=300):
+    return {"path": path, "type": "blob", "size": size}
+
+
+def example_unit_facts():
     return {
-        "name": name,
-        "type": entry_type,
-        "size": size,
-        "download_url": download_url,
+        "tree_truncated": False,
+        "has_tests": True,
+        "example_rejections": {},
+        "example_units": [
+            {
+                "path": "lessons/01_basics",
+                "title": "Basics",
+                "readme": "lessons/01_basics/README.en.md",
+                "readme_is_english": True,
+                "code_files": [
+                    "lessons/01_basics/demo.py",
+                    "lessons/01_basics/exercise.py",
+                    "lessons/01_basics/solution.py",
+                ],
+                "test_files": ["lessons/01_basics/test_exercise.py"],
+            }
+        ],
     }
 
 
-class QueryAndManifestTests(unittest.TestCase):
-    def test_build_query_applies_cutoff_and_archived_filter(self):
+class ConfigurationAndQueryTests(unittest.TestCase):
+    def test_build_query_uses_quality_gate_search_filters(self):
         self.assertEqual(
-            tracker.build_query("topic:rag", CONFIG, TODAY),
-            "topic:rag stars:>100 pushed:>2026-09-04 archived:false",
+            tracker.build_query("topic:rag", GATES, TODAY),
+            "topic:rag stars:>25 pushed:>2025-12-03 archived:false",
         )
 
-    def test_test_directory_detection(self):
-        self.assertTrue(tracker.has_tests([entry("Tests", "dir")]))
-        self.assertTrue(tracker.has_tests([entry("test_app.py")]))
-        self.assertFalse(tracker.has_tests([entry("application.py")]))
-
-    def test_maven_test_directory_detection(self):
-        listing = [entry("src", "dir")]
-        self.assertTrue(
-            tracker.tests_present(
-                "example/project",
-                listing,
-                fetch=lambda path: [entry("test", "dir")],
-            )
-        )
-        self.assertFalse(
-            tracker.tests_present(
-                "example/project",
-                listing,
-                fetch=lambda path: [entry("main", "dir")],
-            )
-        )
-
-    def test_readme_size(self):
-        self.assertEqual(tracker.readme_size([entry("README.md", size=2000)]), 2000)
-        self.assertEqual(tracker.readme_size([entry("main.py")]), 0)
-
-    def test_dependency_counts(self):
-        self.assertEqual(
-            tracker.count_dependencies(
-                "requirements.txt", "a\n# comment\n\nb==1\n-r other.txt"
-            ),
-            2,
-        )
-        self.assertEqual(
-            tracker.count_dependencies(
-                "package.json", '{"dependencies":{"a":"1","b":"2"}}'
-            ),
-            2,
-        )
-        self.assertEqual(
-            tracker.count_dependencies(
-                "pom.xml",
-                "<project><dependencies><dependency/>"
-                "<dependency/></dependencies></project>",
-            ),
-            2,
-        )
-        self.assertEqual(
-            tracker.count_dependencies(
-                "Cargo.toml", '[package]\nname="x"\n[dependencies]\nserde="1"\n'
-            ),
-            1,
-        )
-        go_mod = (
-            "module example\nrequire (\n github.com/a/b v1.0.0\n"
-            " github.com/c/d v2.0.0 // indirect\n)\n"
-        )
-        self.assertEqual(tracker.count_dependencies("go.mod", go_mod), 2)
-
-    def test_invalid_manifest_is_not_reported_as_zero_dependencies(self):
-        facts = tracker.manifest_dependencies(
-            [entry("package.json")],
-            fetch=lambda url: "not valid json",
-        )
-        self.assertIsNone(facts)
-
-    def test_no_manifest_has_zero_dependencies(self):
-        self.assertEqual(tracker.manifest_dependencies([entry("main.py")]), 0)
-
-
-class QualityAndScoringTests(unittest.TestCase):
-    def test_quality_gates(self):
-        self.assertTrue(
-            tracker.passes_quality_gates(repository(), GOOD_FACTS, CONFIG)
-        )
-        self.assertFalse(
-            tracker.passes_quality_gates(
-                repository(), {**GOOD_FACTS, "has_tests": False}, CONFIG
-            )
-        )
-        self.assertFalse(
-            tracker.passes_quality_gates(
-                repository(licensed=False), GOOD_FACTS, CONFIG
-            )
-        )
-        self.assertFalse(
-            tracker.passes_quality_gates(
-                repository(), {**GOOD_FACTS, "dependency_count": None}, CONFIG
-            )
-        )
-
-    def test_score_rewards_growth_and_fewer_dependencies(self):
-        baseline = tracker.score_repository(repository(), GOOD_FACTS, 0, CONFIG, TODAY)
-        self.assertGreater(
-            tracker.score_repository(repository(), GOOD_FACTS, 500, CONFIG, TODAY),
-            baseline,
-        )
-        self.assertGreater(
-            tracker.score_repository(
-                repository(),
-                {**GOOD_FACTS, "dependency_count": 0},
-                0,
-                CONFIG,
-                TODAY,
-            ),
-            baseline,
-        )
-
-    def test_config_rejects_duplicate_levels(self):
-        config = {**CONFIG, "learning_levels": [CONFIG["learning_levels"][0]] * 2}
+    def test_config_validation_rejects_missing_or_invalid_fields(self):
+        tracker.validate_quality_gates(GATES)
+        tracker.validate_learning_levels(LEVELS)
         with self.assertRaises(ValueError):
-            tracker.validate_config(config)
+            tracker.validate_quality_gates({**GATES, "per_query": True})
+        with self.assertRaises(ValueError):
+            tracker.validate_learning_levels(
+                {"learning_levels": [{"name": "bad", "goal": "", "queries": []}]}
+            )
+
+    def test_discovery_records_result_counts_and_continues_after_query_error(self):
+        good_response = {"items": [repository()]}
+        diagnostics = tracker._new_diagnostics()
+        with mock.patch.object(
+            tracker,
+            "github_api",
+            side_effect=[tracker.GitHubAPIError(422, "search"), good_response],
+        ):
+            found = tracker.discover(
+                {"queries": ["bad query", "good query"]}, GATES, TODAY, diagnostics
+            )
+        self.assertEqual([item["full_name"] for item in found], ["example/project"])
+        self.assertEqual(diagnostics["search_results"], 1)
+        self.assertEqual(len(diagnostics["query_errors"]), 1)
+
+    def test_discovery_does_not_hide_authentication_failures(self):
+        with mock.patch.object(
+            tracker,
+            "github_api",
+            side_effect=tracker.GitHubAPIError(401, "search"),
+        ):
+            with self.assertRaises(tracker.GitHubAPIError):
+                tracker.discover(
+                    {"queries": ["topic:examples"]}, GATES, TODAY, tracker._new_diagnostics()
+                )
 
 
-class SelectionAndReportingTests(unittest.TestCase):
+class ExampleFolderDiscoveryTests(unittest.TestCase):
+    def test_finds_small_documented_units_and_uses_nearest_english_readme(self):
+        entries = [
+            tree_file("README.md", 2000),
+            tree_file("lessons/01_basics/README.md", 200),
+            tree_file("lessons/01_basics/README.en.md", 250),
+            tree_file("lessons/01_basics/demo.py"),
+            tree_file("lessons/01_basics/solution.py"),
+            tree_file("lessons/01_basics/test_exercise.py"),
+            tree_file("examples/http/README.md", 300),
+            tree_file("examples/http/python/server.py"),
+            tree_file("examples/http/python/test_server.py"),
+            tree_file("examples/with_english/README.en.md", 250),
+            tree_file("examples/with_english/python/README.md", 200),
+            tree_file("examples/with_english/python/main.py"),
+            tree_file("src/application.py"),
+            tree_file("tests/test_application.py"),
+        ]
+        units = tracker.discover_example_units(entries, GATES)
+        by_path = {unit["path"]: unit for unit in units}
+
+        self.assertEqual(
+            set(by_path),
+            {
+                "lessons/01_basics",
+                "examples/http/python",
+                "examples/with_english/python",
+            },
+        )
+        self.assertEqual(
+            by_path["lessons/01_basics"]["readme"],
+            "lessons/01_basics/README.en.md",
+        )
+        self.assertTrue(by_path["lessons/01_basics"]["readme_is_english"])
+        self.assertEqual(by_path["examples/http/python"]["readme"], "examples/http/README.md")
+        self.assertEqual(len(by_path["examples/http/python"]["code_files"]), 1)
+        self.assertEqual(
+            by_path["examples/with_english/python"]["readme"],
+            "examples/with_english/README.en.md",
+        )
+        self.assertTrue(by_path["examples/with_english/python"]["readme_is_english"])
+
+    def test_rejects_undocumented_and_oversized_concept_folders(self):
+        gates = {**GATES, "max_code_files_per_example": 1}
+        entries = [
+            tree_file("examples/no_readme/main.py"),
+            tree_file("examples/too_big/README.md"),
+            tree_file("examples/too_big/one.py"),
+            tree_file("examples/too_big/two.py"),
+        ]
+        self.assertEqual(tracker.discover_example_units(entries, gates), [])
+
+    def test_inspection_handles_tree_truncation_and_malformed_payload(self):
+        with mock.patch.object(tracker, "github_api", return_value={"tree": [], "truncated": True}):
+            result = tracker.inspect_repository(repository(), GATES)
+        self.assertTrue(result["tree_truncated"])
+        with mock.patch.object(tracker, "github_api", return_value={"unexpected": []}):
+            with self.assertRaises(RuntimeError):
+                tracker.inspect_repository(repository(), GATES)
+
+
+class CandidateSelectionTests(unittest.TestCase):
     def state(self, **overrides):
         return {
             "last_seen_stars": {},
-            "picked_repositories": {},
+            "selected_examples": {},
             **overrides,
         }
 
-    def test_skips_previously_selected_repository_and_uses_star_delta(self):
-        state = self.state(
-            last_seen_stars={"example/next": 900},
-            picked_repositories={"example/old": TODAY.isoformat()},
-        )
-        candidates = [
-            repository("example/old", 5000),
-            repository("example/next", 1000),
-        ]
-        with mock.patch.object(tracker, "discover", return_value=candidates), \
-                mock.patch.object(tracker, "inspect_repository", return_value=GOOD_FACTS):
-            pick = tracker.pick_for_level(
-                CONFIG["learning_levels"][0], CONFIG, state, TODAY
-            )
-
-        self.assertEqual(pick["repository"]["full_name"], "example/next")
-        self.assertEqual(pick["star_delta"], 100)
-        self.assertEqual(state["last_seen_stars"]["example/next"], 1000)
-
-    def test_skips_missing_repository_but_surfaces_other_api_errors(self):
-        with mock.patch.object(tracker, "discover", return_value=[repository()]), \
+    def test_selects_small_example_folder_even_for_a_large_repository(self):
+        repo = repository()
+        facts = example_unit_facts()
+        diagnostics = tracker._new_diagnostics()
+        with mock.patch.object(tracker, "discover", return_value=[repo]), \
                 mock.patch.object(
-                    tracker,
-                    "inspect_repository",
-                    side_effect=tracker.GitHubAPIError(
-                        404, "https://api.github.com/repos/example/project"
-                    ),
+                    tracker, "inspect_repository", side_effect=lambda *_: copy.deepcopy(facts)
                 ):
-            self.assertIsNone(
-                tracker.pick_for_level(
-                    CONFIG["learning_levels"][0], CONFIG, self.state(), TODAY
-                )
+            pick = tracker.pick_for_level(
+                LEVELS["learning_levels"][0], GATES, self.state(), TODAY, diagnostics
             )
+        self.assertEqual(pick["repository"]["full_name"], "example/project")
+        self.assertEqual(pick["facts"]["example_units"][0]["path"], "lessons/01_basics")
+        self.assertEqual(diagnostics["inspected"], 1)
 
+    def test_reports_rejection_reasons_and_skips_missing_repositories(self):
+        candidates = [
+            repository("example/unlicensed", licensed=False),
+            repository("example/missing"),
+        ]
+        diagnostics = tracker._new_diagnostics()
+        with mock.patch.object(tracker, "discover", return_value=candidates), \
+                mock.patch.object(
+                    tracker,
+                    "inspect_repository",
+                    side_effect=tracker.GitHubAPIError(404, "tree"),
+                ):
+            pick = tracker.pick_for_level(
+                LEVELS["learning_levels"][0], GATES, self.state(), TODAY, diagnostics
+            )
+        self.assertIsNone(pick)
+        self.assertEqual(diagnostics["without_license"], 1)
+        self.assertEqual(len(diagnostics["inspection_errors"]), 1)
+
+    def test_rate_limit_errors_are_not_silently_ignored(self):
         with mock.patch.object(tracker, "discover", return_value=[repository()]), \
                 mock.patch.object(
                     tracker,
                     "inspect_repository",
-                    side_effect=tracker.GitHubAPIError(
-                        403, "https://api.github.com/repos/example/project"
-                    ),
+                    side_effect=tracker.GitHubAPIError(403, "tree"),
                 ):
             with self.assertRaises(tracker.GitHubAPIError):
                 tracker.pick_for_level(
-                    CONFIG["learning_levels"][0], CONFIG, self.state(), TODAY
+                    LEVELS["learning_levels"][0], GATES, self.state(), TODAY
                 )
 
-    def test_report_and_index_are_clear_and_idempotent(self):
+    def test_transient_candidate_server_errors_are_reported_and_scan_continues(self):
+        diagnostics = tracker._new_diagnostics()
+        with mock.patch.object(tracker, "discover", return_value=[repository()]), \
+                mock.patch.object(
+                    tracker,
+                    "inspect_repository",
+                    side_effect=tracker.GitHubAPIError(503, "tree"),
+                ):
+            pick = tracker.pick_for_level(
+                LEVELS["learning_levels"][0], GATES, self.state(), TODAY, diagnostics
+            )
+        self.assertIsNone(pick)
+        self.assertIn("HTTP 503", diagnostics["inspection_errors"][0])
+
+    def test_selected_examples_are_deduplicated_by_folder_not_repository(self):
+        repo = repository()
+        facts = example_unit_facts()
+        facts["example_units"].append({
+            "path": "examples/other",
+            "title": "Other",
+            "readme": "examples/other/README.md",
+            "readme_is_english": False,
+            "code_files": ["examples/other/main.py"],
+            "test_files": [],
+        })
+        state = self.state(selected_examples={"example/project:lessons/01_basics": "2026-12-03"})
+        with mock.patch.object(tracker, "discover", return_value=[repo]), \
+                mock.patch.object(tracker, "inspect_repository", return_value=facts):
+            pick = tracker.pick_for_level(
+                LEVELS["learning_levels"][0], GATES, state, TODAY
+            )
+        self.assertEqual(pick["facts"]["example_units"][0]["path"], "examples/other")
+
+    def test_tracker_persists_folder_level_deduplication(self):
+        state = self.state()
+        repo = repository()
+        facts = example_unit_facts()
+        facts["example_units"].append({
+            "path": "examples/other",
+            "title": "Other",
+            "readme": "examples/other/README.md",
+            "readme_is_english": False,
+            "code_files": ["examples/other/main.py"],
+            "test_files": [],
+        })
+        facts["example_units"].extend([
+            {
+                "path": f"examples/extra_{index}",
+                "title": f"Extra {index}",
+                "readme": f"examples/extra_{index}/README.md",
+                "readme_is_english": False,
+                "code_files": [f"examples/extra_{index}/main.py"],
+                "test_files": [],
+            }
+            for index in range(3)
+        ])
+        with mock.patch.object(tracker, "discover", return_value=[repo]), \
+                mock.patch.object(
+                    tracker, "inspect_repository", side_effect=lambda *_: copy.deepcopy(facts)
+                ):
+            first = tracker.run_tracker(LEVELS, GATES, state, TODAY)
+            first_paths = [
+                unit["path"] for unit in first[0][1]["facts"]["example_units"]
+            ]
+            second = tracker.run_tracker(LEVELS, GATES, state, TODAY)
+        self.assertIsNotNone(second[0][1])
+        second_paths = [
+            unit["path"] for unit in second[0][1]["facts"]["example_units"]
+        ]
+        self.assertEqual(first_paths[0], "lessons/01_basics")
+        self.assertEqual(len(first_paths), 3)
+        self.assertNotIn(
+            second_paths[0],
+            set(first_paths),
+        )
+        self.assertEqual(len(state["selected_examples"]), 5)
+
+
+class ErrorHandlingTests(unittest.TestCase):
+    def test_open_text_retries_temporary_network_errors(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value = response
+        response.read.return_value = b"ok"
+        with mock.patch.object(
+            tracker.urllib.request,
+            "urlopen",
+            side_effect=[urllib.error.URLError("temporary"), response],
+        ) as open_url, mock.patch.object(tracker.time, "sleep"):
+            self.assertEqual(tracker._open_text("https://api.github.com/test", "json"), "ok")
+        self.assertEqual(open_url.call_count, 2)
+
+    def test_open_text_surfaces_non_retryable_api_status(self):
+        request = tracker.urllib.request.Request("https://api.github.com/test")
+        error = urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, None)
+        with mock.patch.object(tracker.urllib.request, "urlopen", side_effect=error):
+            with self.assertRaises(tracker.GitHubAPIError):
+                tracker._open_text(request.full_url, "json")
+
+    def test_load_state_migrates_old_repository_level_dedupe(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            path = Path(temporary_directory) / "state.json"
+            path.write_text(json.dumps({
+                "last_seen_stars": {"example/project": 100},
+                "picked_repositories": {"example/project": "2026-12-03"},
+            }))
+            self.assertEqual(
+                tracker.load_state(path),
+                {"last_seen_stars": {"example/project": 100}, "selected_examples": {}},
+            )
+
+
+class ReportTests(unittest.TestCase):
+    def test_report_contains_folder_links_english_notes_and_learning_order(self):
         pick = {
             "repository": repository(),
-            "facts": GOOD_FACTS,
+            "facts": example_unit_facts(),
             "star_delta": 7,
             "score": 4.2,
         }
-        report = tracker.render_report(TODAY.isoformat(), [("Level 1", pick)])
-        self.assertIn("[example/project](https://github.com/example/project)", report)
-        self.assertIn("README", report)
+        diagnostics = tracker._new_diagnostics()
+        report = tracker.render_report(
+            "2026-12-03T12:34:56Z",
+            [(LEVELS["learning_levels"][0], pick, diagnostics)],
+        )
+        self.assertIn("Small concepts to study", report)
+        self.assertIn("`lessons/01_basics`", report)
+        self.assertIn("README.en.md", report)
+        self.assertIn("test_exercise.py", report)
+        self.assertIn("read the demo/example → try the exercise → compare with the solution", report)
+        self.assertIn("2026-12-03T12:34:56Z", report)
 
+    def test_no_match_report_explains_search_and_quality_gate_results(self):
+        diagnostics = tracker._new_diagnostics()
+        diagnostics.update({
+            "search_results": 12,
+            "unique_repositories": 8,
+            "inspected": 5,
+            "without_documented_examples": 4,
+        })
+        report = tracker.render_report(
+            "2026-12-03T12:34:56Z",
+            [(LEVELS["learning_levels"][0], None, diagnostics)],
+        )
+        self.assertIn("8 unique repositories from 12 search results", report)
+        self.assertIn("4 no small documented example folder", report)
+
+    def test_timestamped_index_keeps_multiple_runs_on_one_day(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             index = Path(temporary_directory) / "INDEX.md"
-            tracker.update_report_index(index, TODAY.isoformat(), [("Level 1", pick)])
-            tracker.update_report_index(
-                index, TODAY.isoformat(), [("Level 1", None)]
-            )
-            self.assertEqual(index.read_text().count(f"- [{TODAY}]"), 1)
-            self.assertIn(": none", index.read_text())
+            picks = [(LEVELS["learning_levels"][0], None, tracker._new_diagnostics())]
+            tracker.update_report_index(index, "2026-12-03T12:34:56Z", picks)
+            tracker.update_report_index(index, "2026-12-03T12:35:56Z", picks)
+            text = index.read_text()
+            self.assertIn("20261203T123456Z.md", text)
+            self.assertIn("20261203T123556Z.md", text)
+            self.assertEqual(text.count("2026-12-03T"), 2)
 
-    def test_load_state_rejects_invalid_shape(self):
+    def test_main_writes_a_unique_timestamped_report_for_each_run(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
-            state_path = Path(temporary_directory) / "state.json"
-            state_path.write_text(json.dumps({"picked_repositories": {}}))
-            with self.assertRaises(ValueError):
-                tracker.load_state(state_path)
+            root = Path(temporary_directory)
+            levels_path = root / "learning_levels.json"
+            gates_path = root / "quality_gates.json"
+            state_path = root / "tracker_state.json"
+            reports_dir = root / "reports"
+            levels_path.write_text(json.dumps(LEVELS))
+            gates_path.write_text(json.dumps(GATES))
+            picks = [
+                (LEVELS["learning_levels"][0], None, tracker._new_diagnostics())
+            ]
+            with mock.patch.object(tracker, "LEVELS_PATH", levels_path), \
+                    mock.patch.object(tracker, "QUALITY_GATES_PATH", gates_path), \
+                    mock.patch.object(tracker, "STATE_PATH", state_path), \
+                    mock.patch.object(tracker, "REPORTS_DIR", reports_dir), \
+                    mock.patch.object(tracker, "run_tracker", return_value=picks), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                tracker.main()
+                tracker.main()
+
+            reports = sorted(path for path in reports_dir.glob("*.md") if path.name != "INDEX.md")
+            self.assertEqual(len(reports), 2)
+            self.assertNotEqual(reports[0].name, reports[1].name)
+            self.assertRegex(reports[0].name, r"^\d{8}T\d{6}\.\d{6}Z\.md$")
+            self.assertEqual((reports_dir / "INDEX.md").read_text().count("Z.md"), 2)
 
 
 if __name__ == "__main__":

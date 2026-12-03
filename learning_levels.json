@@ -1,50 +1,58 @@
 {
-  "min_stars": 100,
-  "max_age_days": 90,
-  "per_query": 30,
-  "inspect_limit": 30,
-  "min_readme_bytes": 1500,
-  "max_dependencies": 15,
-  "max_repository_size_kb": 20000,
-  "search_pause_seconds": 2.5,
   "learning_levels": [
     {
-      "name": "L1 - Language basics",
+      "name": "L1 - Language fundamentals",
+      "goal": "Study one small implementation of a basic language feature, such as data structures, functions, parsing, or file I/O.",
       "queries": [
-        "topic:python topic:examples",
-        "topic:typescript topic:examples",
-        "topic:java topic:examples"
+        "language:python topic:examples",
+        "language:typescript topic:examples",
+        "language:java topic:examples"
       ]
     },
     {
-      "name": "L2 - Small real projects",
+      "name": "L2 - Small application features",
+      "goal": "Find a single focused feature such as one REST endpoint, CRUD operation, CLI command, or SQLite interaction.",
       "queries": [
-        "topic:rest-api topic:example",
-        "topic:cli topic:tutorial"
+        "topic:rest-api",
+        "topic:crud",
+        "topic:fastapi",
+        "topic:flask",
+        "topic:cli",
+        "topic:command-line",
+        "topic:sqlite"
       ]
     },
     {
-      "name": "L3 - LLM basics",
+      "name": "L3 - LLM application basics",
+      "goal": "Read a small implementation of one model interaction, prompt, structured response, or tool call.",
       "queries": [
-        "topic:llm topic:examples",
-        "topic:prompt-engineering topic:tutorial"
+        "topic:llm",
+        "topic:openai-api",
+        "topic:prompt-engineering",
+        "topic:ollama",
+        "topic:langchain"
       ]
     },
     {
-      "name": "L4 - RAG, MCP, and agents",
+      "name": "L4 - Retrieval and agent patterns",
+      "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
       "queries": [
-        "topic:rag topic:tutorial",
-        "topic:mcp topic:examples",
-        "topic:ai-agents topic:tutorial"
+        "topic:rag",
+        "topic:mcp",
+        "topic:ai-agents",
+        "topic:agentic-ai"
       ]
     },
     {
-      "name": "L5 - Advanced and rising languages",
+      "name": "L5 - Systems languages",
+      "goal": "Study a small runnable example in Rust, Go, or Zig, such as an HTTP handler, parser, concurrency primitive, or CLI.",
       "queries": [
-        "topic:rust topic:examples",
-        "topic:golang topic:examples",
-        "topic:zig topic:examples",
-        "topic:multi-agent topic:examples"
+        "language:rust topic:examples",
+        "language:rust topic:tutorial",
+        "language:go topic:examples",
+        "language:go topic:tutorial",
+        "language:zig",
+        "language:zig topic:examples"
       ]
     }
   ]

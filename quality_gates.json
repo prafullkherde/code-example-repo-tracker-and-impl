@@ -1,0 +1,27 @@
+{
+  "min_stars": 25,
+  "max_age_days": 365,
+  "per_query": 40,
+  "inspect_limit_per_level": 40,
+  "min_example_readme_bytes": 80,
+  "max_code_files_per_example": 12,
+  "max_examples_per_repository": 3,
+  "search_pause_seconds": 1,
+  "require_license": true,
+  "example_directory_names": [
+    "example",
+    "examples",
+    "sample",
+    "samples",
+    "lesson",
+    "lessons",
+    "tutorial",
+    "tutorials",
+    "demo",
+    "demos",
+    "exercise",
+    "exercises",
+    "chapter",
+    "chapters"
+  ]
+}

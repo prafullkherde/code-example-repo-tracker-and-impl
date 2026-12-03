@@ -1,27 +1,28 @@
 # Code Example Repository Tracker
 
-Daily discovery of one small, actively maintained example repository for each
-configured learning level. The tracker searches GitHub, applies explicit quality
-gates, ranks candidates, and publishes a dated Markdown report.
+Daily discovery of small, documented code folders for each configured learning
+level. The tracker searches GitHub, inspects repository trees, and links directly
+to a lesson or example folder, its English README when available, source files,
+and tests.
 
 This is a focused companion to the existing Repo Trend Tracker. The existing
 project measures repository growth and lifecycle; this project finds
-approachable, tested examples for learning and implementation. It does not
-modify or depend on the existing tracker.
+approachable examples for learning and implementation. It does not modify or
+depend on the existing tracker.
 
 ## What it does
 
-1. Searches GitHub for repositories matching each level's configured topics,
-   with a minimum star count, recent push, and non-archived status.
-2. Inspects a bounded number of candidates for tests, README size, license,
-   repository size, and dependency count.
-3. Rejects candidates that cannot be verified against the quality gates.
-4. Scores the remaining candidates using popularity, observed star change,
-   recent activity, and a lower-dependency preference.
-5. Selects at most one repository per level, without reusing previously selected
-   repositories.
-6. Writes `reports/YYYY-MM-DD.md`, maintains `reports/INDEX.md`, and persists
-   selection and star-history state in `tracker_state.json`.
+1. Searches GitHub for projects matching the focused query list in
+   `learning_levels.json`.
+2. Inspects a bounded number of candidates and finds compact folders beneath
+   paths such as `examples/`, `lessons/`, or `tutorials/`.
+3. Prefers a folder with a small number of source files and a local README;
+   links to English notes, code, and tests are included when found.
+4. Requires a license by default, records why searches have no qualifying
+   folder, and ranks candidates using activity, stars, and example-folder
+   quality.
+5. Writes a uniquely timestamped report for every run, maintains
+   `reports/INDEX.md`, and tracks which example folders have already appeared.
 
 The GitHub Actions workflow runs daily at 02:30 UTC and can also be started
 manually. It runs the unit tests before making API calls and commits report/state
@@ -35,8 +36,9 @@ updates to the repository.
 4. Open the new run. The **Run unit tests** step should pass before the tracker
    makes GitHub API calls. The final step commits the daily report and
    `tracker_state.json` if they changed.
-5. After a successful run, find the generated report under `reports/` and its
-   entry in `reports/INDEX.md`.
+5. After a successful run, find the timestamped report under `reports/` and its
+   entry in `reports/INDEX.md`. Each report links to small folders, not just
+   repository home pages.
 
 The workflow is also scheduled for 02:30 UTC daily. It uses Python 3.12 and
 Python's standard library only; there are no packages to install and no
@@ -49,8 +51,9 @@ workflows read and write access to contents if the commit step is denied.
 
 | Path | Purpose |
 |---|---|
-| `example_repository_tracker.py` | Discovery, quality checks, scoring, and reporting |
-| `learning_levels.json` | Search queries and tuning thresholds |
+| `example_repository_tracker.py` | Discovery, folder inspection, scoring, diagnostics, and reporting |
+| `learning_levels.json` | Learning goals and focused GitHub search queries |
+| `quality_gates.json` | Search limits, small-folder rules, license requirement, and folder names |
 | `test_example_repository_tracker.py` | Offline unit tests |
 | `.github/workflows/daily-example-repository-tracker.yml` | Scheduled/manual workflow |
 | `tracker_state.json` | Persisted observed stars and previously selected repositories |
@@ -70,47 +73,51 @@ The token improves API rate limits. The workflow uses its built-in
 `GITHUB_TOKEN`; grant the repository's Actions workflow read/write access to
 contents so it can commit generated reports and state.
 
-Running a second time on the same UTC date is a no-op if that day's report
-already exists. Regenerating a completed day requires restoring
-`tracker_state.json` to its pre-run version as well as removing that day's
-report; deleting only the report will not undo the prior selections.
+Every run creates a new report named `reports/YYYYMMDDTHHMMSSffffffZ.md` in UTC,
+including multiple manual runs on the same day. Previously reported example
+folders are skipped; other folders from the same repository can still be selected.
 
 ## Quality gates and scoring
 
-Hard gates require a recognizable test directory, a README at or above
-`min_readme_bytes`, a license, a repository no larger than
-`max_repository_size_kb`, and a parseable dependency manifest with no more than
-`max_dependencies` direct dependencies. Repositories with an unreadable or
-unparseable manifest are rejected rather than being treated as having zero
-dependencies. Repositories without a recognized manifest are considered
-dependency-free.
+`quality_gates.json` is the separate configuration for operational limits and
+quality requirements. A candidate needs a license (configurable) and at least
+one small source-code folder under a recognized example/lesson/tutorial path
+with a local or inherited README. The maximum source-file count applies to that
+folder, not the entire repository. This allows a useful small sample inside a
+larger project. A test file is highlighted but is not mandatory for every
+example folder.
 
 The score is:
 
 ```text
 log10(stars)
-+ 2 * log10(1 + star_change_since_last_seen)
++ 0.5 * log10(1 + star_change_since_last_seen)
 + recency_bonus
-+ dependency_simplicity_bonus
++ English-README and test-file signals
++ small-folder preference
 ```
 
-Tune thresholds, `per_query` (search breadth), `inspect_limit` (candidates
-checked per learning level), and `learning_levels[].queries` in
-`learning_levels.json`. Increase the search/inspection budgets before relaxing
-the quality gates when a run finds no matches. Queries rely on GitHub repository
-topics, so projects without matching topics may not appear.
+Edit learning goals and GitHub query fragments in `learning_levels.json`. Tune
+star/age thresholds, search breadth, inspection budgets, accepted example folder
+names, and source-file limits in `quality_gates.json`. Reports include per-level
+candidate counts and rejection reasons, so widen query coverage or inspection
+budgets before relaxing quality gates. Queries rely on GitHub repository
+topics/language metadata, so projects without matching metadata may not appear.
+
+Reports link to a repository's English README (`README.en.md`) or English
+lesson-specific notes when available. They do not reproduce or machine-translate
+whole third-party documents. If no English notes exist, the report gives a short
+English navigation guide based on the folder and source-file structure.
 
 ## Interpretation and limitations
 
-- A test directory is evidence that tests exist, not proof of test quality or
+- A test file is evidence that tests exist, not proof of test quality or
   coverage.
-- Dependency counts cover only the first recognized manifest and direct
-  dependencies; Gradle and transitive dependencies are not evaluated.
 - Star change is the difference since the tracker last inspected a candidate.
   A first-time candidate starts with a change of zero.
-- One repository is chosen per level, not a complete ranking of every
-  qualifying project.
+- Up to three small folders are reported for a selected repository; this is not
+  a complete ranking of all its examples.
 - Search results and repository metadata come from GitHub and can change
   between runs. This is a discovery aid, not an endorsement or security audit.
-- Selected repositories are not selected again unless `tracker_state.json` is
+- Selected folders are not selected again unless `tracker_state.json` is
   intentionally changed.

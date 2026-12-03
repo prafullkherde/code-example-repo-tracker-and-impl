@@ -9,20 +9,24 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-import tomllib
 
 
 ROOT = Path(__file__).resolve().parent
 API_URL = "https://api.github.com"
-CONFIG_PATH = ROOT / "learning_levels.json"
+LEVELS_PATH = ROOT / "learning_levels.json"
+QUALITY_GATES_PATH = ROOT / "quality_gates.json"
 STATE_PATH = ROOT / "tracker_state.json"
 REPORTS_DIR = ROOT / "reports"
-TEST_DIRECTORY_NAMES = {"test", "tests", "__tests__", "spec", "specs"}
-MANIFEST_NAMES = ("requirements.txt", "package.json", "pom.xml", "Cargo.toml", "go.mod")
 REQUEST_TIMEOUT_SECONDS = 30
+MAX_HTTP_ATTEMPTS = 3
+CODE_EXTENSIONS = {
+    ".c", ".cc", ".cpp", ".cs", ".cxx", ".go", ".h", ".hpp", ".java", ".js",
+    ".jsx", ".kt", ".php", ".py", ".rb", ".rs", ".sh", ".sql", ".swift", ".ts",
+    ".tsx", ".zig",
+}
+TEST_FILE_MARKERS = ("test_", "_test.", ".test.", ".spec.")
 
 
 class GitHubAPIError(RuntimeError):
@@ -40,27 +44,31 @@ def _open_text(url, accept):
         headers["Authorization"] = f"Bearer {token}"
 
     request = urllib.request.Request(url, headers=headers)
-    try:
-        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
-            return response.read().decode("utf-8")
-    except urllib.error.HTTPError as error:
-        if urllib.parse.urlsplit(url).hostname == "api.github.com":
-            raise GitHubAPIError(error.code, url) from error
-        raise RuntimeError(f"HTTP {error.code} while fetching {url}") from error
-    except urllib.error.URLError as error:
-        raise RuntimeError(f"Unable to fetch {url}: {error.reason}") from error
+    for attempt in range(MAX_HTTP_ATTEMPTS):
+        try:
+            with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+                return response.read().decode("utf-8")
+        except urllib.error.HTTPError as error:
+            transient = error.code == 429 or 500 <= error.code < 600
+            if transient and attempt < MAX_HTTP_ATTEMPTS - 1:
+                time.sleep(2**attempt)
+                continue
+            if urllib.parse.urlsplit(url).hostname == "api.github.com":
+                raise GitHubAPIError(error.code, url) from error
+            raise RuntimeError(f"HTTP {error.code} while fetching {url}") from error
+        except (urllib.error.URLError, TimeoutError) as error:
+            if attempt < MAX_HTTP_ATTEMPTS - 1:
+                time.sleep(2**attempt)
+                continue
+            reason = getattr(error, "reason", str(error))
+            raise RuntimeError(f"Unable to fetch {url}: {reason}") from error
+    raise RuntimeError(f"Unable to fetch {url} after {MAX_HTTP_ATTEMPTS} attempts")
 
 
 def github_api(path, params=None):
     query = f"?{urllib.parse.urlencode(params)}" if params else ""
     url = f"{API_URL}{path}{query}"
     return json.loads(_open_text(url, "application/vnd.github+json"))
-
-
-def fetch_manifest(url):
-    if not url:
-        raise ValueError("The dependency manifest has no download URL")
-    return _open_text(url, "text/plain")
 
 
 def build_query(query_fragment, config, today):
@@ -71,177 +79,320 @@ def build_query(query_fragment, config, today):
     )
 
 
-def discover(level, config, today):
+def discover(level, gates, today, diagnostics=None):
     repositories = {}
     for query_fragment in level["queries"]:
-        response = github_api(
-            "/search/repositories",
-            {
-                "q": build_query(query_fragment, config, today),
-                "sort": "stars",
-                "order": "desc",
-                "per_page": config["per_query"],
-            },
-        )
-        for repository in response.get("items", []):
-            repositories.setdefault(repository["full_name"], repository)
-        time.sleep(config["search_pause_seconds"])
+        try:
+            response = github_api(
+                "/search/repositories",
+                {
+                    "q": build_query(query_fragment, gates, today),
+                    "sort": "stars",
+                    "order": "desc",
+                    "per_page": gates["per_query"],
+                },
+            )
+        except GitHubAPIError as error:
+            if error.status_code in (401, 403, 429):
+                raise
+            if diagnostics is not None:
+                diagnostics["query_errors"].append(
+                    f"{query_fragment}: GitHub returned HTTP {error.status_code}"
+                )
+            continue
+        except (RuntimeError, json.JSONDecodeError, UnicodeDecodeError) as error:
+            if diagnostics is not None:
+                diagnostics["query_errors"].append(f"{query_fragment}: {error}")
+            continue
 
+        if not isinstance(response, dict) or not isinstance(response.get("items"), list):
+            if diagnostics is not None:
+                diagnostics["query_errors"].append(f"{query_fragment}: malformed search response")
+            continue
+        if diagnostics is not None:
+            diagnostics["search_results"] += len(response["items"])
+        for repository in response.get("items", []):
+            if (
+                isinstance(repository, dict)
+                and isinstance(repository.get("full_name"), str)
+                and isinstance(repository.get("default_branch"), str)
+                and isinstance(repository.get("pushed_at"), str)
+                and type(repository.get("stargazers_count")) is int
+            ):
+                repositories.setdefault(repository["full_name"], repository)
+        time.sleep(gates["search_pause_seconds"])
+
+    if diagnostics is not None:
+        diagnostics["unique_repositories"] = len(repositories)
     return sorted(
         repositories.values(),
         key=lambda repository: (-repository["stargazers_count"], repository["full_name"]),
     )
 
 
-def has_tests(directory_listing):
-    for entry in directory_listing:
-        name = entry["name"].lower()
-        if name in TEST_DIRECTORY_NAMES or name.startswith("test_"):
-            return True
-    return False
+def _is_test_file(path):
+    name = path.rsplit("/", 1)[-1].lower()
+    return any(marker in name for marker in TEST_FILE_MARKERS) or name.endswith("_test.go")
 
 
-def tests_present(full_name, root_listing, fetch=github_api):
-    if has_tests(root_listing):
-        return True
-    if any(entry["name"] == "src" and entry["type"] == "dir" for entry in root_listing):
-        return has_tests(fetch(f"/repos/{full_name}/contents/src"))
-    return False
+def _is_readme(path):
+    name = path.rsplit("/", 1)[-1].lower()
+    return name.startswith("readme") and name.endswith(".md")
 
 
-def readme_size(directory_listing):
-    return max(
-        (
-            entry["size"]
-            for entry in directory_listing
-            if entry["name"].lower().startswith("readme")
-        ),
-        default=0,
-    )
+def _readme_priority(path):
+    name = path.rsplit("/", 1)[-1].lower()
+    if name.startswith("readme.en"):
+        return 0
+    if name == "readme.md":
+        return 1
+    return 2
 
 
-def count_dependencies(manifest_name, content):
-    if manifest_name == "requirements.txt":
-        return sum(
-            1
-            for line in content.splitlines()
-            if line.strip()
-            and not line.lstrip().startswith(("#", "-"))
+def _is_code_file(path):
+    return Path(path).suffix.lower() in CODE_EXTENSIONS and not _is_test_file(path)
+
+
+def _humanize_example_path(path):
+    name = path.rsplit("/", 1)[-1]
+    name = re.sub(r"^\d+[_-]*", "", name)
+    return re.sub(r"[_-]+", " ", name).strip().title() or path
+
+
+def _source_file_priority(path):
+    name = path.rsplit("/", 1)[-1].lower()
+    if "demo" in name or "example" in name:
+        return 0
+    if "exercise" in name:
+        return 1
+    if "solution" in name:
+        return 2
+    return 3
+
+
+def discover_example_units(tree_entries, gates, rejections=None):
+    """Find small, documented code folders under configured example-like paths."""
+    rejections = rejections if rejections is not None else {}
+    files_by_directory = {}
+    for entry in tree_entries:
+        if not isinstance(entry, dict) or entry.get("type") != "blob" or not entry.get("path"):
+            continue
+        path = entry["path"]
+        parent = path.rsplit("/", 1)[0] if "/" in path else ""
+        files_by_directory.setdefault(parent, []).append(entry)
+
+    example_markers = {name.casefold() for name in gates["example_directory_names"]}
+    units = []
+    for directory, entries in files_by_directory.items():
+        path_parts = directory.split("/") if directory else []
+        marker_indexes = [
+            index for index, part in enumerate(path_parts)
+            if part.casefold() in example_markers
+        ]
+        if not marker_indexes:
+            continue
+
+        code_files = sorted(entry["path"] for entry in entries if _is_code_file(entry["path"]))
+        if not code_files:
+            continue
+        if len(code_files) > gates["max_code_files_per_example"]:
+            rejections["too_many_source_files"] = rejections.get("too_many_source_files", 0) + 1
+            continue
+
+        readme_candidates = [
+            (0, item)
+            for item in entries
+            if _is_readme(item["path"])
+        ]
+        for ancestor_index in range(len(path_parts) - 1, marker_indexes[-1], -1):
+            ancestor = "/".join(path_parts[:ancestor_index])
+            readme_candidates.extend(
+                (len(path_parts) - ancestor_index, item)
+                for item in files_by_directory.get(ancestor, [])
+                if _is_readme(item["path"])
+            )
+        readme = min(
+            readme_candidates,
+            key=lambda candidate: (
+                _readme_priority(candidate[1]["path"]),
+                candidate[0],
+                candidate[1]["path"],
+            ),
+            default=(0, None),
+        )[1]
+        if readme is None:
+            rejections["missing_readme"] = rejections.get("missing_readme", 0) + 1
+            continue
+        if readme.get("size", 0) < gates["min_example_readme_bytes"]:
+            rejections["readme_too_short"] = rejections.get("readme_too_short", 0) + 1
+            continue
+
+        direct_tests = sorted(
+            entry["path"] for entry in entries
+            if entry.get("type") == "blob" and _is_test_file(entry["path"])
         )
-    if manifest_name == "package.json":
-        package = json.loads(content)
-        return len(package.get("dependencies", {}))
-    if manifest_name == "pom.xml":
-        root = ET.fromstring(content)
-        return sum(1 for element in root.iter() if element.tag.rsplit("}", 1)[-1] == "dependency")
-    if manifest_name == "Cargo.toml":
-        cargo = tomllib.loads(content)
-        return len(cargo.get("dependencies", {}))
-    if manifest_name == "go.mod":
-        dependencies = set()
-        in_require_block = False
-        for line in content.splitlines():
-            line = line.split("//", 1)[0].strip()
-            if not line:
-                continue
-            if line.startswith("require ("):
-                in_require_block = True
-                continue
-            if in_require_block and line == ")":
-                in_require_block = False
-                continue
-            if in_require_block:
-                parts = line.split()
-                if len(parts) >= 2:
-                    dependencies.add(parts[0])
-            elif line.startswith("require "):
-                parts = line.split()
-                if len(parts) >= 3:
-                    dependencies.add(parts[1])
-        return len(dependencies)
-    raise ValueError(f"Unsupported dependency manifest: {manifest_name}")
+        source_files = sorted(
+            code_files,
+            key=lambda path: (_source_file_priority(path), path),
+        )
+        units.append({
+            "path": directory,
+            "title": _humanize_example_path(directory),
+            "readme": readme["path"],
+            "readme_is_english": _readme_priority(readme["path"]) == 0,
+            "code_files": source_files,
+            "test_files": direct_tests,
+        })
+
+    units.sort(key=lambda unit: (
+        not unit["readme_is_english"],
+        not bool(unit["test_files"]),
+        len(unit["code_files"]),
+        unit["path"],
+    ))
+    return units
 
 
-def manifest_dependencies(directory_listing, fetch=fetch_manifest):
-    """Return zero without a manifest, or the parsed direct dependency count."""
-    entries = {entry["name"]: entry for entry in directory_listing}
-    for manifest_name in MANIFEST_NAMES:
-        entry = entries.get(manifest_name)
-        if entry:
-            try:
-                return count_dependencies(manifest_name, fetch(entry.get("download_url")))
-            except (json.JSONDecodeError, ET.ParseError, ValueError):
-                return None
-    return 0
+def inspect_repository(repository, gates):
+    branch = urllib.parse.quote(repository["default_branch"], safe="")
+    tree = github_api(
+        f"/repos/{repository['full_name']}/git/trees/{branch}",
+        {"recursive": "1"},
+    )
+    if not isinstance(tree, dict) or not isinstance(tree.get("tree"), list):
+        raise RuntimeError("GitHub returned a malformed repository tree")
+    if tree.get("truncated"):
+        return {"example_units": [], "tree_truncated": True, "has_tests": False}
 
-
-def inspect_repository(full_name):
-    listing = github_api(f"/repos/{full_name}/contents")
+    entries = tree["tree"]
+    example_rejections = {}
+    units = discover_example_units(entries, gates, example_rejections)
+    tests_found = any(
+        entry.get("type") == "blob" and _is_test_file(entry.get("path", ""))
+        for entry in entries
+    )
     return {
-        "has_tests": tests_present(full_name, listing),
-        "readme_bytes": readme_size(listing),
-        "dependency_count": manifest_dependencies(listing),
+        "example_units": units,
+        "example_rejections": example_rejections,
+        "tree_truncated": False,
+        "has_tests": tests_found,
     }
 
 
-def passes_quality_gates(repository, facts, config):
-    dependency_count = facts["dependency_count"]
+def passes_quality_gates(repository, facts, gates):
     return bool(
-        facts["has_tests"]
-        and facts["readme_bytes"] >= config["min_readme_bytes"]
-        and dependency_count is not None
-        and dependency_count <= config["max_dependencies"]
-        and repository.get("license")
-        and repository["size"] <= config["max_repository_size_kb"]
+        (not gates["require_license"] or repository.get("license"))
+        and not facts["tree_truncated"]
+        and facts["example_units"]
     )
 
 
-def score_repository(repository, facts, star_delta, config, today):
+def score_repository(repository, facts, star_delta, gates, today):
     pushed_date = date.fromisoformat(repository["pushed_at"][:10])
     days_since_push = max(0, (today - pushed_date).days)
     score = (
         math.log10(max(repository["stargazers_count"], 1))
-        + 2 * math.log10(1 + max(star_delta, 0))
-        + max(0, 1 - days_since_push / config["max_age_days"])
+        + 0.5 * math.log10(1 + max(star_delta, 0))
+        + max(0, 1 - days_since_push / gates["max_age_days"])
     )
-    if facts["dependency_count"] is not None:
-        score += max(
-            0,
-            1 - facts["dependency_count"] / config["max_dependencies"],
-        )
+    unit = facts["example_units"][0]
+    score += 1 if unit["readme_is_english"] else 0
+    score += 0.5 if unit["test_files"] else 0
+    score -= min(len(unit["code_files"]), 12) * 0.05
     return round(score, 3)
 
 
-def pick_for_level(level, config, state, today):
-    candidates = [
-        repository
-        for repository in discover(level, config, today)
-        if repository["full_name"] not in state["picked_repositories"]
-    ]
+def _new_diagnostics():
+    return {
+        "search_results": 0,
+        "unique_repositories": 0,
+        "inspected": 0,
+        "without_license": 0,
+        "without_documented_examples": 0,
+        "example_folders_missing_readme": 0,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 0,
+        "already_selected_examples": 0,
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "inspection_errors": [],
+    }
+
+
+def pick_for_level(level, gates, state, today, diagnostics=None):
+    diagnostics = diagnostics if diagnostics is not None else _new_diagnostics()
+    candidates = discover(level, gates, today, diagnostics)
     best = None
 
-    for repository in candidates[: config["inspect_limit"]]:
+    for repository in candidates:
+        if not repository.get("license") and gates["require_license"]:
+            diagnostics["without_license"] += 1
+            continue
+        if not repository.get("pushed_at"):
+            diagnostics["not_recently_pushed"] += 1
+            continue
+        if diagnostics["inspected"] >= gates["inspect_limit_per_level"]:
+            break
+
         name = repository["full_name"]
-        current_stars = repository["stargazers_count"]
+        current_stars = repository.get("stargazers_count", 0)
         previous_stars = state["last_seen_stars"].get(name, current_stars)
         star_delta = max(0, current_stars - previous_stars)
-        state["last_seen_stars"][name] = current_stars
+        diagnostics["inspected"] += 1
 
         try:
-            facts = inspect_repository(name)
+            facts = inspect_repository(repository, gates)
         except GitHubAPIError as error:
             if error.status_code == 404:
+                diagnostics["inspection_errors"].append(f"{name}: repository or branch not found")
                 continue
-            raise
+            if error.status_code in (401, 403, 429):
+                raise
+            diagnostics["inspection_errors"].append(
+                f"{name}: GitHub returned HTTP {error.status_code}"
+            )
+            continue
+        except (RuntimeError, json.JSONDecodeError, UnicodeDecodeError) as error:
+            diagnostics["inspection_errors"].append(f"{name}: {error}")
+            continue
+        state["last_seen_stars"][name] = current_stars
 
-        if not passes_quality_gates(repository, facts, config):
+        if facts["tree_truncated"]:
+            diagnostics["inspection_errors"].append(
+                f"{name}: GitHub truncated the repository tree; skipped for safety"
+            )
+            continue
+        example_rejections = facts.get("example_rejections", {})
+        diagnostics["example_folders_missing_readme"] += example_rejections.get(
+            "missing_readme", 0
+        )
+        diagnostics["example_folders_with_short_readme"] += example_rejections.get(
+            "readme_too_short", 0
+        )
+        diagnostics["example_folders_with_too_many_files"] += example_rejections.get(
+            "too_many_source_files", 0
+        )
+        if not facts["example_units"]:
+            diagnostics["without_documented_examples"] += 1
             continue
 
+        selected_prefix = f"{name}:"
+        facts["example_units"] = [
+            unit for unit in facts["example_units"]
+            if f"{selected_prefix}{unit['path']}" not in state["selected_examples"]
+        ]
+        if not facts["example_units"]:
+            diagnostics["already_selected_examples"] += 1
+            continue
+        facts["example_units"] = facts["example_units"][:gates["max_examples_per_repository"]]
+
+        if not passes_quality_gates(repository, facts, gates):
+            continue
         candidate = {
             "repository": repository,
             "facts": facts,
             "star_delta": star_delta,
-            "score": score_repository(repository, facts, star_delta, config, today),
+            "score": score_repository(repository, facts, star_delta, gates, today),
         }
         candidate_name = candidate["repository"]["full_name"]
         best_name = best["repository"]["full_name"] if best else None
@@ -260,132 +411,285 @@ def _markdown_text(value):
     return re.sub(r"([\\`*_{}\[\]()#+.!|>])", r"\\\1", text)
 
 
-def render_report(report_date, picks):
-    lines = [
-        f"# Example repositories — {report_date}",
-        "",
-        "| Learning level | Repository | Stars | Star change | Language | Dependencies | README | Score |",
-        "|---|---|---:|---:|---|---:|---:|---:|",
-    ]
-    descriptions = []
+def _markdown_code(value):
+    return f"`{str(value).replace('`', '')}`"
 
-    for level_name, pick in picks:
+
+def _github_file_url(repository, path, branch):
+    encoded_path = urllib.parse.quote(path, safe="/")
+    encoded_branch = urllib.parse.quote(branch, safe="")
+    return f"https://github.com/{repository}/blob/{encoded_branch}/{encoded_path}"
+
+
+def _github_folder_url(repository, path, branch):
+    encoded_path = urllib.parse.quote(path, safe="/")
+    encoded_branch = urllib.parse.quote(branch, safe="")
+    return f"https://github.com/{repository}/tree/{encoded_branch}/{encoded_path}"
+
+
+def _format_diagnostics(diagnostics):
+    parts = [
+        f"{diagnostics['unique_repositories']} unique repositories from "
+        f"{diagnostics['search_results']} search results",
+        f"{diagnostics['inspected']} repository trees inspected",
+    ]
+    rejected = []
+    for key, label in (
+        ("without_license", "no license"),
+        ("without_documented_examples", "no small documented example folder"),
+        ("already_selected_examples", "example folders already reported"),
+        ("not_recently_pushed", "missing push date"),
+    ):
+        if diagnostics[key]:
+            rejected.append(f"{diagnostics[key]} {label}")
+    folder_rejections = []
+    for key, label in (
+        ("example_folders_missing_readme", "example folders missing a README"),
+        ("example_folders_with_short_readme", "example folders with a short README"),
+        ("example_folders_with_too_many_files", "example folders over the source-file limit"),
+    ):
+        if diagnostics[key]:
+            folder_rejections.append(f"{diagnostics[key]} {label}")
+    if rejected:
+        parts.append("rejected: " + ", ".join(rejected))
+    if folder_rejections:
+        parts.append("folder checks: " + ", ".join(folder_rejections))
+    if diagnostics["query_errors"]:
+        parts.append(f"{len(diagnostics['query_errors'])} search query error(s)")
+    if diagnostics["inspection_errors"]:
+        parts.append(f"{len(diagnostics['inspection_errors'])} inspection error(s)")
+    return "; ".join(parts) + "."
+
+
+def render_report(generated_at, picks):
+    lines = [
+        f"# Small code examples — {generated_at}",
+        "",
+        "Each result points to a documented code folder that can be studied as one "
+        "implementation concept. The English guide is linked when the repository provides one.",
+        "",
+    ]
+
+    for level, pick, level_diagnostics in picks:
+        lines.extend([f"## {level['name']}", "", f"**Learning goal:** {level['goal']}", ""])
         if pick is None:
-            lines.append(f"| {_markdown_text(level_name)} | _No repository passed the quality gates_ | | | | | | |")
+            lines.extend([
+                "_No matching documented example folder found._",
+                "",
+                f"Search result: {_format_diagnostics(level_diagnostics)}",
+                "",
+            ])
+            for error in level_diagnostics["query_errors"][:3]:
+                lines.extend([f"- Query issue: {_markdown_text(error)}"])
+            for error in level_diagnostics["inspection_errors"][:3]:
+                lines.extend([f"- Inspection issue: {_markdown_text(error)}"])
+            lines.append("")
             continue
 
         repository = pick["repository"]
         facts = pick["facts"]
         name = repository["full_name"]
-        language = _markdown_text(repository.get("language") or "—")
-        lines.append(
-            f"| {_markdown_text(level_name)} | "
-            f"[{_markdown_text(name)}]({repository['html_url']}) | "
-            f"{repository['stargazers_count']} | +{pick['star_delta']} | {language} | "
-            f"{facts['dependency_count']} | {facts['readme_bytes']} B | {pick['score']} |"
-        )
-        descriptions.append(
-            f"- **{_markdown_text(name)}**: "
-            f"{_markdown_text(repository.get('description') or 'No description provided.')}"
-        )
+        branch = repository["default_branch"]
+        description = _markdown_text(repository.get("description") or "No description provided.")
+        lines.extend([
+            f"**Repository:** [{_markdown_text(name)}]({repository['html_url']}) "
+            f"({repository['stargazers_count']} stars; "
+            f"{_markdown_text(repository.get('language') or 'language not specified')})",
+            f"**Project summary:** {description}",
+            f"**Why selected:** score {pick['score']}; observed star change "
+            f"+{pick['star_delta']} since the previous scan.",
+            "",
+            "**Small concepts to study:**",
+        ])
+        for unit in facts["example_units"]:
+            folder_url = _github_folder_url(name, unit["path"], branch)
+            readme_url = _github_file_url(name, unit["readme"], branch)
+            lines.extend([
+                f"- **{_markdown_text(unit['title'])}** — "
+                f"[open {_markdown_code(unit['path'])}]({folder_url}); "
+                f"[read {'English notes' if unit['readme_is_english'] else 'folder README'}]"
+                f"({readme_url}).",
+                f"  - **Concept focus:** {_markdown_text(unit['title'])} example "
+                f"({len(unit['code_files'])} implementation file(s)); this is a folder-level "
+                "learning unit, not a recommendation to clone and study the entire project.",
+            ])
+            code_links = [
+                f"[{_markdown_code(path.rsplit('/', 1)[-1])}]"
+                f"({_github_file_url(name, path, branch)})"
+                for path in unit["code_files"][:3]
+            ]
+            if code_links:
+                lines.append(f"  - **Read/try:** {' · '.join(code_links)}.")
+                source_names = " ".join(
+                    path.rsplit("/", 1)[-1].lower() for path in unit["code_files"]
+                )
+                study_steps = []
+                if "demo" in source_names or "example" in source_names:
+                    study_steps.append("read the demo/example")
+                if "exercise" in source_names:
+                    study_steps.append("try the exercise")
+                if "solution" in source_names:
+                    study_steps.append("compare with the solution")
+                if study_steps:
+                    lines.append(f"  - **Suggested order:** {' → '.join(study_steps)}.")
+            if unit["test_files"]:
+                test_links = [
+                    f"[{_markdown_code(path.rsplit('/', 1)[-1])}]"
+                    f"({_github_file_url(name, path, branch)})"
+                    for path in unit["test_files"][:2]
+                ]
+                lines.append(f"  - **Check behavior:** {' · '.join(test_links)}.")
+            if not unit["readme_is_english"]:
+                lines.append(
+                    "  - No explicitly English-named README was found; the short English "
+                    "guide above is based on the folder and file structure, not a full translation."
+                )
+        lines.extend([
+            "",
+            f"**Search result:** {_format_diagnostics(level_diagnostics)}",
+            "",
+        ])
+        for error in level_diagnostics["inspection_errors"][:3]:
+            lines.append(f"- Inspection issue: {_markdown_text(error)}")
+        for error in level_diagnostics["query_errors"][:3]:
+            lines.append(f"- Query issue: {_markdown_text(error)}")
+        if level_diagnostics["inspection_errors"] or level_diagnostics["query_errors"]:
+            lines.append("")
 
-    if descriptions:
-        lines.extend(["", *descriptions])
     return "\n".join(lines) + "\n"
 
 
-def update_report_index(index_path, report_date, picks):
+def update_report_index(index_path, generated_at, picks):
     selected_names = ", ".join(
-        pick["repository"]["full_name"] for _, pick in picks if pick
+        pick["repository"]["full_name"] for _, pick, _ in picks if pick
     ) or "none"
-    day_prefix = f"- [{report_date}]"
+    timestamp = generated_at.replace(":", "").replace("-", "")
+    report_filename = f"{timestamp}.md"
+    entry_prefix = f"- [{generated_at}]"
     lines = (
-        [line for line in index_path.read_text(encoding="utf-8").splitlines() if not line.startswith(day_prefix)]
+        [line for line in index_path.read_text(encoding="utf-8").splitlines()
+         if not line.startswith(entry_prefix)]
         if index_path.exists()
         else ["# Report index", ""]
     )
-    lines.append(f"- [{report_date}]({report_date}.md): {selected_names}")
+    lines.append(f"- [{generated_at}]({report_filename}): {selected_names}")
     _write_text_atomically(index_path, "\n".join(lines) + "\n")
 
 
 def _write_text_atomically(path, content):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(
-        mode="w", encoding="utf-8", dir=path.parent, delete=False
-    ) as temporary:
-        temporary.write(content)
-        temporary_path = Path(temporary.name)
-    temporary_path.replace(path)
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent, delete=False
+        ) as temporary:
+            temporary.write(content)
+            temporary_path = Path(temporary.name)
+        temporary_path.replace(path)
+    finally:
+        if temporary_path and temporary_path.exists():
+            temporary_path.unlink()
 
 
 def load_state(path=STATE_PATH):
     if not path.exists():
-        return {"last_seen_stars": {}, "picked_repositories": {}}
+        return {"last_seen_stars": {}, "selected_examples": {}}
     state = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(state, dict):
         raise ValueError(f"{path} must contain a JSON object")
     if not isinstance(state.get("last_seen_stars"), dict) or not isinstance(
-        state.get("picked_repositories"), dict
+        state.get("selected_examples", {}), dict
     ):
-        raise ValueError(f"{path} is missing last_seen_stars or picked_repositories objects")
-    return state
+        raise ValueError(f"{path} must contain last_seen_stars and selected_examples objects")
+    # Previous versions deduplicated entire repositories; the new tracker deduplicates
+    # the individual example folders, so old whole-repository selections do not apply.
+    return {
+        "last_seen_stars": state["last_seen_stars"],
+        "selected_examples": state.get("selected_examples", {}),
+    }
 
 
-def validate_config(config):
+def validate_quality_gates(gates):
+    if not isinstance(gates, dict):
+        raise ValueError("Quality-gate configuration must be a JSON object")
     positive_integer_keys = (
         "max_age_days",
         "per_query",
-        "inspect_limit",
-        "min_readme_bytes",
-        "max_dependencies",
-        "max_repository_size_kb",
+        "inspect_limit_per_level",
+        "min_example_readme_bytes",
+        "max_code_files_per_example",
+        "max_examples_per_repository",
     )
     for key in positive_integer_keys:
-        if not isinstance(config.get(key), int) or config[key] <= 0:
+        if type(gates.get(key)) is not int or gates[key] <= 0:
             raise ValueError(f"Configuration value {key!r} must be a positive integer")
-    if not isinstance(config.get("min_stars"), int) or config["min_stars"] < 0:
+    if type(gates.get("min_stars")) is not int or gates["min_stars"] < 0:
         raise ValueError("Configuration value 'min_stars' must be a non-negative integer")
-    if not isinstance(config.get("search_pause_seconds"), (int, float)) or config["search_pause_seconds"] < 0:
+    if gates["per_query"] > 100:
+        raise ValueError("Configuration value 'per_query' must not exceed GitHub's 100-result limit")
+    if (type(gates.get("search_pause_seconds")) not in (int, float)
+            or gates["search_pause_seconds"] < 0):
         raise ValueError("Configuration value 'search_pause_seconds' must be non-negative")
-    levels = config.get("learning_levels")
+    if not isinstance(gates.get("require_license"), bool):
+        raise ValueError("Configuration value 'require_license' must be a boolean")
+    markers = gates.get("example_directory_names")
+    if not isinstance(markers, list) or not markers or not all(
+        isinstance(marker, str) and marker.strip() for marker in markers
+    ):
+        raise ValueError("Configuration must define example directory names")
+
+
+def validate_learning_levels(levels_config):
+    if not isinstance(levels_config, dict):
+        raise ValueError("Learning-level configuration must be a JSON object")
+    levels = levels_config.get("learning_levels")
     if not isinstance(levels, list) or not levels:
         raise ValueError("Configuration must define at least one learning level")
     names = set()
     for level in levels:
-        if not isinstance(level.get("name"), str) or not level["name"].strip():
-            raise ValueError("Every learning level must have a non-empty name")
+        if not isinstance(level, dict):
+            raise ValueError("Every learning level must be an object")
+        for field in ("name", "goal"):
+            if not isinstance(level.get(field), str) or not level[field].strip():
+                raise ValueError(f"Every learning level must have a non-empty {field}")
         if level["name"] in names:
             raise ValueError(f"Learning level names must be unique: {level['name']}")
-        if not isinstance(level.get("queries"), list) or not level["queries"]:
+        if not isinstance(level.get("queries"), list) or not level["queries"] or not all(
+            isinstance(query, str) and query.strip() for query in level["queries"]
+        ):
             raise ValueError(f"Learning level {level['name']!r} must define search queries")
         names.add(level["name"])
 
 
-def run_tracker(config, state, today):
+def run_tracker(levels_config, gates, state, today):
     picks = []
-    for level in config["learning_levels"]:
-        pick = pick_for_level(level, config, state, today)
-        picks.append((level["name"], pick))
+    for level in levels_config["learning_levels"]:
+        diagnostics = _new_diagnostics()
+        pick = pick_for_level(level, gates, state, today, diagnostics)
+        picks.append((level, pick, diagnostics))
         if pick:
-            state["picked_repositories"][pick["repository"]["full_name"]] = today.isoformat()
+            name = pick["repository"]["full_name"]
+            for unit in pick["facts"]["example_units"]:
+                state["selected_examples"][f"{name}:{unit['path']}"] = today.isoformat()
     return picks
 
 
 def main():
-    config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-    validate_config(config)
-    today = datetime.now(timezone.utc).date()
-    report_path = REPORTS_DIR / f"{today.isoformat()}.md"
-    if report_path.exists():
-        print(f"{report_path.name} already exists; no report generated")
-        return
-
+    levels_config = json.loads(LEVELS_PATH.read_text(encoding="utf-8"))
+    gates = json.loads(QUALITY_GATES_PATH.read_text(encoding="utf-8"))
+    validate_learning_levels(levels_config)
+    validate_quality_gates(gates)
     state = load_state()
-    picks = run_tracker(config, state, today)
-    report = render_report(today.isoformat(), picks)
+    now = datetime.now(timezone.utc)
+    generated_at = now.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    today = now.date()
+    picks = run_tracker(levels_config, gates, state, today)
+    report = render_report(generated_at, picks)
+    report_filename = generated_at.replace("-", "").replace(":", "") + ".md"
+    report_path = REPORTS_DIR / report_filename
     _write_text_atomically(report_path, report)
-    update_report_index(REPORTS_DIR / "INDEX.md", today.isoformat(), picks)
     _write_text_atomically(STATE_PATH, json.dumps(state, indent=2, sort_keys=True) + "\n")
+    update_report_index(REPORTS_DIR / "INDEX.md", generated_at, picks)
     print(report, end="")
 
 
