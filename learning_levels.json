@@ -1,0 +1,51 @@
+{
+  "min_stars": 100,
+  "max_age_days": 90,
+  "per_query": 15,
+  "inspect_limit": 10,
+  "min_readme_bytes": 1500,
+  "max_dependencies": 15,
+  "max_repository_size_kb": 20000,
+  "search_pause_seconds": 2.5,
+  "learning_levels": [
+    {
+      "name": "L1 - Language basics",
+      "queries": [
+        "topic:python topic:examples",
+        "topic:typescript topic:examples",
+        "topic:java topic:examples"
+      ]
+    },
+    {
+      "name": "L2 - Small real projects",
+      "queries": [
+        "topic:rest-api topic:example",
+        "topic:cli topic:tutorial"
+      ]
+    },
+    {
+      "name": "L3 - LLM basics",
+      "queries": [
+        "topic:llm topic:examples",
+        "topic:prompt-engineering topic:tutorial"
+      ]
+    },
+    {
+      "name": "L4 - RAG, MCP, and agents",
+      "queries": [
+        "topic:rag topic:tutorial",
+        "topic:mcp topic:examples",
+        "topic:ai-agents topic:tutorial"
+      ]
+    },
+    {
+      "name": "L5 - Advanced and rising languages",
+      "queries": [
+        "topic:rust topic:examples",
+        "topic:golang topic:examples",
+        "topic:zig topic:examples",
+        "topic:multi-agent topic:examples"
+      ]
+    }
+  ]
+}
