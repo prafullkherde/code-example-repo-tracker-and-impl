@@ -9,3 +9,4 @@
 - [2026-12-03T14:34:40.655478Z](20261203T143440655478Z.md): GoogleCloudPlatform/professional-services, prisma/orm, firecrawl/firecrawl, thedotmack/claude-mem, gobyexample-cn/gobyexample
 - [2026-12-03T14:42:52.556557Z](20261203T144252556557Z.md): GoogleCloudPlatform/professional-services, jeecgboot/JeecgBoot, vllm-project/vllm, lobehub/lobehub, inancgumus/learngo
 - [2026-12-03T14:48:21.996551Z](20261203T144821996551Z.md): GoogleCloudPlatform/professional-services, jeecgboot/JeecgBoot, rohitg00/ai-engineering-from-scratch, ruvnet/ruflo, inancgumus/learngo
+- [2026-12-03T14:59:31.022810Z](20261203T145931022810Z.md): openai/openai-cookbook, thedotmack/claude-mem, inancgumus/learngo
