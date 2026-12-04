@@ -19,6 +19,8 @@ DEFAULT_MODEL = "openai/gpt-oss-120b"
 MAX_SOURCE_FILES = 4
 MAX_SOURCE_BYTES = 48_000
 MAX_GENERATED_FILE_BYTES = 32_000
+MAX_ERROR_BODY_BYTES = 256_000
+MAX_ERROR_DETAIL_CHARS = 1_000
 JSON_VALIDATION_RETRIES = 2
 TRANSIENT_API_RETRIES = 2
 GENERATED_FILES = {
@@ -323,30 +325,62 @@ def request_groq(system, user, api_key, model=DEFAULT_MODEL):
         method="POST",
     )
     max_attempts = JSON_VALIDATION_RETRIES + TRANSIENT_API_RETRIES + 1
+    json_validation_retries = 0
+    transient_retries = 0
     for attempt in range(max_attempts):
         try:
             with urllib.request.urlopen(request, timeout=180) as response:
                 result = json.loads(response.read().decode("utf-8"))
             break
         except urllib.error.HTTPError as error:
-            detail = error.read(1000).decode("utf-8", errors="replace")
+            raw_detail = error.read(MAX_ERROR_BODY_BYTES + 1)
+            body_truncated = len(raw_detail) > MAX_ERROR_BODY_BYTES
+            raw_detail = raw_detail[:MAX_ERROR_BODY_BYTES]
             try:
-                error_data = json.loads(detail).get("error", {})
+                error_payload = json.loads(raw_detail) if not body_truncated else {}
+                error_data = error_payload.get("error", {})
                 error_code = error_data.get("code") if isinstance(error_data, dict) else None
             except (AttributeError, json.JSONDecodeError):
+                error_data = {}
                 error_code = None
-            retryable = (
-                error.code == 429
-                or 500 <= error.code < 600
-                or error_code == "json_validate_failed"
-            )
+            if error_code is None:
+                code_match = re.search(rb'"code"\s*:\s*"([^"\\]+)"', raw_detail)
+                if code_match:
+                    error_code = code_match.group(1).decode("utf-8", errors="replace")
+            if error_code == "json_validate_failed":
+                retryable = json_validation_retries < JSON_VALIDATION_RETRIES
+                if retryable:
+                    json_validation_retries += 1
+            elif error.code == 429 or 500 <= error.code < 600:
+                retryable = transient_retries < TRANSIENT_API_RETRIES
+                if retryable:
+                    transient_retries += 1
+            else:
+                retryable = False
             if retryable and attempt < max_attempts - 1:
                 time.sleep(2 ** attempt)
                 continue
-            safe_detail = re.sub(r"(?i)(bearer\s+)?[A-Za-z0-9._-]{24,}", "[REDACTED]", detail)
+            if isinstance(error_data, dict) and error_data:
+                diagnostic = {
+                    key: value for key, value in error_data.items()
+                    if key != "failed_generation"
+                }
+                detail = json.dumps(diagnostic, ensure_ascii=True)
+            else:
+                detail = str(error.reason)
+                if error_code:
+                    detail += f" (code: {error_code})"
+                if body_truncated:
+                    detail += " (error response exceeded diagnostic limit)"
+            safe_detail = re.sub(
+                r"(?i)(bearer\s+)?[A-Za-z0-9._-]{24,}",
+                "[REDACTED]",
+                detail,
+            )[:MAX_ERROR_DETAIL_CHARS]
             raise RuntimeError(f"Groq API returned HTTP {error.code}: {safe_detail}") from error
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
-            if attempt < max_attempts - 1:
+            if transient_retries < TRANSIENT_API_RETRIES and attempt < max_attempts - 1:
+                transient_retries += 1
                 time.sleep(2 ** attempt)
                 continue
             raise RuntimeError(f"Groq API request failed: {error}") from error
