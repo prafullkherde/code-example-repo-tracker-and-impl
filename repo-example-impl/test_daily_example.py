@@ -1,7 +1,9 @@
+import io
 import json
 import os
 import tempfile
 import unittest
+import urllib.error
 from datetime import date
 from pathlib import Path
 from unittest import mock
@@ -92,6 +94,28 @@ class GeneratedOutputTests(unittest.TestCase):
     def test_accepts_well_formed_example(self):
         files = daily_example.validate_generated_files(self.valid_files())
         self.assertIn("src/example.py", files)
+
+    @mock.patch.object(daily_example.time, "sleep")
+    @mock.patch.object(daily_example.urllib.request, "urlopen")
+    def test_retries_groq_json_validation_failure(self, urlopen, sleep):
+        error_body = io.BytesIO(b'{"error":{"code":"json_validate_failed"}}')
+        validation_error = urllib.error.HTTPError(
+            daily_example.GROQ_API_URL, 400, "Bad Request", {}, error_body
+        )
+        response_body = json.dumps({
+            "choices": [{
+                "message": {"content": json.dumps(self.valid_files())},
+            }],
+        }).encode("utf-8")
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = response_body
+        urlopen.side_effect = [validation_error, response]
+
+        generated = daily_example.request_groq("system", "user", "test-key")
+
+        self.assertIn("src/example.py", generated)
+        self.assertEqual(urlopen.call_count, 2)
+        sleep.assert_called_once_with(1)
 
     def test_source_links_are_added_from_validated_report_metadata(self):
         candidate = daily_example.choose_candidate(candidate_report(), date(2026, 12, 3))

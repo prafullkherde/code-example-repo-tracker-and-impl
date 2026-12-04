@@ -5,6 +5,7 @@ import ast
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -17,6 +18,7 @@ DEFAULT_MODEL = "openai/gpt-oss-120b"
 MAX_SOURCE_FILES = 4
 MAX_SOURCE_BYTES = 48_000
 MAX_GENERATED_FILE_BYTES = 32_000
+JSON_VALIDATION_RETRIES = 2
 GENERATED_FILES = {
     "README.md",
     "src/example.py",
@@ -216,14 +218,23 @@ def request_groq(system, user, api_key, model=DEFAULT_MODEL):
         },
         method="POST",
     )
-    try:
-        with urllib.request.urlopen(request, timeout=180) as response:
-            result = json.loads(response.read().decode("utf-8"))
-    except urllib.error.HTTPError as error:
-        detail = error.read(1000).decode("utf-8", errors="replace")
-        raise RuntimeError(f"Groq API returned HTTP {error.code}: {detail}") from error
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
-        raise RuntimeError(f"Groq API request failed: {error}") from error
+    for attempt in range(JSON_VALIDATION_RETRIES + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=180) as response:
+                result = json.loads(response.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as error:
+            detail = error.read(1000).decode("utf-8", errors="replace")
+            try:
+                error_code = json.loads(detail).get("error", {}).get("code")
+            except (AttributeError, json.JSONDecodeError):
+                error_code = None
+            if error_code == "json_validate_failed" and attempt < JSON_VALIDATION_RETRIES:
+                time.sleep(2 ** attempt)
+                continue
+            raise RuntimeError(f"Groq API returned HTTP {error.code}: {detail}") from error
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
+            raise RuntimeError(f"Groq API request failed: {error}") from error
 
     try:
         content = result["choices"][0]["message"]["content"]
