@@ -281,7 +281,11 @@ def build_prompt(candidate, source_files, target_day):
         "Run the tests, Expected result, and Try changing it. Give accurate "
         "commands for this folder; state clearly if no API key or network is "
         "needed. Include upstream repository and selected-folder links, and "
-        "distinguish the new teaching implementation from upstream code. "
+        "distinguish the new teaching implementation from upstream code. Before "
+        "returning, cross-check the README against the final source and tests: "
+        "match the documented language, requirements, behavior, edge cases, "
+        "commands, and expected output; remove claims the code or tests do not "
+        "support. If the code changes, revise the README to match. "
         "Do not include secrets, unsupported claims, extra dependencies, "
         "extra files, or markdown fences around the JSON."
     )

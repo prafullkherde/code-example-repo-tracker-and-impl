@@ -92,6 +92,12 @@ class CandidateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             daily_example.raw_file_url("bad/repo/name", "main", "a.py")
 
+    def test_generation_prompt_requires_readme_to_match_code_and_tests(self):
+        candidate = daily_example.choose_candidate(candidate_report(), date(2026, 12, 3))
+        system, _ = daily_example.build_prompt(candidate, [], date(2026, 12, 3))
+        self.assertIn("cross-check the README against the final source and tests", system)
+        self.assertIn("If the code changes, revise the README to match.", system)
+
 
 class GeneratedOutputTests(unittest.TestCase):
     def valid_files(self):

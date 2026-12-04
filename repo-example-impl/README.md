@@ -4,14 +4,16 @@ This is Phase 2 of the daily code-learning workflow. Phase 1 discovers compact,
 licensed examples and publishes a machine-readable handoff at
 [`../reports/latest.json`](../reports/latest.json). Phase 2 reads that report,
 checks the selected source and its tests/documentation, and asks Groq to create
-up to five original, beginner-friendly Python lessons per UTC day in
+up to ten original, beginner-friendly Python lessons per finder run in
 [`prafullkherde/code-examples`](https://github.com/prafullkherde/code-examples).
 
 The goal is to learn the underlying concept rather than copy a whole upstream
 project: each dated example explains its learning aim and fundamentals, walks
 through a small implementation, provides exact run/test instructions, and
-includes standard-library `unittest` coverage. The generated folder retains
-links to the discovery source so you can compare the lesson with the original.
+includes standard-library `unittest` coverage. The generator is instructed to
+check that README claims, commands, and expected output agree with the final
+source and tests. The generated folder retains links to the discovery source so
+you can compare the lesson with the original.
 
 ## What runs each day
 
@@ -38,8 +40,10 @@ links to the discovery source so you can compare the lesson with the original.
    update its index, and push a commit attributed to `prafullkherde`.
 
 Each implementation gets a unique UTC timestamped folder. Step 2 reruns move to
-the next unimplemented example from the latest finder report; once all selected
-examples are complete, later runs stop with a detailed warning. The publisher
+the next unimplemented example from the accumulated same-day finder queue;
+once all queued examples are complete, later runs stop with a detailed warning.
+The finder targets at least five fresh examples and allows up to ten per run,
+without a daily cap. The publisher
 refuses to overwrite any existing path. If the finder has not published a valid
 JSON report, an upstream file cannot be retrieved, or generation/tests fail,
 the workflow fails without publishing an incomplete example.
