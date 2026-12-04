@@ -175,6 +175,36 @@ class GeneratedOutputTests(unittest.TestCase):
 
     @mock.patch.object(daily_example.time, "sleep")
     @mock.patch.object(daily_example.urllib.request, "urlopen")
+    def test_waits_for_groq_rate_limit_window_before_retry(self, urlopen, sleep):
+        rate_limited = urllib.error.HTTPError(
+            daily_example.GROQ_API_URL,
+            429,
+            "Too Many Requests",
+            {},
+            io.BytesIO(json.dumps({
+                "message": (
+                    "Rate limit reached. Please try again in 33.3975s."
+                ),
+                "type": "tokens",
+                "code": "rate_limit_exceeded",
+            }).encode("utf-8")),
+        )
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({
+            "choices": [{
+                "message": {"content": json.dumps(self.valid_files())},
+            }],
+        }).encode("utf-8")
+        urlopen.side_effect = [rate_limited, response]
+
+        generated = daily_example.request_groq("system", "user", "test-key")
+
+        self.assertIn("src/example.py", generated)
+        self.assertEqual(urlopen.call_count, 2)
+        sleep.assert_called_once_with(33.3975)
+
+    @mock.patch.object(daily_example.time, "sleep")
+    @mock.patch.object(daily_example.urllib.request, "urlopen")
     def test_reduces_groq_request_after_payload_too_large(self, urlopen, sleep):
         too_large = urllib.error.HTTPError(
             daily_example.GROQ_API_URL,
