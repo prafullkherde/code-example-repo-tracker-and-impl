@@ -125,7 +125,12 @@ class GeneratedOutputTests(unittest.TestCase):
     @mock.patch.object(daily_example.time, "sleep")
     @mock.patch.object(daily_example.urllib.request, "urlopen")
     def test_retries_groq_json_validation_failure(self, urlopen, sleep):
-        error_body = io.BytesIO(b'{"error":{"code":"json_validate_failed"}}')
+        error_body = io.BytesIO(json.dumps({
+            "error": {
+                "code": "json_validate_failed",
+                "failed_generation": "x" * 1500,
+            },
+        }).encode("utf-8"))
         validation_error = urllib.error.HTTPError(
             daily_example.GROQ_API_URL, 400, "Bad Request", {}, error_body
         )
