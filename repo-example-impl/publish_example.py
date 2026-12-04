@@ -38,6 +38,8 @@ def publish(input_dir, repository_dir):
     destination = (repository_dir / directory).resolve()
     if not destination.is_relative_to(repository_dir):
         raise ValueError("Generated destination escapes the code-examples repository")
+    if destination.exists():
+        raise ValueError(f"Refusing to overwrite an existing example: {directory}")
 
     if any(path.is_symlink() for path in source_dir.rglob("*")):
         raise ValueError("Generated output must not contain symbolic links")
@@ -77,7 +79,11 @@ def update_index(readme_path, record):
     lines = content.splitlines()
     relative_link = f"]({directory}/README.md)"
     lines = [line for line in lines if relative_link not in line]
-    lines.append(link)
+    heading_index = lines.index(heading)
+    insert_at = heading_index + 1
+    while insert_at < len(lines) and not lines[insert_at].startswith("## "):
+        insert_at += 1
+    lines.insert(insert_at, link)
     readme_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
 
 

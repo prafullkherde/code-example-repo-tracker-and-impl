@@ -501,7 +501,6 @@ def pick_for_level(level, gates, state, today, diagnostics=None):
     diagnostics = diagnostics if diagnostics is not None else _new_diagnostics()
     candidates = discover(level, gates, today, diagnostics)
     fresh_candidates = []
-    repeat_candidates = []
 
     for repository in candidates:
         if not repository.get("license") and gates["require_license"]:
@@ -576,20 +575,14 @@ def pick_for_level(level, gates, state, today, diagnostics=None):
         facts["example_units"] = relevant_units
 
         selected_prefix = f"{name}:"
-        previously_selected = [
-            unit for unit in facts["example_units"]
-            if f"{selected_prefix}{unit['path']}" in state["selected_examples"]
-        ]
         fresh_units = [
             unit for unit in facts["example_units"]
             if f"{selected_prefix}{unit['path']}" not in state["selected_examples"]
         ]
-        is_repeat = not fresh_units
-        facts["example_units"] = (
-            fresh_units if fresh_units else previously_selected
-        )[:gates["max_examples_per_repository"]]
-        if is_repeat:
+        if not fresh_units:
             diagnostics["already_selected_examples"] += 1
+            continue
+        facts["example_units"] = fresh_units[:gates["max_examples_per_repository"]]
 
         if not passes_quality_gates(repository, facts, gates):
             continue
@@ -598,16 +591,14 @@ def pick_for_level(level, gates, state, today, diagnostics=None):
             "facts": facts,
             "star_delta": star_delta,
             "score": score_repository(repository, facts, star_delta, gates, today),
-            "is_repeat": is_repeat,
+            "is_repeat": False,
         }
-        (repeat_candidates if is_repeat else fresh_candidates).append(candidate)
+        fresh_candidates.append(candidate)
 
     fresh_candidates.sort(key=_candidate_order)
-    repeat_candidates.sort(key=_candidate_order)
-    ordered_candidates = fresh_candidates + repeat_candidates
-    selected = ordered_candidates[0] if ordered_candidates else None
+    selected = fresh_candidates[0] if fresh_candidates else None
     if selected:
-        selected["alternates"] = ordered_candidates[1:4]
+        selected["alternates"] = fresh_candidates[1:4]
     return selected
 
 

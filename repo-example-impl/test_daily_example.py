@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 import daily_example
+import check_existing
 import publish_example
 
 
@@ -55,11 +56,10 @@ class CandidateTests(unittest.TestCase):
     def test_rejects_missing_or_incompatible_report(self):
         with self.assertRaisesRegex(ValueError, "schema_version"):
             daily_example.selected_candidates({"schema_version": 2})
-        with self.assertRaisesRegex(ValueError, "no selected examples"):
-            daily_example.selected_candidates({
-                "schema_version": 1,
-                "learning_levels": [],
-            })
+        self.assertIsNone(daily_example.choose_candidate({
+            "schema_version": 1,
+            "learning_levels": [],
+        }, date(2026, 12, 3)))
 
     def test_source_urls_and_paths_are_constrained(self):
         self.assertEqual(
@@ -167,8 +167,71 @@ class GeneratedOutputTests(unittest.TestCase):
             daily_example.validate_generated_files(incomplete)
 
 
+class ExistingExampleTests(unittest.TestCase):
+    def test_preflight_skips_same_source_even_when_it_was_published_on_another_day(self):
+        candidate = daily_example.choose_candidate(candidate_report(), date(2026, 12, 3))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            examples_dir = root / "examples"
+            source_record = examples_dir / "2026-12-02" / "old-slug" / "source.json"
+            source_record.parent.mkdir(parents=True)
+            source_record.write_text(json.dumps({
+                "repository": {"full_name": "SAMPLE/REPO"},
+                "example": {"path": "examples/tools"},
+            }), encoding="utf-8")
+            report_path = root / "latest.json"
+            report_path.write_text(json.dumps(candidate_report()), encoding="utf-8")
+
+            self.assertTrue(
+                daily_example.is_implemented(
+                    candidate, examples_dir, date(2026, 12, 3)
+                )
+            )
+            should_generate, _ = check_existing.should_generate(
+                report_path, examples_dir, date(2026, 12, 3)
+            )
+            self.assertFalse(should_generate)
+
+    def test_preflight_skips_an_existing_dated_path_without_metadata(self):
+        candidate = daily_example.choose_candidate(candidate_report(), date(2026, 12, 3))
+        with tempfile.TemporaryDirectory() as temporary:
+            examples_dir = Path(temporary) / "examples"
+            destination = (
+                examples_dir.parent
+                / daily_example.destination_for(candidate, date(2026, 12, 3))
+            )
+            destination.mkdir(parents=True)
+            self.assertTrue(
+                daily_example.is_implemented(
+                    candidate, examples_dir, date(2026, 12, 3)
+                )
+            )
+
+    def test_preflight_allows_new_sources_and_skips_empty_reports(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            report_path = root / "latest.json"
+            report_path.write_text(json.dumps(candidate_report()), encoding="utf-8")
+            examples_dir = root / "examples"
+
+            should_generate, _ = check_existing.should_generate(
+                report_path, examples_dir, date(2026, 12, 3)
+            )
+            self.assertTrue(should_generate)
+
+            report_path.write_text(json.dumps({
+                "schema_version": 1,
+                "learning_levels": [],
+            }), encoding="utf-8")
+            should_generate, message = check_existing.should_generate(
+                report_path, examples_dir, date(2026, 12, 3)
+            )
+            self.assertFalse(should_generate)
+            self.assertIn("no selected examples", message)
+
+
 class PublishingTests(unittest.TestCase):
-    def test_publisher_copies_only_expected_files_and_updates_index_idempotently(self):
+    def test_publisher_refuses_to_overwrite_an_existing_example(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             generated = root / "generated"
@@ -176,7 +239,12 @@ class PublishingTests(unittest.TestCase):
             generated.mkdir()
             (destination_repo).mkdir()
             (destination_repo / "README.md").write_text(
-                "# Code examples\n\nExisting intro.\n", encoding="utf-8"
+                "# Code examples\n\n"
+                "## Daily examples\n\n"
+                "- [Old example](examples/2026-12-02/old/README.md)\n\n"
+                "## Folder structure\n\n"
+                "```text\nexamples/\n```\n",
+                encoding="utf-8",
             )
             record = {
                 "date": "2026-12-03",
@@ -193,13 +261,25 @@ class PublishingTests(unittest.TestCase):
                     target.write_text("example content\n", encoding="utf-8")
 
             publish_example.publish(generated, destination_repo)
-            publish_example.publish(generated, destination_repo)
-            self.assertTrue(
-                (destination_repo / record["directory"] / "src/example.py").is_file()
+            existing_source = (
+                destination_repo / record["directory"] / "src/example.py"
             )
+            original_source = existing_source.read_text(encoding="utf-8")
+            existing_source.write_text("original content\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Refusing to overwrite"):
+                publish_example.publish(generated, destination_repo)
+            self.assertTrue(
+                existing_source.is_file()
+            )
+            self.assertEqual(existing_source.read_text(encoding="utf-8"), "original content\n")
+            self.assertNotEqual(existing_source.read_text(encoding="utf-8"), original_source)
             index = (destination_repo / "README.md").read_text(encoding="utf-8")
             self.assertEqual(index.count("Tool calling"), 1)
-            self.assertIn("Existing intro.", index)
+            self.assertLess(
+                index.index("2026-12-03 — Tool calling"),
+                index.index("## Folder structure"),
+            )
+            self.assertIn("Old example", index)
 
     def test_publisher_rejects_path_traversal(self):
         with tempfile.TemporaryDirectory() as temporary:

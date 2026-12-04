@@ -87,8 +87,8 @@ contents so it can commit generated reports and state.
 Every run creates new timestamped `.md` and `.json` reports in the main
 repository's `reports/` directory, including multiple manual runs on the same
 day. `../reports/latest.json` always contains the latest successful run. New
-matching folders are preferred; if none are found, a previously reported
-matching folder can be reused instead of leaving the learning level empty.
+Previously reported example folders are excluded; if no new matching folder is
+found, that learning level is marked `not_found` instead of reusing an example.
 
 ## Quality gates and scoring
 
@@ -148,5 +148,5 @@ behavior before copying or adapting code.
   a complete ranking of all its examples.
 - Search results and repository metadata come from GitHub and can change
   between runs. This is a discovery aid, not an endorsement or security audit.
-- New folders are preferred, but a prior matching folder can be reused when no
-  new candidate is available.
+- Previously selected folders are excluded from future selections. A level can
+  be `not_found` when its search results contain no new eligible example.

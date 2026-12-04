@@ -57,13 +57,13 @@ def selected_candidates(report):
                     "repository": repository,
                     "example": example,
                 })
-    if not candidates:
-        raise ValueError("Phase 1 report has no selected examples with source files")
     return candidates
 
 
 def choose_candidate(report, target_day):
     candidates = selected_candidates(report)
+    if not candidates:
+        return None
     return candidates[(target_day.toordinal() - 1) % len(candidates)]
 
 
@@ -147,6 +147,41 @@ def destination_for(candidate, target_day):
     example = candidate["example"]
     name = f"{repository.split('/')[1]}-{example.get('title', example['path'].split('/')[-1])}"
     return f"examples/{target_day.isoformat()}/{_slug(name)}"
+
+
+def is_implemented(candidate, examples_dir, target_day):
+    examples_dir = Path(examples_dir)
+    destination = examples_dir.parent / destination_for(candidate, target_day)
+    if destination.exists():
+        return True
+
+    repository_name = candidate["repository"]["full_name"].casefold()
+    example_path = candidate["example"]["path"]
+    for source_record_path in examples_dir.rglob("source.json"):
+        if source_record_path.is_symlink():
+            raise ValueError(f"Source metadata must not be a symbolic link: {source_record_path}")
+        try:
+            record = json.loads(source_record_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            raise ValueError(
+                f"Invalid existing source metadata {source_record_path}: {error}"
+            ) from error
+        if not isinstance(record, dict):
+            raise ValueError(
+                f"Invalid existing source metadata {source_record_path}: expected an object"
+            )
+        existing_repository = record.get("repository")
+        existing_example = record.get("example")
+        if not isinstance(existing_repository, dict) or not isinstance(existing_example, dict):
+            continue
+        existing_name = existing_repository.get("full_name")
+        if (
+            isinstance(existing_name, str)
+            and existing_name.casefold() == repository_name
+            and existing_example.get("path") == example_path
+        ):
+            return True
+    return False
 
 
 def build_prompt(candidate, source_files, target_day):
@@ -306,6 +341,8 @@ def generate(report_path, output_dir, target_day):
         raise RuntimeError(f"Unable to read Phase 1 JSON report at {report_path}: {error}") from error
 
     candidate = choose_candidate(report, target_day)
+    if candidate is None:
+        raise ValueError("Phase 1 report has no selected examples with source files")
     source_files = gather_source(candidate)
     api_key = os.environ.get("GROQ_API_KEY_FOR_CODE_EXAMPLES")
     if not api_key:

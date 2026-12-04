@@ -406,7 +406,7 @@ class CandidateSelectionTests(unittest.TestCase):
             pick["facts"]["example_units"][0]["path"], "examples/function_other"
         )
 
-    def test_reuses_previously_selected_example_when_no_fresh_candidate_exists(self):
+    def test_skips_previously_selected_examples_when_no_fresh_candidate_exists(self):
         repo = repository()
         facts = example_unit_facts()
         selected = {
@@ -423,8 +423,8 @@ class CandidateSelectionTests(unittest.TestCase):
                 TODAY,
                 diagnostics,
             )
-        self.assertIsNotNone(pick)
-        self.assertTrue(pick["is_repeat"])
+        self.assertIsNone(pick)
+        self.assertEqual(diagnostics["already_selected_examples"], 1)
 
     def test_source_overview_falls_back_to_an_alternate_with_english_documentation(self):
         primary = {
@@ -513,16 +513,19 @@ class CandidateSelectionTests(unittest.TestCase):
                 unit["path"] for unit in first[0][1]["facts"]["example_units"]
             ]
             second = tracker.run_tracker(LEVELS, GATES, state, TODAY)
+            third = tracker.run_tracker(LEVELS, GATES, state, TODAY)
         self.assertIsNotNone(second[0][1])
         second_paths = [
             unit["path"] for unit in second[0][1]["facts"]["example_units"]
         ]
         self.assertEqual(first_paths[0], "lessons/01_basics")
         self.assertEqual(len(first_paths), 3)
+        self.assertEqual(len(second_paths), 2)
         self.assertNotIn(
             second_paths[0],
             set(first_paths),
         )
+        self.assertIsNone(third[0][1])
         self.assertEqual(len(state["selected_examples"]), 5)
 
 
