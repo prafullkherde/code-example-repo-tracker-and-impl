@@ -22,6 +22,7 @@ MAX_GENERATED_FILE_BYTES = 32_000
 MAX_PROMPT_SOURCE_CHARS = 12_000
 MAX_ERROR_BODY_BYTES = 256_000
 MAX_ERROR_DETAIL_CHARS = 1_000
+MAX_RATE_LIMIT_WAIT_SECONDS = 300
 JSON_VALIDATION_RETRIES = 2
 TRANSIENT_API_RETRIES = 2
 PAYLOAD_SIZE_RETRIES = 2
@@ -336,6 +337,24 @@ def _compact_prompt_user(user, source_char_limit):
     return prefix + "\n\n" + json.dumps(context, ensure_ascii=True)
 
 
+def _retry_delay(error, raw_detail, attempt):
+    delay = 2 ** attempt
+    if error.code != 429:
+        return delay
+
+    retry_after = error.headers.get("Retry-After") if error.headers else None
+    if retry_after is not None:
+        try:
+            delay = max(delay, float(retry_after))
+        except (TypeError, ValueError):
+            pass
+    if delay == 2 ** attempt:
+        match = re.search(rb"try again in ([0-9]+(?:\.[0-9]+)?)s", raw_detail, re.I)
+        if match:
+            delay = max(delay, float(match.group(1)))
+    return min(delay, MAX_RATE_LIMIT_WAIT_SECONDS)
+
+
 def request_groq(system, user, api_key, model=DEFAULT_MODEL):
     max_attempts = (
         JSON_VALIDATION_RETRIES + TRANSIENT_API_RETRIES + PAYLOAD_SIZE_RETRIES + 1
@@ -407,7 +426,7 @@ def request_groq(system, user, api_key, model=DEFAULT_MODEL):
             else:
                 retryable = False
             if retryable and attempt < max_attempts - 1:
-                time.sleep(2 ** attempt)
+                time.sleep(_retry_delay(error, raw_detail, attempt))
                 continue
             if isinstance(error_data, dict) and error_data:
                 diagnostic = {

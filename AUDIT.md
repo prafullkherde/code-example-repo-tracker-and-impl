@@ -12,7 +12,7 @@ Python lesson, and publish it to `prafullkherde/code-examples`.
 
 | Severity | Finding | Impact | Resolution |
 |---|---|---|---|
-| High | Groq generation returned HTTP 400 `json_validate_failed` and HTTP 413 token-limit errors in production | The implementation workflow stopped before tests and publish | Added bounded retries for JSON validation, adaptive prompt/token reduction for HTTP 413, HTTP 429, HTTP 5xx, and network failures; added secret-safe error detail |
+| High | Groq generation returned HTTP 400 `json_validate_failed`, HTTP 413 token-limit, and HTTP 429 TPM errors in production | The implementation workflow stopped before tests and publish | Added bounded retries for JSON validation, adaptive prompt/token reduction for HTTP 413, provider-directed wait handling for HTTP 429, HTTP 5xx, and network failures; added secret-safe error detail |
 | Medium | Report state conflated run-limit conditions with `not_found` | Human and machine output made queue candidates appear inconsistent | Added `run_limit_reached` status and distinct report wording |
 | Medium | Production workflows lacked a concise run summary | Failures required reading raw logs | Added GitHub Step Summaries for discovery, preflight, generation, and publish |
 | Medium | Publish could not safely distinguish a retry from an overwrite | Partial/retried publication was ambiguous | Added byte-for-byte idempotent confirmation for existing destinations |
