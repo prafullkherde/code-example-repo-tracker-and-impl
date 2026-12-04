@@ -509,24 +509,30 @@ class CandidateSelectionTests(unittest.TestCase):
                     tracker, "inspect_repository", side_effect=lambda *_: copy.deepcopy(facts)
                 ):
             first = tracker.run_tracker(LEVELS, GATES, state, TODAY)
-            first_paths = [
-                unit["path"] for unit in first[0][1]["facts"]["example_units"]
-            ]
             second = tracker.run_tracker(LEVELS, GATES, state, TODAY)
             third = tracker.run_tracker(LEVELS, GATES, state, TODAY)
-        self.assertIsNotNone(second[0][1])
-        second_paths = [
-            unit["path"] for unit in second[0][1]["facts"]["example_units"]
-        ]
-        self.assertEqual(first_paths[0], "lessons/01_basics")
-        self.assertEqual(len(first_paths), 3)
-        self.assertEqual(len(second_paths), 2)
-        self.assertNotIn(
-            second_paths[0],
-            set(first_paths),
-        )
-        self.assertIsNone(third[0][1])
-        self.assertEqual(len(state["selected_examples"]), 5)
+        first_paths = {
+            unit["path"]
+            for _, pick, _ in first
+            if pick
+            for unit in pick["facts"]["example_units"]
+        }
+        second_paths = {
+            unit["path"]
+            for _, pick, _ in second
+            if pick
+            for unit in pick["facts"]["example_units"]
+        }
+        selected_today = {
+            key for key, selected_date in state["selected_examples"].items()
+            if selected_date == TODAY.isoformat()
+        }
+        self.assertTrue(first_paths)
+        self.assertTrue(second_paths)
+        self.assertTrue(first_paths.isdisjoint(second_paths))
+        self.assertLessEqual(len(selected_today), tracker.MAX_DAILY_EXAMPLES)
+        self.assertEqual(len(selected_today), 5)
+        self.assertTrue(all(pick is None for _, pick, _ in third))
 
 
 class ErrorHandlingTests(unittest.TestCase):
@@ -563,6 +569,51 @@ class ErrorHandlingTests(unittest.TestCase):
 
 
 class ReportTests(unittest.TestCase):
+    def test_daily_implementation_queue_accumulates_fresh_examples_up_to_five(self):
+        def candidate(path):
+            return {
+                "learning_level": {"name": "L3", "goal": "Learn tools"},
+                "repository": {"full_name": "example/project"},
+                "example": {"path": path, "code_files": [{"path": f"{path}/main.py"}]},
+            }
+
+        previous = {
+            "generated_at": "2026-12-03T12:00:00Z",
+            "implementation_queue": [
+                candidate("examples/one"),
+                candidate("examples/two"),
+            ],
+        }
+        current = {
+            "generated_at": "2026-12-03T13:00:00Z",
+            "implementation_queue": [
+                candidate("examples/two"),
+                candidate("examples/three"),
+                candidate("examples/four"),
+                candidate("examples/five"),
+                candidate("examples/six"),
+            ],
+        }
+        queue = tracker.build_implementation_queue(
+            previous, current, date(2026, 12, 3)
+        )
+        self.assertEqual(
+            [item["example"]["path"] for item in queue],
+            [
+                "examples/one",
+                "examples/two",
+                "examples/three",
+                "examples/four",
+                "examples/five",
+            ],
+        )
+        self.assertEqual(
+            tracker.build_implementation_queue(
+                previous, current, date(2026, 12, 4)
+            ),
+            [],
+        )
+
     def test_report_contains_folder_links_english_notes_and_learning_order(self):
         pick = {
             "repository": repository(),

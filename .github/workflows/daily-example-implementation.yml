@@ -23,6 +23,7 @@ jobs:
       contents: read
     outputs:
       should_generate: ${{ steps.preflight.outputs.should_generate }}
+      candidate_index: ${{ steps.preflight.outputs.candidate_index }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +41,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Skip already implemented examples
+      - name: Select next unimplemented example
         id: preflight
         run: >-
           python repo-example-impl/check_existing.py
@@ -70,6 +71,7 @@ jobs:
           python repo-example-impl/daily_example.py
           --report reports/latest.json
           --output-dir generated-example
+          --candidate-index ${{ needs.check.outputs.candidate_index }}
         env:
           GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
 

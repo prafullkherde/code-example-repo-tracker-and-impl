@@ -86,9 +86,11 @@ contents so it can commit generated reports and state.
 
 Every run creates new timestamped `.md` and `.json` reports in the main
 repository's `reports/` directory, including multiple manual runs on the same
-day. `../reports/latest.json` always contains the latest successful run. New
-Previously reported example folders are excluded; if no new matching folder is
-found, that learning level is marked `not_found` instead of reusing an example.
+day. `../reports/latest.json` always contains the latest successful run.
+Previously reported example folders are excluded, and a maximum of five new
+folders can be selected per UTC day across all scheduled and manual runs. If no
+new matching folder is found, the learning level is marked `not_found` instead
+of reusing an example.
 
 ## Quality gates and scoring
 
@@ -148,5 +150,7 @@ behavior before copying or adapting code.
   a complete ranking of all its examples.
 - Search results and repository metadata come from GitHub and can change
   between runs. This is a discovery aid, not an endorsement or security audit.
-- Previously selected folders are excluded from future selections. A level can
-  be `not_found` when its search results contain no new eligible example.
+- Previously selected folders are excluded from future selections. At most five
+  unique folders are selected per UTC day; later same-day runs report that the
+  daily limit has been reached. A level can be `not_found` when no new eligible
+  example is available.

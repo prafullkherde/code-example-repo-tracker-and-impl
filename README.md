@@ -5,8 +5,8 @@ workflow:
 
 1. **`repo-finder/`** discovers and ranks small, focused code examples from
    GitHub. This is the first active subproject.
-2. **`repo-example-impl/`** reads the latest finder report and creates one
-   original, documented, tested Python lesson per day in the separate
+2. **`repo-example-impl/`** reads the latest finder report and creates original,
+   documented, tested Python lessons from its unique candidates in the separate
    [`prafullkherde/code-examples`](https://github.com/prafullkherde/code-examples)
    repository.
 
@@ -85,4 +85,4 @@ and saves finder state in `repo-finder/tracker_state.json`.
 | `.github/workflows/daily-example-repository-tracker.yml` | Scheduled/manual Step 1 discovery workflow |
 | `.github/workflows/daily-example-implementation.yml` | Step 2 workflow, automatically triggered by successful Step 1 runs and also manually dispatchable |
 | `repo-example-impl/` | Report consumer, duplicate preflight, Groq-backed generator, publisher, and offline tests |
-| `prafullkherde/code-examples` | Separate destination repository for dated learning examples |
+| `prafullkherde/code-examples` | Separate destination repository for UTC timestamped learning examples |

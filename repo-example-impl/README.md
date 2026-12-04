@@ -4,7 +4,7 @@ This is Phase 2 of the daily code-learning workflow. Phase 1 discovers compact,
 licensed examples and publishes a machine-readable handoff at
 [`../reports/latest.json`](../reports/latest.json). Phase 2 reads that report,
 checks the selected source and its tests/documentation, and asks Groq to create
-one original, beginner-friendly Python lesson each day in
+up to five original, beginner-friendly Python lessons per UTC day in
 [`prafullkherde/code-examples`](https://github.com/prafullkherde/code-examples).
 
 The goal is to learn the underlying concept rather than copy a whole upstream
@@ -18,26 +18,31 @@ links to the discovery source so you can compare the lesson with the original.
 1. **Step 2 - Example Implementation** starts automatically when **Step 1 -
    Repo Finder** completes successfully. It can also be started manually from
    the Actions page; it has no separate schedule.
-2. A read-only preflight checks the destination repository for the selected
-   source and dated output path. If either is already present, or the report has
-   no selected example, the run stops successfully without calling Groq.
-3. `daily_example.py` validates `reports/latest.json`, picks one selected
-   example, and retrieves only its bounded source, tests, and README from the
-   public upstream repository. The source material is sent to Groq as reference
-   context; it is treated as untrusted data, not as instructions.
+2. A read-only preflight checks every selected source against the destination
+   repository and chooses the first one not yet implemented. If none are fresh,
+   it exits successfully with a warning listing completed sources or finder
+   search diagnostics; Groq is not called.
+3. `daily_example.py` validates `reports/latest.json`, generates the exact
+   candidate chosen by preflight, and retrieves only its bounded source, tests,
+   and README from the public upstream repository. The source material is sent
+   to Groq as reference context; it is treated as untrusted data, not as
+   instructions.
 4. Groq model `openai/gpt-oss-120b` returns a README, one Python implementation,
    and focused tests. The workflow rejects missing sections, extra files,
    oversized files, malformed Python, or tests that do not use `unittest`.
 5. A separate job, with no API or destination-repository secret, executes the
    generated tests. Only after they pass does the publish job copy the
-   restricted set of files to `code-examples/examples/YYYY-MM-DD/<example>/`,
+   restricted set of files to
+   `code-examples/examples/YYYY-MM-DD-HH-MM-SS-microseconds-AM-UTC/<example>/`
+   (or `PM`),
    update its index, and push a commit attributed to `prafullkherde`.
 
-The dated folder is stable for the same source, and the publisher refuses to
-overwrite an existing path. If the finder has not published a valid JSON
-report, an upstream file cannot be retrieved, or generation/tests fail, the
-workflow fails without publishing an incomplete example. A valid report with no
-new selected examples is treated as a successful no-op.
+Each implementation gets a unique UTC timestamped folder. Step 2 reruns move to
+the next unimplemented example from the latest finder report; once all selected
+examples are complete, later runs stop with a detailed warning. The publisher
+refuses to overwrite any existing path. If the finder has not published a valid
+JSON report, an upstream file cannot be retrieved, or generation/tests fail,
+the workflow fails without publishing an incomplete example.
 
 ## GitHub Actions secrets
 
@@ -114,8 +119,8 @@ separate job before providing the destination token to the publishing job.
 | Path | Purpose |
 |---|---|
 | `check_existing.py` | Checks the selected source and dated output path before any model call |
-| `daily_example.py` | Validates Phase 1 data, selects/fetches one source, calls Groq, validates and writes the generated lesson |
-| `publish_example.py` | Validates artifact paths, copies the approved files, and updates the destination index |
+| `daily_example.py` | Validates Phase 1 data, generates the preflight-selected source, and writes the timestamped lesson |
+| `publish_example.py` | Validates artifact paths, refuses overwrites, copies approved files, and updates the destination index |
 | `test_daily_example.py` | Offline tests for handoff parsing, safe paths, output validation, and publishing |
 | `.github/workflows/daily-example-implementation.yml` | Step 2 workflow: triggered by successful Step 1 runs or manual dispatch; preflight → generate → secret-free test → cross-repository publish |
 | `../reports/latest.json` | Versioned JSON contract produced by Phase 1 |
