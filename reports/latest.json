@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T17:44:14.855257Z",
+  "generated_at": "2026-12-04T03:16:15.286210Z",
   "learning_levels": [
     {
       "diagnostics": {
@@ -13,8 +13,8 @@
         "not_recently_pushed": 0,
         "query_errors": [],
         "reused_previous_examples": 0,
-        "search_results": 230,
-        "unique_repositories": 229,
+        "search_results": 229,
+        "unique_repositories": 228,
         "without_documented_examples": 26,
         "without_level_relevance": 14,
         "without_license": 2,
@@ -125,11 +125,11 @@
           "description": "Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.",
           "full_name": "firecrawl/firecrawl",
           "language": "TypeScript",
-          "stargazers_count": 216080,
+          "stargazers_count": 216346,
           "url": "https://github.com/firecrawl/firecrawl"
         },
-        "score": 6.674,
-        "star_delta": 5
+        "score": 7.498,
+        "star_delta": 266
       },
       "status": "selected"
     },
@@ -150,7 +150,7 @@
         "without_documented_examples": 16,
         "without_level_relevance": 18,
         "without_license": 0,
-        "without_source_overview": 1
+        "without_source_overview": 0
       },
       "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
       "name": "L4 - Retrieval and agent patterns",
@@ -159,38 +159,42 @@
           {
             "code_files": [
               {
-                "path": "examples/claude-agent-sdk/memory.ts",
-                "url": "https://github.com/thedotmack/claude-mem/blob/main/examples/claude-agent-sdk/memory.ts"
+                "path": "examples/happiness-vector/provision_swarm.sh",
+                "url": "https://github.com/ruvnet/RuView/blob/main/examples/happiness-vector/provision_swarm.sh"
+              },
+              {
+                "path": "examples/happiness-vector/seed_query.py",
+                "url": "https://github.com/ruvnet/RuView/blob/main/examples/happiness-vector/seed_query.py"
               }
             ],
             "matched_concepts": [
-              "agent"
+              "vector"
             ],
             "matched_languages": [
-              "typescript"
+              "python"
             ],
-            "path": "examples/claude-agent-sdk",
-            "readme_path": null,
-            "readme_url": null,
-            "source_overview": "* Keep the selected project outside model control, including ID-based reads.",
-            "source_overview_file": "examples/claude-agent-sdk/memory.ts",
-            "source_overview_url": "https://github.com/thedotmack/claude-mem/blob/main/examples/claude-agent-sdk/memory.ts",
+            "path": "examples/happiness-vector",
+            "readme_path": "examples/happiness-vector/README.md",
+            "readme_url": "https://github.com/ruvnet/RuView/blob/main/examples/happiness-vector/README.md",
+            "source_overview": "Cognitum Seed \u2014 Happiness Vector Query Tool Query the Seed's vector store for happiness patterns across ESP32 swarm nodes. Demonstrates kNN search, drift monitoring, and witness chain verification.",
+            "source_overview_file": "examples/happiness-vector/seed_query.py",
+            "source_overview_url": "https://github.com/ruvnet/RuView/blob/main/examples/happiness-vector/seed_query.py",
             "test_files": [],
-            "title": "Claude Agent Sdk",
-            "url": "https://github.com/thedotmack/claude-mem/tree/main/examples/claude-agent-sdk"
+            "title": "Happiness Vector",
+            "url": "https://github.com/ruvnet/RuView/tree/main/examples/happiness-vector"
           }
         ],
         "is_repeat": true,
         "repository": {
           "default_branch": "main",
-          "description": "Persistent Context Across Sessions for Every Agent \u2013  Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions. Works with Claude Code, OpenClaw, Codex, Gemini, Hermes, Copilot, OpenCode + More",
-          "full_name": "thedotmack/claude-mem",
-          "language": "TypeScript",
-          "stargazers_count": 121545,
-          "url": "https://github.com/thedotmack/claude-mem"
+          "description": "\u03c0 RuView turns commodity WiFi signals into real-time spatial intelligence, vital sign monitoring, and presence detection \u2014 all without a single pixel of video.",
+          "full_name": "ruvnet/RuView",
+          "language": "Rust",
+          "stargazers_count": 106002,
+          "url": "https://github.com/ruvnet/RuView"
         },
-        "score": 6.485,
-        "star_delta": 1
+        "score": 6.737,
+        "star_delta": 41
       },
       "status": "selected"
     },
@@ -300,7 +304,7 @@
           "stargazers_count": 20201,
           "url": "https://github.com/inancgumus/learngo"
         },
-        "score": 5.225,
+        "score": 5.222,
         "star_delta": 0
       },
       "status": "selected"
