@@ -30,14 +30,16 @@ depend on the existing tracker.
    `../reports/latest.json`, maintains `../reports/INDEX.md`, and tracks which
    example folders have appeared.
 
-The GitHub Actions workflow runs daily at 02:30 UTC and can also be started
-manually. It runs the unit tests before making API calls and commits report/state
-updates to the repository.
+The **Step 1 - Repo Finder** GitHub Actions workflow runs daily at 02:30 UTC
+and can also be started manually. It runs the unit tests before making API calls
+and commits report/state updates to the repository. When it succeeds, it
+automatically starts **Step 2 - Example Implementation**; if it fails,
+implementation is not started.
 
 ## Run and test with GitHub Actions
 
 1. Open the repository on GitHub and select **Actions**.
-2. Select **Daily Repo Finder** from the workflow list.
+2. Select **Step 1 - Repo Finder** from the workflow list.
 3. Select **Run workflow**, choose the `main` branch, and confirm **Run workflow**.
 4. Open the new run. The **Run unit tests** step should pass before the tracker
    makes GitHub API calls. The final step commits the daily report and
@@ -63,7 +65,7 @@ workflows read and write access to contents if the commit step is denied.
 | `repo-finder/learning_levels.json` | Learning goals and focused GitHub search queries |
 | `repo-finder/quality_gates.json` | Search limits, small-folder rules, license requirement, and folder names |
 | `repo-finder/test_example_repository_tracker.py` | Offline unit tests |
-| `.github/workflows/daily-example-repository-tracker.yml` | Scheduled/manual workflow |
+| `.github/workflows/daily-example-repository-tracker.yml` | Scheduled/manual Step 1 workflow; triggers Step 2 after success |
 | `repo-finder/tracker_state.json` | Persisted observed stars and previously selected repositories |
 | `reports/` | Shared reports, machine-readable handoff, and Markdown index |
 

@@ -15,8 +15,9 @@ links to the discovery source so you can compare the lesson with the original.
 
 ## What runs each day
 
-1. The workflow runs at 03:00 UTC, after the Phase 1 finder scheduled for
-   02:30 UTC, or manually from the Actions page.
+1. **Step 2 - Example Implementation** starts automatically when **Step 1 -
+   Repo Finder** completes successfully. It can also be started manually from
+   the Actions page; it has no separate schedule.
 2. `daily_example.py` validates `reports/latest.json`, picks one selected
    example, and retrieves only its bounded source, tests, and README from the
    public upstream repository. The source material is sent to Groq as reference
@@ -112,6 +113,6 @@ separate job before providing the destination token to the publishing job.
 | `daily_example.py` | Validates Phase 1 data, selects/fetches one source, calls Groq, validates and writes the generated lesson |
 | `publish_example.py` | Validates artifact paths, copies the approved files, and updates the destination index |
 | `test_daily_example.py` | Offline tests for handoff parsing, safe paths, output validation, and publishing |
-| `.github/workflows/daily-example-implementation.yml` | Daily/manual generate → secret-free test → cross-repository publish workflow |
+| `.github/workflows/daily-example-implementation.yml` | Step 2 workflow: triggered by successful Step 1 runs or manual dispatch; generate → secret-free test → cross-repository publish |
 | `../reports/latest.json` | Versioned JSON contract produced by Phase 1 |
 | `prafullkherde/code-examples/examples/` | Dated, independently authored lessons |

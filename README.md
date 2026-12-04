@@ -30,22 +30,25 @@ including the Groq model, secret requirements, tests, and publishing flow.
 - Phase 1 uses the built-in Actions `GITHUB_TOKEN`; no additional finder
   credential is needed for the scheduled/manual workflow.
 
-## Run both workflows manually
+## Run the workflow pipeline
 
-The workflows are separate so you can inspect the discovery report before
-generating an implementation. Run them in this order:
+The workflows are separate so the discovery report is committed before the
+implementation reads it. Step 2 starts automatically after Step 1 completes
+successfully. To start the pipeline manually:
 
-1. Open this repository on GitHub and select **Actions → Daily Repo Finder →
+1. Open this repository on GitHub and select **Actions → Step 1 - Repo Finder →
    Run workflow**. Choose `main` and start the run. Wait for it to succeed;
-   this publishes `reports/latest.json`.
-2. Select **Actions → Daily Example Implementation → Run workflow**. Choose
-   `main` and start the run. It reads the latest report, generates one lesson,
-   runs its generated tests without secrets, then publishes to
+   this publishes `reports/latest.json` and triggers Step 2 automatically.
+2. To rerun only implementation, select **Actions → Step 2 - Example
+   Implementation → Run workflow**. It reads the latest report, generates one
+   lesson, runs its generated tests without secrets, then publishes to
    `prafullkherde/code-examples` only if all checks pass.
 
-The automatic schedules are 02:30 UTC for discovery and 03:00 UTC for
-implementation. The Phase 2 run needs both configured secrets; if the report
-has no selected example, it fails clearly and does not publish an empty lesson.
+Step 1 is scheduled daily at 02:30 UTC. Step 2 has no separate schedule: it
+runs only after a successful Step 1 run, so a failed discovery does not start
+implementation using an older report. The Step 2 run needs both configured
+secrets; if the report has no selected example, it fails clearly and does not
+publish an empty lesson.
 
 To run the offline tests locally, no keys or extra packages are needed:
 
@@ -79,7 +82,7 @@ and saves finder state in `repo-finder/tracker_state.json`.
 |---|---|
 | `repo-finder/` | Current discovery implementation, its configuration, tests, and state |
 | `reports/` | Shared Markdown and JSON handoff for both subprojects |
-| `.github/workflows/daily-example-repository-tracker.yml` | Scheduled/manual Phase 1 discovery workflow |
-| `.github/workflows/daily-example-implementation.yml` | Scheduled/manual Phase 2 generation, test, and publish workflow |
+| `.github/workflows/daily-example-repository-tracker.yml` | Scheduled/manual Step 1 discovery workflow |
+| `.github/workflows/daily-example-implementation.yml` | Step 2 workflow, automatically triggered by successful Step 1 runs and also manually dispatchable |
 | `repo-example-impl/` | Report consumer, Groq-backed example generator, publisher, and offline tests |
 | `prafullkherde/code-examples` | Separate destination repository for dated learning examples |

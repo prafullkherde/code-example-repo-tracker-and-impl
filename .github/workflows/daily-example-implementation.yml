@@ -1,8 +1,10 @@
-name: Daily Example Implementation
+name: Step 2 - Example Implementation
 
 on:
-  schedule:
-    - cron: "0 3 * * *"
+  workflow_run:
+    workflows: ["Step 1 - Repo Finder"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,6 +16,7 @@ concurrency:
 
 jobs:
   generate:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

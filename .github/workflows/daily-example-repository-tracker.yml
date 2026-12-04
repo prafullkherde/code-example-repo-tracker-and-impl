@@ -1,4 +1,4 @@
-name: Daily Repo Finder
+name: Step 1 - Repo Finder
 
 on:
   schedule:
