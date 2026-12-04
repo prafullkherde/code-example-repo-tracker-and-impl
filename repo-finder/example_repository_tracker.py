@@ -16,6 +16,9 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 
+MAX_DAILY_EXAMPLES = 5
+
+
 ROOT = Path(__file__).resolve().parent
 API_URL = "https://api.github.com"
 LEVELS_PATH = ROOT / "learning_levels.json"
@@ -323,8 +326,6 @@ def add_source_overviews(picks):
                 candidate["facts"]["example_units"] = explained_units
                 candidate.pop("alternates", None)
                 picks[index] = (level, candidate, diagnostics)
-                if candidate["is_repeat"]:
-                    diagnostics["reused_previous_examples"] += 1
                 break
         else:
             picks[index] = (level, None, diagnostics)
@@ -490,7 +491,7 @@ def _new_diagnostics():
         "example_folders_with_too_many_files": 0,
         "example_folders_with_large_source_files": 0,
         "already_selected_examples": 0,
-        "reused_previous_examples": 0,
+        "daily_limit_reached": 0,
         "not_recently_pushed": 0,
         "query_errors": [],
         "inspection_errors": [],
@@ -501,7 +502,6 @@ def pick_for_level(level, gates, state, today, diagnostics=None):
     diagnostics = diagnostics if diagnostics is not None else _new_diagnostics()
     candidates = discover(level, gates, today, diagnostics)
     fresh_candidates = []
-    repeat_candidates = []
 
     for repository in candidates:
         if not repository.get("license") and gates["require_license"]:
@@ -576,20 +576,14 @@ def pick_for_level(level, gates, state, today, diagnostics=None):
         facts["example_units"] = relevant_units
 
         selected_prefix = f"{name}:"
-        previously_selected = [
-            unit for unit in facts["example_units"]
-            if f"{selected_prefix}{unit['path']}" in state["selected_examples"]
-        ]
         fresh_units = [
             unit for unit in facts["example_units"]
             if f"{selected_prefix}{unit['path']}" not in state["selected_examples"]
         ]
-        is_repeat = not fresh_units
-        facts["example_units"] = (
-            fresh_units if fresh_units else previously_selected
-        )[:gates["max_examples_per_repository"]]
-        if is_repeat:
+        if not fresh_units:
             diagnostics["already_selected_examples"] += 1
+            continue
+        facts["example_units"] = fresh_units[:gates["max_examples_per_repository"]]
 
         if not passes_quality_gates(repository, facts, gates):
             continue
@@ -598,16 +592,13 @@ def pick_for_level(level, gates, state, today, diagnostics=None):
             "facts": facts,
             "star_delta": star_delta,
             "score": score_repository(repository, facts, star_delta, gates, today),
-            "is_repeat": is_repeat,
         }
-        (repeat_candidates if is_repeat else fresh_candidates).append(candidate)
+        fresh_candidates.append(candidate)
 
     fresh_candidates.sort(key=_candidate_order)
-    repeat_candidates.sort(key=_candidate_order)
-    ordered_candidates = fresh_candidates + repeat_candidates
-    selected = ordered_candidates[0] if ordered_candidates else None
+    selected = fresh_candidates[0] if fresh_candidates else None
     if selected:
-        selected["alternates"] = ordered_candidates[1:4]
+        selected["alternates"] = fresh_candidates[1:4]
     return selected
 
 
@@ -684,6 +675,7 @@ def _format_diagnostics(diagnostics):
         ("without_level_relevance", "no folder matching this level's concept keywords"),
         ("without_source_overview", "no source-authored overview available"),
         ("already_selected_examples", "example folders already reported"),
+        ("daily_limit_reached", "daily limit of five new example folders reached"),
         ("not_recently_pushed", "missing push date"),
     ):
         if diagnostics[key]:
@@ -743,8 +735,8 @@ def render_report(generated_at, picks):
             f"({repository['stargazers_count']} stars; "
             f"{_markdown_text(repository.get('language') or 'language not specified')})",
             f"**Project summary:** {description}",
-            f"**Why selected:** {'Previously selected fallback; no new matching example was found. ' if pick.get('is_repeat') else ''}"
-            f"score {pick['score']}; observed star change +{pick['star_delta']} since the previous scan.",
+            f"**Why selected:** score {pick['score']}; observed star change "
+            f"+{pick['star_delta']} since the previous scan.",
             "",
             "**Small concepts to study:**",
         ])
@@ -899,7 +891,6 @@ def build_report_payload(generated_at, picks):
                 },
                 "score": pick.get("score"),
                 "star_delta": pick.get("star_delta"),
-                "is_repeat": bool(pick.get("is_repeat")),
                 "examples": examples,
             }
         levels.append({
@@ -915,6 +906,60 @@ def build_report_payload(generated_at, picks):
         "source": "repo-finder",
         "learning_levels": levels,
     }
+
+
+def build_implementation_queue(previous_report, current_report, today):
+    queue = []
+    seen = set()
+
+    def candidates_from(report):
+        if not isinstance(report, dict):
+            return
+        queued = report.get("implementation_queue")
+        if isinstance(queued, list):
+            for item in queued:
+                if isinstance(item, dict):
+                    yield item
+            return
+        for level in report.get("learning_levels", []):
+            if not isinstance(level, dict) or level.get("status") != "selected":
+                continue
+            selection = level.get("selection")
+            if not isinstance(selection, dict):
+                continue
+            repository = selection.get("repository")
+            if not isinstance(repository, dict):
+                continue
+            for example in selection.get("examples", []):
+                yield {
+                    "learning_level": {"name": level.get("name"), "goal": level.get("goal")},
+                    "repository": repository,
+                    "example": example,
+                }
+
+    for report in (previous_report, current_report):
+        if not isinstance(report, dict) or not str(report.get("generated_at", "")).startswith(
+            today.isoformat()
+        ):
+            continue
+        for item in candidates_from(report):
+            repository = item.get("repository")
+            example = item.get("example")
+            level = item.get("learning_level")
+            if not all(isinstance(value, dict) for value in (repository, example, level)):
+                continue
+            full_name = repository.get("full_name")
+            path = example.get("path")
+            if not isinstance(full_name, str) or not isinstance(path, str):
+                continue
+            identity = f"{full_name.casefold()}:{path}"
+            if identity in seen:
+                continue
+            seen.add(identity)
+            queue.append(item)
+            if len(queue) == MAX_DAILY_EXAMPLES:
+                return queue
+    return queue
 
 
 def update_report_index(index_path, generated_at, picks):
@@ -1053,9 +1098,24 @@ def validate_learning_levels(levels_config):
 
 def run_tracker(levels_config, gates, state, today):
     picks = []
+    selected_today = sum(
+        selected_date == today.isoformat()
+        for selected_date in state["selected_examples"].values()
+    )
+    remaining = max(0, MAX_DAILY_EXAMPLES - selected_today)
     for level in levels_config["learning_levels"]:
         diagnostics = _new_diagnostics()
-        pick = pick_for_level(level, gates, state, today, diagnostics)
+        if remaining:
+            pick = pick_for_level(level, gates, state, today, diagnostics)
+        else:
+            diagnostics["daily_limit_reached"] = 1
+            pick = None
+        if pick:
+            units = pick["facts"]["example_units"][:remaining]
+            pick["facts"]["example_units"] = units
+            remaining -= len(units)
+            if remaining == 0:
+                diagnostics["daily_limit_reached"] = 1
         picks.append((level, pick, diagnostics))
         if pick:
             name = pick["repository"]["full_name"]
@@ -1099,10 +1159,20 @@ def main():
     report_stem = now.strftime("%Y%m%dT%H%M%S%fZ")
     report_path = REPORTS_DIR / f"{report_stem}.md"
     payload = build_report_payload(generated_at, picks)
-    machine_report = json.dumps(payload, indent=2, sort_keys=True) + "\n"
     _write_text_atomically(report_path, report)
+    latest_path = REPORTS_DIR / "latest.json"
+    previous_report = None
+    if latest_path.exists():
+        try:
+            previous_report = json.loads(latest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            raise RuntimeError(f"Unable to read previous finder report: {error}") from error
+    payload["implementation_queue"] = build_implementation_queue(
+        previous_report, payload, today
+    )
+    machine_report = json.dumps(payload, indent=2, sort_keys=True) + "\n"
     _write_text_atomically(REPORTS_DIR / f"{report_stem}.json", machine_report)
-    _write_text_atomically(REPORTS_DIR / "latest.json", machine_report)
+    _write_text_atomically(latest_path, machine_report)
     _write_text_atomically(STATE_PATH, json.dumps(state, indent=2, sort_keys=True) + "\n")
     update_report_index(REPORTS_DIR / "INDEX.md", generated_at, picks)
     print(report, end="")

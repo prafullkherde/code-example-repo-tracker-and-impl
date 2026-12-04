@@ -15,8 +15,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  generate:
+  check:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      should_generate: ${{ steps.preflight.outputs.should_generate }}
+      candidate_index: ${{ steps.preflight.outputs.candidate_index }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: prafullkherde/code-examples
+          ref: main
+          token: ${{ secrets.CODE_EXAMPLES_TOKEN }}
+          path: code-examples
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Select next unimplemented example
+        id: preflight
+        run: >-
+          python repo-example-impl/check_existing.py
+          --report reports/latest.json
+          --examples-dir code-examples/examples
+
+  generate:
+    needs: check
+    if: needs.check.outputs.should_generate == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -37,6 +71,7 @@ jobs:
           python repo-example-impl/daily_example.py
           --report reports/latest.json
           --output-dir generated-example
+          --candidate-index ${{ needs.check.outputs.candidate_index }}
         env:
           GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
 

@@ -5,8 +5,8 @@ workflow:
 
 1. **`repo-finder/`** discovers and ranks small, focused code examples from
    GitHub. This is the first active subproject.
-2. **`repo-example-impl/`** reads the latest finder report and creates one
-   original, documented, tested Python lesson per day in the separate
+2. **`repo-example-impl/`** reads the latest finder report and creates original,
+   documented, tested Python lessons from its unique candidates in the separate
    [`prafullkherde/code-examples`](https://github.com/prafullkherde/code-examples)
    repository.
 
@@ -40,15 +40,15 @@ successfully. To start the pipeline manually:
    Run workflow**. Choose `main` and start the run. Wait for it to succeed;
    this publishes `reports/latest.json` and triggers Step 2 automatically.
 2. To rerun only implementation, select **Actions → Step 2 - Example
-   Implementation → Run workflow**. It reads the latest report, generates one
-   lesson, runs its generated tests without secrets, then publishes to
-   `prafullkherde/code-examples` only if all checks pass.
+   Implementation → Run workflow**. It checks whether the selected source is
+   already implemented, then generates and tests one lesson before publishing
+   to `prafullkherde/code-examples`.
 
 Step 1 is scheduled daily at 02:30 UTC. Step 2 has no separate schedule: it
 runs only after a successful Step 1 run, so a failed discovery does not start
 implementation using an older report. The Step 2 run needs both configured
-secrets; if the report has no selected example, it fails clearly and does not
-publish an empty lesson.
+secrets; if the report has no new selected example or the source was already
+implemented, it exits successfully without generating or publishing.
 
 To run the offline tests locally, no keys or extra packages are needed:
 
@@ -84,5 +84,5 @@ and saves finder state in `repo-finder/tracker_state.json`.
 | `reports/` | Shared Markdown and JSON handoff for both subprojects |
 | `.github/workflows/daily-example-repository-tracker.yml` | Scheduled/manual Step 1 discovery workflow |
 | `.github/workflows/daily-example-implementation.yml` | Step 2 workflow, automatically triggered by successful Step 1 runs and also manually dispatchable |
-| `repo-example-impl/` | Report consumer, Groq-backed example generator, publisher, and offline tests |
-| `prafullkherde/code-examples` | Separate destination repository for dated learning examples |
+| `repo-example-impl/` | Report consumer, duplicate preflight, Groq-backed generator, publisher, and offline tests |
+| `prafullkherde/code-examples` | Separate destination repository for UTC timestamped learning examples |

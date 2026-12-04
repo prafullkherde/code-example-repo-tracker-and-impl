@@ -4,7 +4,7 @@ import argparse
 import json
 import re
 import shutil
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 
@@ -15,7 +15,9 @@ ALLOWED_FILES = {
     "tests/test_example.py",
     "source.json",
 }
-DESTINATION_PATTERN = re.compile(r"examples/\d{4}-\d{2}-\d{2}/[a-z0-9-]+")
+DESTINATION_PATTERN = re.compile(
+    r"examples/\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-\d{6}-(?:AM|PM)-UTC/[a-z0-9-]+"
+)
 
 
 def publish(input_dir, repository_dir):
@@ -31,13 +33,18 @@ def publish(input_dir, repository_dir):
     if not isinstance(directory, str) or not DESTINATION_PATTERN.fullmatch(directory):
         raise ValueError("Generated destination must be a dated examples/ path")
     try:
-        date.fromisoformat(record["date"])
+        target_day = date.fromisoformat(record["date"])
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError("Generated metadata must contain a valid ISO date") from error
+    directory_date = directory.split("/", 2)[1][:10]
+    if directory_date != target_day.isoformat():
+        raise ValueError("Generated destination date does not match its metadata")
     source_dir = input_dir
     destination = (repository_dir / directory).resolve()
     if not destination.is_relative_to(repository_dir):
         raise ValueError("Generated destination escapes the code-examples repository")
+    if destination.exists():
+        raise ValueError(f"Refusing to overwrite an existing example: {directory}")
 
     if any(path.is_symlink() for path in source_dir.rglob("*")):
         raise ValueError("Generated output must not contain symbolic links")
@@ -66,10 +73,26 @@ def update_index(readme_path, record):
     title = record.get("example", {}).get("title") or "Daily code example"
     level = record.get("learning_level") or "Learning example"
     directory = record["directory"]
-    link = f"- [{record['date']} — {title} ({level})]({directory}/README.md)"
+    try:
+        generated_at = datetime.fromisoformat(record["generated_at"])
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError("Generated metadata must contain a valid generated_at timestamp") from error
+    if generated_at.tzinfo is None:
+        raise ValueError("Generated timestamp must include a timezone")
+    time_label = generated_at.astimezone(timezone.utc).strftime(
+        "%I:%M:%S.%f %p UTC"
+    )
+    link = (
+        f"- [{record['date']} {time_label} — {title} ({level})]"
+        f"({directory}/README.md)"
+    )
     content = readme_path.read_text(encoding="utf-8") if readme_path.exists() else (
         "# Code examples\n\nSmall, well-documented, tested code examples "
         "built from daily repository discoveries.\n"
+    )
+    content = content.replace(
+        "YYYY-MM-DD/",
+        "YYYY-MM-DD-HH-MM-SS-microseconds-AM-UTC/",
     )
     heading = "## Daily examples"
     if heading not in content:
@@ -77,7 +100,11 @@ def update_index(readme_path, record):
     lines = content.splitlines()
     relative_link = f"]({directory}/README.md)"
     lines = [line for line in lines if relative_link not in line]
-    lines.append(link)
+    heading_index = lines.index(heading)
+    insert_at = heading_index + 1
+    while insert_at < len(lines) and not lines[insert_at].startswith("## "):
+        insert_at += 1
+    lines.insert(insert_at, link)
     readme_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
 
 

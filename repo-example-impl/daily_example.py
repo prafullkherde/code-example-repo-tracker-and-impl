@@ -2,6 +2,7 @@
 
 import argparse
 import ast
+import hashlib
 import json
 import os
 import re
@@ -30,6 +31,32 @@ GENERATED_FILES = {
 def selected_candidates(report):
     if not isinstance(report, dict) or report.get("schema_version") != 1:
         raise ValueError("Phase 1 report must use schema_version 1")
+    queue = report.get("implementation_queue")
+    if queue is not None:
+        if not isinstance(queue, list):
+            raise ValueError("Phase 1 implementation_queue must be a list")
+        candidates = []
+        for item in queue:
+            if not isinstance(item, dict):
+                continue
+            level = item.get("learning_level")
+            repository = item.get("repository")
+            example = item.get("example")
+            if (
+                isinstance(level, dict)
+                and isinstance(repository, dict)
+                and isinstance(example, dict)
+                and isinstance(example.get("path"), str)
+                and isinstance(example.get("code_files"), list)
+                and example["code_files"]
+            ):
+                candidates.append({
+                    "level": level,
+                    "repository": repository,
+                    "example": example,
+                })
+        return candidates
+
     levels = report.get("learning_levels")
     if not isinstance(levels, list):
         raise ValueError("Phase 1 report is missing learning_levels")
@@ -57,14 +84,35 @@ def selected_candidates(report):
                     "repository": repository,
                     "example": example,
                 })
-    if not candidates:
-        raise ValueError("Phase 1 report has no selected examples with source files")
     return candidates
 
 
-def choose_candidate(report, target_day):
+def no_candidate_warning(report):
+    details = []
+    for level in report.get("learning_levels", []):
+        if not isinstance(level, dict):
+            continue
+        name = level.get("name", "unnamed learning level")
+        diagnostics = level.get("diagnostics")
+        if isinstance(diagnostics, dict):
+            details.append(
+                f"{name}: {level.get('status', 'unknown')}; "
+                f"{diagnostics.get('search_results', 0)} search results, "
+                f"{diagnostics.get('inspected', 0)} repositories inspected"
+            )
+        else:
+            details.append(f"{name}: {level.get('status', 'unknown')}")
+    detail_text = "; ".join(details) or "The report contains no learning levels."
+    return f"WARNING: No repo to implement from today's finder results. {detail_text}"
+
+
+def choose_candidate(report, target_day, candidate_index=0):
     candidates = selected_candidates(report)
-    return candidates[(target_day.toordinal() - 1) % len(candidates)]
+    if not candidates:
+        return None
+    if not isinstance(candidate_index, int) or not 0 <= candidate_index < len(candidates):
+        raise ValueError(f"Candidate index {candidate_index!r} is outside the report")
+    return candidates[candidate_index]
 
 
 def _safe_repo_name(full_name):
@@ -142,11 +190,62 @@ def _slug(value):
     return slug[:60].strip("-") or "code-example"
 
 
-def destination_for(candidate, target_day):
+def destination_name(candidate):
     repository = _safe_repo_name(candidate["repository"].get("full_name"))
     example = candidate["example"]
+    source_path = _safe_source_path(example.get("path"))
     name = f"{repository.split('/')[1]}-{example.get('title', example['path'].split('/')[-1])}"
-    return f"examples/{target_day.isoformat()}/{_slug(name)}"
+    identity = f"{repository.casefold()}:{source_path}"
+    suffix = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:10]
+    return f"{_slug(name)[:45].rstrip('-')}-{suffix}"
+
+
+def destination_for(candidate, target_day, generated_at=None):
+    generated_at = generated_at or datetime.now(timezone.utc)
+    if generated_at.tzinfo is None:
+        raise ValueError("Generated timestamp must include a timezone")
+    folder_timestamp = (
+        target_day.isoformat()
+        + generated_at.astimezone(timezone.utc).strftime("-%I-%M-%S-%f-%p-UTC")
+    )
+    return f"examples/{folder_timestamp}/{destination_name(candidate)}"
+
+
+def is_implemented(candidate, examples_dir, target_day):
+    examples_dir = Path(examples_dir)
+    timestamped_destination = examples_dir.glob(
+        f"{target_day.isoformat()}-*/{destination_name(candidate)}"
+    )
+    if any(timestamped_destination):
+        return True
+
+    repository_name = candidate["repository"]["full_name"].casefold()
+    example_path = candidate["example"]["path"]
+    for source_record_path in examples_dir.rglob("source.json"):
+        if source_record_path.is_symlink():
+            raise ValueError(f"Source metadata must not be a symbolic link: {source_record_path}")
+        try:
+            record = json.loads(source_record_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            raise ValueError(
+                f"Invalid existing source metadata {source_record_path}: {error}"
+            ) from error
+        if not isinstance(record, dict):
+            raise ValueError(
+                f"Invalid existing source metadata {source_record_path}: expected an object"
+            )
+        existing_repository = record.get("repository")
+        existing_example = record.get("example")
+        if not isinstance(existing_repository, dict) or not isinstance(existing_example, dict):
+            continue
+        existing_name = existing_repository.get("full_name")
+        if (
+            isinstance(existing_name, str)
+            and existing_name.casefold() == repository_name
+            and existing_example.get("path") == example_path
+        ):
+            return True
+    return False
 
 
 def build_prompt(candidate, source_files, target_day):
@@ -298,14 +397,17 @@ def add_source_references(files, candidate):
     return {**files, "README.md": readme}
 
 
-def generate(report_path, output_dir, target_day):
+def generate(report_path, output_dir, target_day, candidate_index=0):
     report_path = Path(report_path)
     try:
         report = json.loads(report_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise RuntimeError(f"Unable to read Phase 1 JSON report at {report_path}: {error}") from error
 
-    candidate = choose_candidate(report, target_day)
+    candidate = choose_candidate(report, target_day, candidate_index)
+    if candidate is None:
+        print(no_candidate_warning(report))
+        return None
     source_files = gather_source(candidate)
     api_key = os.environ.get("GROQ_API_KEY_FOR_CODE_EXAMPLES")
     if not api_key:
@@ -316,6 +418,7 @@ def generate(report_path, output_dir, target_day):
         candidate,
     )
 
+    generated_at = datetime.now(timezone.utc)
     output_dir = Path(output_dir)
     for relative_path, content in generated_files.items():
         destination = output_dir / relative_path
@@ -323,13 +426,13 @@ def generate(report_path, output_dir, target_day):
         destination.write_text(content.rstrip() + "\n", encoding="utf-8")
     source_record = {
         "date": target_day.isoformat(),
-        "directory": destination_for(candidate, target_day),
+        "directory": destination_for(candidate, target_day, generated_at),
         "learning_level": candidate["level"]["name"],
         "learning_goal": candidate["level"]["goal"],
         "repository": candidate["repository"],
         "example": candidate["example"],
         "generated_files": sorted(generated_files),
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": generated_at.isoformat(),
         "implementation_note": "Original teaching code informed by the linked discovery; not copied upstream code.",
     }
     (output_dir / "source.json").write_text(
@@ -343,9 +446,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", default="reports/latest.json")
     parser.add_argument("--output-dir", default="generated-example")
-    parser.add_argument("--date", type=date.fromisoformat, default=date.today())
+    parser.add_argument(
+        "--date",
+        type=date.fromisoformat,
+        default=datetime.now(timezone.utc).date(),
+    )
+    parser.add_argument("--candidate-index", type=int, default=0)
     args = parser.parse_args()
-    generate(args.report, args.output_dir, args.date)
+    generate(args.report, args.output_dir, args.date, args.candidate_index)
 
 
 if __name__ == "__main__":

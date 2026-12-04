@@ -22,5 +22,10 @@ Consumers should tolerate unknown fields so the finder can extend the report
 without breaking the handoff. A change to field meanings or removal of fields
 requires a `schema_version` change.
 
+`implementation_queue` contains up to five distinct examples discovered on
+the report's UTC date. Same-day finder runs accumulate fresh selections into
+this queue; it resets on the next UTC date. The implementation workflow checks
+which queue entries already exist and selects the next unfinished one.
+
 Timestamped files are retained for history; `INDEX.md` links the Markdown
 reports. `latest.json` is overwritten atomically on each successful finder run.
