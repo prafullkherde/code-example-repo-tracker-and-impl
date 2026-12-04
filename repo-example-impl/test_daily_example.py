@@ -97,6 +97,7 @@ class CandidateTests(unittest.TestCase):
         system, _ = daily_example.build_prompt(candidate, [], date(2026, 12, 3))
         self.assertIn("cross-check the README against the final source and tests", system)
         self.assertIn("If the code changes, revise the README to match.", system)
+        self.assertIn("must not make real network requests", system)
 
 
 class GeneratedOutputTests(unittest.TestCase):
@@ -170,6 +171,52 @@ class GeneratedOutputTests(unittest.TestCase):
         generated = daily_example.request_groq("system", "user", "test-key")
 
         self.assertIn("src/example.py", generated)
+        sleep.assert_called_once_with(1)
+
+    @mock.patch.object(daily_example.time, "sleep")
+    @mock.patch.object(daily_example.urllib.request, "urlopen")
+    def test_reduces_groq_request_after_payload_too_large(self, urlopen, sleep):
+        too_large = urllib.error.HTTPError(
+            daily_example.GROQ_API_URL,
+            413,
+            "Payload Too Large",
+            {},
+            io.BytesIO(
+                b'{"code":"rate_limit_exceeded","message":"TPM limit"}'
+            ),
+        )
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({
+            "choices": [{
+                "message": {"content": json.dumps(self.valid_files())},
+            }],
+        }).encode("utf-8")
+        urlopen.side_effect = [too_large, response]
+        user = "Create a lesson\n\n" + json.dumps({
+            "upstream_files": [{
+                "path": "example.py",
+                "url": "https://example.test/example.py",
+                "content": "x" * (daily_example.MAX_PROMPT_SOURCE_CHARS + 500),
+            }],
+        })
+
+        generated = daily_example.request_groq("system", user, "test-key")
+
+        self.assertIn("src/example.py", generated)
+        first_request = json.loads(urlopen.call_args_list[0].args[0].data)
+        second_request = json.loads(urlopen.call_args_list[1].args[0].data)
+        self.assertEqual(first_request["max_tokens"], daily_example.MAX_COMPLETION_TOKENS)
+        self.assertEqual(
+            second_request["max_tokens"],
+            daily_example.MAX_COMPLETION_TOKENS - 1_000,
+        )
+        compacted_user = json.loads(
+            second_request["messages"][1]["content"].split("\n\n", 1)[1]
+        )
+        self.assertEqual(
+            len(compacted_user["upstream_files"][0]["content"]),
+            daily_example.MAX_PROMPT_SOURCE_CHARS,
+        )
         sleep.assert_called_once_with(1)
 
     def test_source_links_are_added_from_validated_report_metadata(self):
