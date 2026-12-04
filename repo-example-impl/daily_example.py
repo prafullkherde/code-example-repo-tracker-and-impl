@@ -25,6 +25,7 @@ MAX_RATE_LIMIT_WAIT_SECONDS = 300
 JSON_VALIDATION_RETRIES = 2
 TRANSIENT_API_RETRIES = 2
 PAYLOAD_SIZE_RETRIES = 2
+GENERATED_OUTPUT_RETRIES = 1
 MAX_COMPLETION_TOKENS = 4_000
 GENERATED_FILES = {
     "README.md",
@@ -273,7 +274,9 @@ def build_prompt(candidate, source_files, target_day):
         "specific concept evidenced by the selected example; do not reproduce "
         "large portions of upstream code. Return one JSON object with exactly "
         "these string keys: README.md, src/example.py, tests/__init__.py, "
-        "tests/test_example.py. "
+        "tests/test_example.py. The tests/test_example.py file must import "
+        "the implementation using `from src.example import ...` and test "
+        "that imported implementation; do not duplicate it in the test file. "
         "Use Python 3.11+ and only the standard library. The test file must use "
         "unittest and test real behavior, including a boundary or error case. "
         "Tests must be deterministic and must not make real network requests; "
@@ -355,7 +358,7 @@ def _retry_delay(error, raw_detail, attempt):
     return min(delay, MAX_RATE_LIMIT_WAIT_SECONDS)
 
 
-def request_groq(system, user, api_key, model=DEFAULT_MODEL):
+def request_groq(system, user, api_key, model=DEFAULT_MODEL, _output_retry=0):
     max_attempts = (
         JSON_VALIDATION_RETRIES + TRANSIENT_API_RETRIES + PAYLOAD_SIZE_RETRIES + 1
     )
@@ -463,7 +466,24 @@ def request_groq(system, user, api_key, model=DEFAULT_MODEL):
         generated = json.loads(content)
     except json.JSONDecodeError as error:
         raise ValueError("Groq completion was not valid JSON") from error
-    return validate_generated_files(generated)
+    try:
+        return validate_generated_files(generated)
+    except ValueError as error:
+        if _output_retry >= GENERATED_OUTPUT_RETRIES:
+            raise
+        correction = (
+            f"\n\nThe previous response failed validation: {error}. "
+            "Return a corrected complete JSON object that satisfies every "
+            "requirement, especially importing the implementation from "
+            "`src.example` in tests/test_example.py."
+        )
+        return request_groq(
+            system + correction,
+            user,
+            api_key,
+            model,
+            _output_retry + 1,
+        )
 
 
 def validate_generated_files(generated):

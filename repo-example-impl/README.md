@@ -32,6 +32,8 @@ you can compare the lesson with the original.
 4. Groq model `openai/gpt-oss-120b` returns a README, one Python implementation,
    and focused tests. The workflow rejects missing sections, extra files,
    oversized files, malformed Python, or tests that do not use `unittest`.
+   If a completion fails structural validation, it receives one corrective
+   retry with the validator's error before the generation job fails.
 5. A separate job, with no API or destination-repository secret, executes the
    generated tests. Only after they pass does the publish job copy the
    restricted set of files to

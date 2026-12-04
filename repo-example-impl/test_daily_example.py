@@ -101,6 +101,7 @@ class CandidateTests(unittest.TestCase):
         self.assertIn("must not make real network requests", system)
         self.assertIn("specific concept taught", system)
         self.assertIn("make the Learning aim and Fundamentals specific", system)
+        self.assertIn("from src.example import ...", system)
 
 
 class GeneratedOutputTests(unittest.TestCase):
@@ -126,6 +127,36 @@ class GeneratedOutputTests(unittest.TestCase):
     def test_accepts_well_formed_example(self):
         files = daily_example.validate_generated_files(self.valid_files())
         self.assertIn("src/example.py", files)
+
+    @mock.patch.object(daily_example.urllib.request, "urlopen")
+    def test_retries_generated_output_that_does_not_import_implementation(self, urlopen):
+        invalid_files = self.valid_files()
+        invalid_files["tests/test_example.py"] = (
+            "import unittest\n"
+            "class AddTests(unittest.TestCase):\n"
+            "    def test_sum(self):\n"
+            "        self.assertEqual(2 + 3, 5)\n"
+        )
+        responses = []
+        for files in (invalid_files, self.valid_files()):
+            response = mock.MagicMock()
+            response.__enter__.return_value.read.return_value = json.dumps({
+                "choices": [{
+                    "message": {"content": json.dumps(files)},
+                }],
+            }).encode("utf-8")
+            responses.append(response)
+        urlopen.side_effect = responses
+
+        generated = daily_example.request_groq("system", "user", "test-key")
+
+        self.assertIn("src/example.py", generated)
+        self.assertEqual(urlopen.call_count, 2)
+        second_request = json.loads(urlopen.call_args_list[1].args[0].data)
+        self.assertIn(
+            "previous response failed validation",
+            second_request["messages"][0]["content"],
+        )
 
     def test_requires_a_descriptive_readme_title(self):
         files = self.valid_files()
