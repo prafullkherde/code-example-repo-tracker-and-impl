@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T06:51:40.786926Z",
+  "generated_at": "2026-12-04T13:43:37.288692Z",
   "implementation_queue": [
     {
       "example": {
@@ -243,10 +243,10 @@
     {
       "diagnostics": {
         "already_selected_examples": 3,
-        "example_folders_missing_readme": 148,
+        "example_folders_missing_readme": 196,
         "example_folders_with_large_source_files": 128,
         "example_folders_with_short_readme": 0,
-        "example_folders_with_too_many_files": 20,
+        "example_folders_with_too_many_files": 23,
         "inspected": 40,
         "inspection_errors": [],
         "not_recently_pushed": 0,
@@ -267,10 +267,10 @@
     {
       "diagnostics": {
         "already_selected_examples": 6,
-        "example_folders_missing_readme": 106,
+        "example_folders_missing_readme": 154,
         "example_folders_with_large_source_files": 49,
         "example_folders_with_short_readme": 0,
-        "example_folders_with_too_many_files": 16,
+        "example_folders_with_too_many_files": 19,
         "inspected": 40,
         "inspection_errors": [],
         "not_recently_pushed": 0,
