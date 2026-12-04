@@ -2,6 +2,7 @@
 
 import argparse
 import ast
+import hashlib
 import json
 import os
 import re
@@ -145,8 +146,11 @@ def _slug(value):
 def destination_for(candidate, target_day):
     repository = _safe_repo_name(candidate["repository"].get("full_name"))
     example = candidate["example"]
+    source_path = _safe_source_path(example.get("path"))
     name = f"{repository.split('/')[1]}-{example.get('title', example['path'].split('/')[-1])}"
-    return f"examples/{target_day.isoformat()}/{_slug(name)}"
+    identity = f"{repository.casefold()}:{source_path}"
+    suffix = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:10]
+    return f"examples/{target_day.isoformat()}/{_slug(name)[:45].rstrip('-')}-{suffix}"
 
 
 def is_implemented(candidate, examples_dir, target_day):

@@ -48,9 +48,16 @@ class CandidateTests(unittest.TestCase):
         report = candidate_report()
         selected = daily_example.choose_candidate(report, date(2026, 12, 3))
         self.assertEqual(selected["repository"]["full_name"], "sample/repo")
-        self.assertEqual(
-            daily_example.destination_for(selected, date(2026, 12, 3)),
-            "examples/2026-12-03/repo-tool-calling",
+        destination = daily_example.destination_for(selected, date(2026, 12, 3))
+        self.assertTrue(destination.startswith("examples/2026-12-03/repo-tool-calling-"))
+
+    def test_destination_path_distinguishes_same_title_from_different_source_folders(self):
+        first = daily_example.choose_candidate(candidate_report(), date(2026, 12, 3))
+        second = json.loads(json.dumps(first))
+        second["example"]["path"] = "examples/other-tools"
+        self.assertNotEqual(
+            daily_example.destination_for(first, date(2026, 12, 3)),
+            daily_example.destination_for(second, date(2026, 12, 3)),
         )
 
     def test_rejects_missing_or_incompatible_report(self):
@@ -146,7 +153,10 @@ class GeneratedOutputTests(unittest.TestCase):
             record = json.loads((output_dir / "source.json").read_text(encoding="utf-8"))
             self.assertEqual(
                 record["directory"],
-                "examples/2026-12-03/repo-tool-calling",
+                daily_example.destination_for(
+                    daily_example.choose_candidate(candidate_report(), date(2026, 12, 3)),
+                    date(2026, 12, 3),
+                ),
             )
             self.assertIn(
                 "https://github.com/sample/repo/tree/main/examples/tools",
