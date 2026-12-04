@@ -45,7 +45,7 @@ def candidate_report():
 
 
 class CandidateTests(unittest.TestCase):
-    def test_selects_first_report_candidate_and_builds_timestamped_path(self):
+    def test_selects_first_report_candidate_and_builds_readable_24_hour_path(self):
         report = candidate_report()
         selected = daily_example.choose_candidate(report, date(2026, 12, 3))
         self.assertEqual(selected["repository"]["full_name"], "sample/repo")
@@ -54,23 +54,24 @@ class CandidateTests(unittest.TestCase):
             date(2026, 12, 3),
             datetime(2026, 12, 4, 15, 4, 5, tzinfo=timezone.utc),
         )
-        self.assertTrue(
-            destination.startswith("examples/2026-12-03-03-04-05-000000-PM-UTC/")
+        self.assertEqual(
+            destination,
+            "examples/2026-12-03-15-04/tool-calling",
         )
 
-    def test_destination_path_distinguishes_same_title_from_different_source_folders(self):
+    def test_destination_path_uses_readable_lesson_title_without_hash(self):
         first = daily_example.choose_candidate(candidate_report(), date(2026, 12, 3))
         second = json.loads(json.dumps(first))
         second["example"]["path"] = "examples/other-tools"
         timestamp = datetime(2026, 12, 3, 10, 0, 0, tzinfo=timezone.utc)
-        self.assertNotEqual(
+        self.assertEqual(
             daily_example.destination_for(first, date(2026, 12, 3), timestamp),
             daily_example.destination_for(second, date(2026, 12, 3), timestamp),
         )
         self.assertNotEqual(
             daily_example.destination_for(first, date(2026, 12, 3), timestamp),
             daily_example.destination_for(
-                first, date(2026, 12, 3), timestamp.replace(second=1)
+                first, date(2026, 12, 3), timestamp.replace(minute=1)
             ),
         )
 
@@ -98,17 +99,20 @@ class CandidateTests(unittest.TestCase):
         self.assertIn("cross-check the README against the final source and tests", system)
         self.assertIn("If the code changes, revise the README to match.", system)
         self.assertIn("must not make real network requests", system)
+        self.assertIn("specific concept taught", system)
+        self.assertIn("make the Learning aim and Fundamentals specific", system)
 
 
 class GeneratedOutputTests(unittest.TestCase):
     def valid_files(self):
         return {
             "README.md": "\n".join(
-                f"## {section}" for section in (
+                ["# Integer addition with input validation"]
+                + [f"## {section}" for section in (
                     "Learning aim", "Fundamentals", "How the code works",
                     "Folder structure", "Requirements", "Run the example",
                     "Run the tests", "Expected result", "Try changing it",
-                )
+                )]
             ) + "\nRun with: python src/example.py\nRun tests with: python -m unittest discover -s tests -v\n",
             "src/example.py": "def add(a, b):\n    return a + b\n",
             "tests/__init__.py": '"""Generated example tests."""\n',
@@ -122,6 +126,16 @@ class GeneratedOutputTests(unittest.TestCase):
     def test_accepts_well_formed_example(self):
         files = daily_example.validate_generated_files(self.valid_files())
         self.assertIn("src/example.py", files)
+
+    def test_requires_a_descriptive_readme_title(self):
+        files = self.valid_files()
+        files["README.md"] = files["README.md"].replace(
+            "# Integer addition with input validation",
+            "# Learning aim",
+            1,
+        )
+        with self.assertRaisesRegex(ValueError, "descriptive lesson title"):
+            daily_example.validate_generated_files(files)
 
     @mock.patch.object(daily_example.time, "sleep")
     @mock.patch.object(daily_example.urllib.request, "urlopen")
@@ -283,6 +297,9 @@ class GeneratedOutputTests(unittest.TestCase):
                     daily_example.choose_candidate(candidate_report(), date(2026, 12, 3)),
                     date(2026, 12, 3),
                     generated_at,
+                    daily_example.lesson_title(
+                        (output_dir / "README.md").read_text(encoding="utf-8")
+                    ),
                 ),
             )
             self.assertIn(
@@ -321,7 +338,7 @@ class ExistingExampleTests(unittest.TestCase):
 
             self.assertTrue(
                 daily_example.is_implemented(
-                    candidate, examples_dir, date(2026, 12, 3)
+                    candidate, examples_dir
                 )
             )
             should_generate, _, candidate_index = check_existing.should_generate(
@@ -330,7 +347,7 @@ class ExistingExampleTests(unittest.TestCase):
             self.assertFalse(should_generate)
             self.assertIsNone(candidate_index)
 
-    def test_preflight_skips_an_existing_dated_path_without_metadata(self):
+    def test_preflight_does_not_skip_an_unrelated_path_without_metadata(self):
         candidate = daily_example.choose_candidate(candidate_report(), date(2026, 12, 3))
         with tempfile.TemporaryDirectory() as temporary:
             examples_dir = Path(temporary) / "examples"
@@ -343,9 +360,9 @@ class ExistingExampleTests(unittest.TestCase):
                 )
             )
             destination.mkdir(parents=True)
-            self.assertTrue(
+            self.assertFalse(
                 daily_example.is_implemented(
-                    candidate, examples_dir, date(2026, 12, 3)
+                    candidate, examples_dir
                 )
             )
 
@@ -453,12 +470,15 @@ class PublishingTests(unittest.TestCase):
                 "## Daily examples\n\n"
                 "- [Old example](examples/2026-12-02/old/README.md)\n\n"
                 "## Folder structure\n\n"
-                "```text\nexamples/\n└── YYYY-MM-DD/\n```\n",
+                "```text\nexamples/\n"
+                "└── YYYY-MM-DD-HH-MM-SS-microseconds-AM-UTC/\n"
+                "    └── <repository-and-concept>/\n```\n",
                 encoding="utf-8",
             )
             record = {
                 "date": "2026-12-03",
-                "directory": "examples/2026-12-03-10-00-00-000000-AM-UTC/repo-tool-calling",
+                "lesson_title": "Tool calling",
+                "directory": "examples/2026-12-03-10-00/repo-tool-calling",
                 "generated_at": "2026-12-03T10:00:00+00:00",
                 "learning_level": "L3",
                 "example": {"title": "Tool calling"},
@@ -487,11 +507,11 @@ class PublishingTests(unittest.TestCase):
             index = (destination_repo / "README.md").read_text(encoding="utf-8")
             self.assertEqual(index.count("Tool calling"), 1)
             self.assertLess(
-                index.index("2026-12-03 10:00:00.000000 AM UTC"),
+                index.index("2026-12-03 10:00 UTC"),
                 index.index("## Folder structure"),
             )
             self.assertIn("Old example", index)
-            self.assertIn("YYYY-MM-DD-HH-MM-SS-microseconds-AM-UTC/", index)
+            self.assertIn("YYYY-MM-DD-HH-MM/", index)
 
     def test_publisher_rejects_path_traversal(self):
         with tempfile.TemporaryDirectory() as temporary:

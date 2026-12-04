@@ -2,7 +2,6 @@
 
 import argparse
 import ast
-import hashlib
 import json
 import os
 import re
@@ -197,35 +196,29 @@ def _slug(value):
     return slug[:60].strip("-") or "code-example"
 
 
-def destination_name(candidate):
-    repository = _safe_repo_name(candidate["repository"].get("full_name"))
-    example = candidate["example"]
-    source_path = _safe_source_path(example.get("path"))
-    name = f"{repository.split('/')[1]}-{example.get('title', example['path'].split('/')[-1])}"
-    identity = f"{repository.casefold()}:{source_path}"
-    suffix = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:10]
-    return f"{_slug(name)[:45].rstrip('-')}-{suffix}"
+def lesson_title(readme):
+    first_line = next((line.strip() for line in readme.splitlines() if line.strip()), "")
+    match = re.fullmatch(r"#\s+(.+?)\s*#*", first_line)
+    if not match or match.group(1).strip().lower() in {
+        "example", "daily code example", "fundamentals", "learning aim",
+    }:
+        raise ValueError("Generated README must start with a descriptive lesson title")
+    return match.group(1).strip()
 
 
-def destination_for(candidate, target_day, generated_at=None):
+def destination_for(candidate, target_day, generated_at=None, title=None):
     generated_at = generated_at or datetime.now(timezone.utc)
     if generated_at.tzinfo is None:
         raise ValueError("Generated timestamp must include a timezone")
-    folder_timestamp = (
-        target_day.isoformat()
-        + generated_at.astimezone(timezone.utc).strftime("-%I-%M-%S-%f-%p-UTC")
-    )
-    return f"examples/{folder_timestamp}/{destination_name(candidate)}"
+    folder_timestamp = target_day.isoformat() + generated_at.astimezone(
+        timezone.utc
+    ).strftime("-%H-%M")
+    title = title or candidate["example"].get("title", "code-example")
+    return f"examples/{folder_timestamp}/{_slug(title)}"
 
 
-def is_implemented(candidate, examples_dir, target_day):
+def is_implemented(candidate, examples_dir):
     examples_dir = Path(examples_dir)
-    timestamped_destination = examples_dir.glob(
-        f"{target_day.isoformat()}-*/{destination_name(candidate)}"
-    )
-    if any(timestamped_destination):
-        return True
-
     repository_name = candidate["repository"]["full_name"].casefold()
     example_path = candidate["example"]["path"]
     for source_record_path in examples_dir.rglob("source.json"):
@@ -285,12 +278,19 @@ def build_prompt(candidate, source_files, target_day):
         "unittest and test real behavior, including a boundary or error case. "
         "Tests must be deterministic and must not make real network requests; "
         "mock network calls and test only supported input schemes. "
-        "The README must include sections titled Learning aim, Fundamentals, "
+        "Start the README with an H1 title that clearly names the specific "
+        "concept taught; do not use a generic title such as 'Learning aim' or "
+        "'Example'. Include sections titled Learning aim, Fundamentals, "
         "How the code works, Folder structure, Requirements, Run the example, "
         "Run the tests, Expected result, and Try changing it. Give accurate "
         "commands for this folder; state clearly if no API key or network is "
         "needed. Include upstream repository and selected-folder links, and "
-        "distinguish the new teaching implementation from upstream code. Before "
+        "make the Learning aim and Fundamentals specific to the selected "
+        "example and learning goal: name the exact concept and explain how "
+        "the implementation demonstrates it. Keep the section headings "
+        "consistent, but do not reuse generic explanatory prose or substitute "
+        "unrelated Python basics for the selected concept. "
+        "Distinguish the new teaching implementation from upstream code. Before "
         "returning, cross-check the README against the final source and tests: "
         "match the documented language, requirements, behavior, edge cases, "
         "commands, and expected output; remove claims the code or tests do not "
@@ -483,6 +483,7 @@ def validate_generated_files(generated):
     if "unittest.TestCase" not in tests or not re.search(r"\bdef test_\w+", tests):
         raise ValueError("Generated tests must use unittest.TestCase and define a test")
     readme = files["README.md"].lower()
+    lesson_title(files["README.md"])
     for section in (
         "learning aim", "fundamentals", "how the code works", "folder structure",
         "requirements", "run the example", "run the tests", "expected result",
@@ -554,7 +555,13 @@ def generate(report_path, output_dir, target_day, candidate_index=0):
         destination.write_text(content.rstrip() + "\n", encoding="utf-8")
     source_record = {
         "date": target_day.isoformat(),
-        "directory": destination_for(candidate, target_day, generated_at),
+        "lesson_title": lesson_title(generated_files["README.md"]),
+        "directory": destination_for(
+            candidate,
+            target_day,
+            generated_at,
+            lesson_title(generated_files["README.md"]),
+        ),
         "learning_level": candidate["level"]["name"],
         "learning_goal": candidate["level"]["goal"],
         "repository": candidate["repository"],

@@ -35,11 +35,14 @@ you can compare the lesson with the original.
 5. A separate job, with no API or destination-repository secret, executes the
    generated tests. Only after they pass does the publish job copy the
    restricted set of files to
-   `code-examples/examples/YYYY-MM-DD-HH-MM-SS-microseconds-AM-UTC/<example>/`
-   (or `PM`),
+   `code-examples/examples/YYYY-MM-DD-HH-MM/<lesson-concept>/` in UTC 24-hour
+   time, using a readable slug from the lesson's descriptive README title,
    update its index, and push a commit attributed to `prafullkherde`.
 
-Each implementation gets a unique UTC timestamped folder. Step 2 reruns move to
+Each implementation gets a UTC date-and-minute folder and a readable,
+concept-specific lesson folder. The README keeps consistent navigation
+sections, while its title, learning aim, and fundamentals explain the specific
+concept demonstrated by that example. Step 2 reruns move to
 the next unimplemented example from the accumulated same-day finder queue;
 once all queued examples are complete, later runs stop with a detailed warning.
 The finder targets at least five fresh examples and allows up to ten per run,
