@@ -19,10 +19,13 @@ DEFAULT_MODEL = "openai/gpt-oss-120b"
 MAX_SOURCE_FILES = 4
 MAX_SOURCE_BYTES = 48_000
 MAX_GENERATED_FILE_BYTES = 32_000
+MAX_PROMPT_SOURCE_CHARS = 12_000
 MAX_ERROR_BODY_BYTES = 256_000
 MAX_ERROR_DETAIL_CHARS = 1_000
 JSON_VALIDATION_RETRIES = 2
 TRANSIENT_API_RETRIES = 2
+PAYLOAD_SIZE_RETRIES = 2
+MAX_COMPLETION_TOKENS = 4_000
 GENERATED_FILES = {
     "README.md",
     "src/example.py",
@@ -279,6 +282,8 @@ def build_prompt(candidate, source_files, target_day):
         "tests/test_example.py. "
         "Use Python 3.11+ and only the standard library. The test file must use "
         "unittest and test real behavior, including a boundary or error case. "
+        "Tests must be deterministic and must not make real network requests; "
+        "mock network calls and test only supported input schemes. "
         "The README must include sections titled Learning aim, Fundamentals, "
         "How the code works, Folder structure, Requirements, Run the example, "
         "Run the tests, Expected result, and Try changing it. Give accurate "
@@ -303,31 +308,64 @@ def build_prompt(candidate, source_files, target_day):
     return system, user
 
 
+def _compact_prompt_user(user, source_char_limit):
+    prefix, separator, context_text = user.partition("\n\n")
+    if not separator:
+        return user
+    try:
+        context = json.loads(context_text)
+    except json.JSONDecodeError:
+        return user
+    source_files = context.get("upstream_files")
+    if not isinstance(source_files, list):
+        return user
+
+    remaining = source_char_limit
+    compacted_files = []
+    for source_file in source_files:
+        if not isinstance(source_file, dict):
+            compacted_files.append(source_file)
+            continue
+        compacted = dict(source_file)
+        content = compacted.get("content")
+        if isinstance(content, str):
+            compacted["content"] = content[:remaining]
+            remaining = max(0, remaining - len(compacted["content"]))
+        compacted_files.append(compacted)
+    context["upstream_files"] = compacted_files
+    return prefix + "\n\n" + json.dumps(context, ensure_ascii=True)
+
+
 def request_groq(system, user, api_key, model=DEFAULT_MODEL):
-    body = json.dumps({
-        "model": model,
-        "messages": [
-            {"role": "system", "content": system},
-            {"role": "user", "content": user},
-        ],
-        "response_format": {"type": "json_object"},
-        "reasoning_effort": "low",
-        "max_tokens": 12_000,
-    }).encode("utf-8")
-    request = urllib.request.Request(
-        GROQ_API_URL,
-        data=body,
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-            "User-Agent": "daily-code-example-implementation",
-        },
-        method="POST",
+    max_attempts = (
+        JSON_VALIDATION_RETRIES + TRANSIENT_API_RETRIES + PAYLOAD_SIZE_RETRIES + 1
     )
-    max_attempts = JSON_VALIDATION_RETRIES + TRANSIENT_API_RETRIES + 1
+    request_user = user
+    max_tokens = MAX_COMPLETION_TOKENS
     json_validation_retries = 0
     transient_retries = 0
+    payload_size_retries = 0
     for attempt in range(max_attempts):
+        body = json.dumps({
+            "model": model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": request_user},
+            ],
+            "response_format": {"type": "json_object"},
+            "reasoning_effort": "low",
+            "max_tokens": max_tokens,
+        }).encode("utf-8")
+        request = urllib.request.Request(
+            GROQ_API_URL,
+            data=body,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "User-Agent": "daily-code-example-implementation",
+            },
+            method="POST",
+        )
         try:
             with urllib.request.urlopen(request, timeout=180) as response:
                 result = json.loads(response.read().decode("utf-8"))
@@ -338,7 +376,9 @@ def request_groq(system, user, api_key, model=DEFAULT_MODEL):
             raw_detail = raw_detail[:MAX_ERROR_BODY_BYTES]
             try:
                 error_payload = json.loads(raw_detail) if not body_truncated else {}
-                error_data = error_payload.get("error", {})
+                error_data = error_payload.get("error")
+                if not isinstance(error_data, dict):
+                    error_data = error_payload if isinstance(error_payload, dict) else {}
                 error_code = error_data.get("code") if isinstance(error_data, dict) else None
             except (AttributeError, json.JSONDecodeError):
                 error_data = {}
@@ -351,6 +391,15 @@ def request_groq(system, user, api_key, model=DEFAULT_MODEL):
                 retryable = json_validation_retries < JSON_VALIDATION_RETRIES
                 if retryable:
                     json_validation_retries += 1
+            elif error.code == 413:
+                retryable = payload_size_retries < PAYLOAD_SIZE_RETRIES
+                if retryable:
+                    payload_size_retries += 1
+                    max_tokens = max(2_000, max_tokens - 1_000)
+                    source_limit = (
+                        MAX_PROMPT_SOURCE_CHARS if payload_size_retries == 1 else 0
+                    )
+                    request_user = _compact_prompt_user(user, source_limit)
             elif error.code == 429 or 500 <= error.code < 600:
                 retryable = transient_retries < TRANSIENT_API_RETRIES
                 if retryable:
