@@ -44,7 +44,21 @@ def publish(input_dir, repository_dir):
     if not destination.is_relative_to(repository_dir):
         raise ValueError("Generated destination escapes the code-examples repository")
     if destination.exists():
-        raise ValueError(f"Refusing to overwrite an existing example: {directory}")
+        for relative_path in ALLOWED_FILES:
+            existing = destination / relative_path
+            incoming = source_dir / relative_path
+            if (
+                not existing.is_file()
+                or existing.is_symlink()
+                or not incoming.is_file()
+                or existing.read_bytes() != incoming.read_bytes()
+            ):
+                raise ValueError(
+                    f"Refusing to overwrite an existing example: {directory}"
+                )
+        update_index(repository_dir / "README.md", record)
+        print(f"Confirmed existing publish {directory}")
+        return
 
     if any(path.is_symlink() for path in source_dir.rglob("*")):
         raise ValueError("Generated output must not contain symbolic links")

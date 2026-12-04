@@ -15,7 +15,7 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -32,6 +32,20 @@ jobs:
         run: python example_repository_tracker.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Summarize discovery
+        run: |
+          python - <<'PY'
+          import json
+          report = json.load(open("reports/latest.json", encoding="utf-8"))
+          queue = report.get("implementation_queue", [])
+          selected = sum(level.get("status") == "selected" for level in report["learning_levels"])
+          with open("${GITHUB_STEP_SUMMARY}", "a", encoding="utf-8") as summary:
+              summary.write("## Discovery summary\n")
+              summary.write(f"- Selected levels: {selected}\n")
+              summary.write(f"- Implementation queue: {len(queue)} candidate(s)\n")
+              summary.write(f"- Generated at: {report.get('generated_at', 'unknown')}\n")
+          PY
 
       - name: Commit reports and tracker state
         run: |

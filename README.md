@@ -86,3 +86,5 @@ and saves finder state in `repo-finder/tracker_state.json`.
 | `.github/workflows/daily-example-implementation.yml` | Step 2 workflow, automatically triggered by successful Step 1 runs and also manually dispatchable |
 | `repo-example-impl/` | Report consumer, duplicate preflight, Groq-backed generator, publisher, and offline tests |
 | `prafullkherde/code-examples` | Separate destination repository for UTC timestamped learning examples |
+
+Audit status and remediation history are recorded in [AUDIT.md](AUDIT.md).

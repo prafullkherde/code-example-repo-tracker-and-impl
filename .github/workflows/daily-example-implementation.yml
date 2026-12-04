@@ -48,6 +48,14 @@ jobs:
           --report reports/latest.json
           --examples-dir code-examples/examples
 
+      - name: Summarize preflight
+        run: |
+          {
+            echo "## Implementation preflight"
+            echo "- Should generate: ${{ steps.preflight.outputs.should_generate }}"
+            echo "- Candidate index: ${{ steps.preflight.outputs.candidate_index }}"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
   generate:
     needs: check
     if: needs.check.outputs.should_generate == 'true'
@@ -74,6 +82,11 @@ jobs:
           --candidate-index ${{ needs.check.outputs.candidate_index }}
         env:
           GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
+
+      - name: Summarize generation
+        run: |
+          echo "## Generation summary" >> "${GITHUB_STEP_SUMMARY}"
+          echo "- Groq output created and structurally validated" >> "${GITHUB_STEP_SUMMARY}"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -134,6 +147,11 @@ jobs:
           python repo-example-impl/publish_example.py
           --input-dir generated-example
           --repository-dir code-examples
+
+      - name: Summarize publish
+        run: |
+          echo "## Publish summary" >> "${GITHUB_STEP_SUMMARY}"
+          echo "- Tested artifact published or confirmed idempotently" >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Commit and push as the repository owner
         working-directory: code-examples

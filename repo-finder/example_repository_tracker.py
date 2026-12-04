@@ -727,12 +727,20 @@ def render_report(generated_at, picks):
     for level, pick, level_diagnostics in picks:
         lines.extend([f"## {level['name']}", "", f"**Learning goal:** {level['goal']}", ""])
         if pick is None:
-            lines.extend([
-                "_No eligible small concept example found._",
-                "",
-                f"Search result: {_format_diagnostics(level_diagnostics)}",
-                "",
-            ])
+            if level_diagnostics.get("run_limit_reached"):
+                lines.extend([
+                    "_Fresh candidates were found, but the per-run limit was reached._",
+                    "",
+                    f"Search result: {_format_diagnostics(level_diagnostics)}",
+                    "",
+                ])
+            else:
+                lines.extend([
+                    "_No eligible small concept example found._",
+                    "",
+                    f"Search result: {_format_diagnostics(level_diagnostics)}",
+                    "",
+                ])
             for error in level_diagnostics["query_errors"][:3]:
                 lines.extend([f"- Query issue: {_markdown_text(error)}"])
             for error in level_diagnostics["inspection_errors"][:3]:
@@ -903,15 +911,22 @@ def build_report_payload(generated_at, picks):
                     "description": repository.get("description"),
                     "language": repository.get("language"),
                     "stargazers_count": repository.get("stargazers_count"),
+                    "license": repository.get("license"),
                 },
                 "score": pick.get("score"),
                 "star_delta": pick.get("star_delta"),
                 "examples": examples,
             }
+        if selection:
+            status = "selected"
+        elif diagnostics.get("run_limit_reached"):
+            status = "run_limit_reached"
+        else:
+            status = "not_found"
         levels.append({
             "name": level["name"],
             "goal": level["goal"],
-            "status": "selected" if selection else "not_found",
+            "status": status,
             "selection": selection,
             "diagnostics": diagnostics,
         })

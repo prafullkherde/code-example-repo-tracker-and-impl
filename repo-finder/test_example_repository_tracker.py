@@ -742,6 +742,16 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(payload["learning_levels"][0]["status"], "not_found")
         self.assertIsNone(payload["learning_levels"][0]["selection"])
 
+    def test_machine_report_distinguishes_run_limit_from_not_found(self):
+        diagnostics = tracker._new_diagnostics()
+        diagnostics["run_limit_reached"] = 1
+        payload = tracker.build_report_payload(
+            "2026-12-03T12:34:56Z",
+            [(LEVELS["learning_levels"][0], None, diagnostics)],
+        )
+        self.assertEqual(payload["learning_levels"][0]["status"], "run_limit_reached")
+        self.assertIsNone(payload["learning_levels"][0]["selection"])
+
     def test_timestamped_index_keeps_multiple_runs_on_one_day(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             index = Path(temporary_directory) / "INDEX.md"

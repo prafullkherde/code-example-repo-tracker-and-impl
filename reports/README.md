@@ -17,6 +17,8 @@ entry has a `selection` object containing the repository metadata and an
 file paths/URLs, matched concepts/languages, and any source-authored overview.
 When no suitable example is found, `status` is `not_found` and `selection` is
 `null`.
+If the per-run limit stops a level before it is processed, `status` is
+`run_limit_reached` and `selection` is `null`.
 
 Consumers should tolerate unknown fields so the finder can extend the report
 without breaking the handoff. A change to field meanings or removal of fields

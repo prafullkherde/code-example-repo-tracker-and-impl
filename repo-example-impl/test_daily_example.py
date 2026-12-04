@@ -108,7 +108,7 @@ class GeneratedOutputTests(unittest.TestCase):
                     "Folder structure", "Requirements", "Run the example",
                     "Run the tests", "Expected result", "Try changing it",
                 )
-            ),
+            ) + "\nRun with: python src/example.py\nRun tests with: python -m unittest discover -s tests -v\n",
             "src/example.py": "def add(a, b):\n    return a + b\n",
             "tests/__init__.py": '"""Generated example tests."""\n',
             "tests/test_example.py": (
@@ -142,6 +142,29 @@ class GeneratedOutputTests(unittest.TestCase):
 
         self.assertIn("src/example.py", generated)
         self.assertEqual(urlopen.call_count, 2)
+        sleep.assert_called_once_with(1)
+
+    @mock.patch.object(daily_example.time, "sleep")
+    @mock.patch.object(daily_example.urllib.request, "urlopen")
+    def test_retries_groq_transient_server_failure(self, urlopen, sleep):
+        transient = urllib.error.HTTPError(
+            daily_example.GROQ_API_URL,
+            503,
+            "Service Unavailable",
+            {},
+            io.BytesIO(b'{"error":{"message":"temporary outage"}}'),
+        )
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({
+            "choices": [{
+                "message": {"content": json.dumps(self.valid_files())},
+            }],
+        }).encode("utf-8")
+        urlopen.side_effect = [transient, response]
+
+        generated = daily_example.request_groq("system", "user", "test-key")
+
+        self.assertIn("src/example.py", generated)
         sleep.assert_called_once_with(1)
 
     def test_source_links_are_added_from_validated_report_metadata(self):

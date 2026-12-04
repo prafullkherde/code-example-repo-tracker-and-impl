@@ -20,6 +20,7 @@ MAX_SOURCE_FILES = 4
 MAX_SOURCE_BYTES = 48_000
 MAX_GENERATED_FILE_BYTES = 32_000
 JSON_VALIDATION_RETRIES = 2
+TRANSIENT_API_RETRIES = 2
 GENERATED_FILES = {
     "README.md",
     "src/example.py",
@@ -321,7 +322,8 @@ def request_groq(system, user, api_key, model=DEFAULT_MODEL):
         },
         method="POST",
     )
-    for attempt in range(JSON_VALIDATION_RETRIES + 1):
+    max_attempts = JSON_VALIDATION_RETRIES + TRANSIENT_API_RETRIES + 1
+    for attempt in range(max_attempts):
         try:
             with urllib.request.urlopen(request, timeout=180) as response:
                 result = json.loads(response.read().decode("utf-8"))
@@ -329,14 +331,24 @@ def request_groq(system, user, api_key, model=DEFAULT_MODEL):
         except urllib.error.HTTPError as error:
             detail = error.read(1000).decode("utf-8", errors="replace")
             try:
-                error_code = json.loads(detail).get("error", {}).get("code")
+                error_data = json.loads(detail).get("error", {})
+                error_code = error_data.get("code") if isinstance(error_data, dict) else None
             except (AttributeError, json.JSONDecodeError):
                 error_code = None
-            if error_code == "json_validate_failed" and attempt < JSON_VALIDATION_RETRIES:
+            retryable = (
+                error.code == 429
+                or 500 <= error.code < 600
+                or error_code == "json_validate_failed"
+            )
+            if retryable and attempt < max_attempts - 1:
                 time.sleep(2 ** attempt)
                 continue
-            raise RuntimeError(f"Groq API returned HTTP {error.code}: {detail}") from error
+            safe_detail = re.sub(r"(?i)(bearer\s+)?[A-Za-z0-9._-]{24,}", "[REDACTED]", detail)
+            raise RuntimeError(f"Groq API returned HTTP {error.code}: {safe_detail}") from error
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
+            if attempt < max_attempts - 1:
+                time.sleep(2 ** attempt)
+                continue
             raise RuntimeError(f"Groq API request failed: {error}") from error
 
     try:
@@ -376,6 +388,16 @@ def validate_generated_files(generated):
     ):
         if section not in readme:
             raise ValueError(f"Generated README is missing the '{section}' section")
+    test_tree = ast.parse(files["tests/test_example.py"], filename="tests/test_example.py")
+    imports_example = any(
+        isinstance(node, ast.ImportFrom)
+        and node.module == "src.example"
+        for node in ast.walk(test_tree)
+    )
+    if not imports_example:
+        raise ValueError("Generated tests must import src/example.py")
+    if "python " not in readme or "unittest" not in readme:
+        raise ValueError("Generated README must document Python run and unittest commands")
     return files
 
 
