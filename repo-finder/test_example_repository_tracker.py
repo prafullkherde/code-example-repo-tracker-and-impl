@@ -530,9 +530,50 @@ class CandidateSelectionTests(unittest.TestCase):
         self.assertTrue(first_paths)
         self.assertTrue(second_paths)
         self.assertTrue(first_paths.isdisjoint(second_paths))
-        self.assertLessEqual(len(selected_today), tracker.MAX_DAILY_EXAMPLES)
+        self.assertLessEqual(len(selected_today), tracker.MAX_EXAMPLES_PER_RUN)
         self.assertEqual(len(selected_today), 5)
         self.assertTrue(all(pick is None for _, pick, _ in third))
+
+    def test_per_run_limit_is_ten_and_same_day_runs_have_no_daily_cap(self):
+        state = self.state()
+        repo = repository()
+        facts = example_unit_facts()
+        facts["example_units"].extend(
+            {
+                "path": f"examples/function_{index}",
+                "title": f"Function {index}",
+                "readme": f"examples/function_{index}/README.md",
+                "readme_is_english": True,
+                "matched_concepts": ["function"],
+                "matched_languages": ["python"],
+                "code_files": [f"examples/function_{index}/main.py"],
+                "test_files": [],
+            }
+            for index in range(1, 12)
+        )
+        gates = {**GATES, "max_examples_per_repository": 20}
+        with mock.patch.object(tracker, "discover", return_value=[repo]), \
+                mock.patch.object(
+                    tracker, "inspect_repository", side_effect=lambda *_: copy.deepcopy(facts)
+                ):
+            first = tracker.run_tracker(LEVELS, gates, state, TODAY)
+            second = tracker.run_tracker(LEVELS, gates, state, TODAY)
+        first_paths = {
+            unit["path"]
+            for _, pick, _ in first
+            if pick
+            for unit in pick["facts"]["example_units"]
+        }
+        second_paths = {
+            unit["path"]
+            for _, pick, _ in second
+            if pick
+            for unit in pick["facts"]["example_units"]
+        }
+        self.assertEqual(len(first_paths), 10)
+        self.assertEqual(len(second_paths), 2)
+        self.assertTrue(first_paths.isdisjoint(second_paths))
+        self.assertEqual(len(state["selected_examples"]), 12)
 
 
 class ErrorHandlingTests(unittest.TestCase):
@@ -569,7 +610,7 @@ class ErrorHandlingTests(unittest.TestCase):
 
 
 class ReportTests(unittest.TestCase):
-    def test_daily_implementation_queue_accumulates_fresh_examples_up_to_five(self):
+    def test_implementation_queue_accumulates_unique_same_day_examples_without_daily_cap(self):
         def candidate(path):
             return {
                 "learning_level": {"name": "L3", "goal": "Learn tools"},
@@ -605,6 +646,7 @@ class ReportTests(unittest.TestCase):
                 "examples/three",
                 "examples/four",
                 "examples/five",
+                "examples/six",
             ],
         )
         self.assertEqual(
@@ -613,6 +655,14 @@ class ReportTests(unittest.TestCase):
             ),
             [],
         )
+
+    def test_report_warns_when_fewer_than_five_fresh_examples_are_available(self):
+        rendered = tracker.render_report(
+            "2026-12-03T12:00:00Z",
+            [(LEVELS["learning_levels"][0], None, tracker._new_diagnostics())],
+        )
+        self.assertIn("target 5, maximum 10 per run", rendered)
+        self.assertIn("Only 0 fresh qualifying example folder(s) were found", rendered)
 
     def test_report_contains_folder_links_english_notes_and_learning_order(self):
         pick = {

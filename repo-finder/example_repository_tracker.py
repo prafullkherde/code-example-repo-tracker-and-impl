@@ -16,7 +16,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 
-MAX_DAILY_EXAMPLES = 5
+MIN_EXAMPLES_PER_RUN = 5
+MAX_EXAMPLES_PER_RUN = 10
 
 
 ROOT = Path(__file__).resolve().parent
@@ -491,7 +492,7 @@ def _new_diagnostics():
         "example_folders_with_too_many_files": 0,
         "example_folders_with_large_source_files": 0,
         "already_selected_examples": 0,
-        "daily_limit_reached": 0,
+        "run_limit_reached": 0,
         "not_recently_pushed": 0,
         "query_errors": [],
         "inspection_errors": [],
@@ -675,7 +676,7 @@ def _format_diagnostics(diagnostics):
         ("without_level_relevance", "no folder matching this level's concept keywords"),
         ("without_source_overview", "no source-authored overview available"),
         ("already_selected_examples", "example folders already reported"),
-        ("daily_limit_reached", "daily limit of five new example folders reached"),
+        ("run_limit_reached", f"run limit of {MAX_EXAMPLES_PER_RUN} new example folders reached"),
         ("not_recently_pushed", "missing push date"),
     ):
         if diagnostics[key]:
@@ -701,13 +702,27 @@ def _format_diagnostics(diagnostics):
 
 
 def render_report(generated_at, picks):
+    selected_count = sum(
+        len(pick["facts"]["example_units"])
+        for _, pick, _ in picks
+        if pick is not None
+    )
     lines = [
         f"# Small code examples — {generated_at}",
+        "",
+        f"**Fresh example folders:** {selected_count} "
+        f"(target {MIN_EXAMPLES_PER_RUN}, maximum {MAX_EXAMPLES_PER_RUN} per run).",
         "",
         "Each result is a small code folder with a tracker-generated learning overview. "
         "Repository documentation and tests are linked when available.",
         "",
     ]
+    if selected_count < MIN_EXAMPLES_PER_RUN:
+        lines.extend([
+            f"> WARNING: Only {selected_count} fresh qualifying example folder(s) were found. "
+            "Previously selected folders are not reused to reach the target.",
+            "",
+        ])
 
     for level, pick, level_diagnostics in picks:
         lines.extend([f"## {level['name']}", "", f"**Learning goal:** {level['goal']}", ""])
@@ -957,8 +972,6 @@ def build_implementation_queue(previous_report, current_report, today):
                 continue
             seen.add(identity)
             queue.append(item)
-            if len(queue) == MAX_DAILY_EXAMPLES:
-                return queue
     return queue
 
 
@@ -1098,24 +1111,20 @@ def validate_learning_levels(levels_config):
 
 def run_tracker(levels_config, gates, state, today):
     picks = []
-    selected_today = sum(
-        selected_date == today.isoformat()
-        for selected_date in state["selected_examples"].values()
-    )
-    remaining = max(0, MAX_DAILY_EXAMPLES - selected_today)
+    remaining = MAX_EXAMPLES_PER_RUN
     for level in levels_config["learning_levels"]:
         diagnostics = _new_diagnostics()
         if remaining:
             pick = pick_for_level(level, gates, state, today, diagnostics)
         else:
-            diagnostics["daily_limit_reached"] = 1
+            diagnostics["run_limit_reached"] = 1
             pick = None
         if pick:
             units = pick["facts"]["example_units"][:remaining]
             pick["facts"]["example_units"] = units
             remaining -= len(units)
             if remaining == 0:
-                diagnostics["daily_limit_reached"] = 1
+                diagnostics["run_limit_reached"] = 1
         picks.append((level, pick, diagnostics))
         if pick:
             name = pick["repository"]["full_name"]

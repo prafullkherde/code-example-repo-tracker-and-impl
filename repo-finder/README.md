@@ -87,10 +87,11 @@ contents so it can commit generated reports and state.
 Every run creates new timestamped `.md` and `.json` reports in the main
 repository's `reports/` directory, including multiple manual runs on the same
 day. `../reports/latest.json` always contains the latest successful run.
-Previously reported example folders are excluded, and a maximum of five new
-folders can be selected per UTC day across all scheduled and manual runs. If no
-new matching folder is found, the learning level is marked `not_found` instead
-of reusing an example.
+The finder targets at least five fresh example folders and selects at most ten
+per run. Previously selected example folders are excluded across all runs; the
+same-day implementation queue carries unimplemented selections forward without
+a daily cap. If fewer than five fresh matches exist, the report warns and does
+not reuse a previous example to fill the target.
 
 ## Quality gates and scoring
 
@@ -150,7 +151,9 @@ behavior before copying or adapting code.
   a complete ranking of all its examples.
 - Search results and repository metadata come from GitHub and can change
   between runs. This is a discovery aid, not an endorsement or security audit.
-- Previously selected folders are excluded from future selections. At most five
-  unique folders are selected per UTC day; later same-day runs report that the
-  daily limit has been reached. A level can be `not_found` when no new eligible
-  example is available.
+- Previously selected example folders are excluded from future selections.
+  Each finder run targets five and selects at most ten fresh folders. The
+  implementation queue accumulates distinct same-day selections across finder
+  runs and resets on the next UTC day. A level can be `not_found` when no new
+  eligible example is available; if the full five-example target cannot be
+  reached, the report says so rather than repeating an earlier folder.
