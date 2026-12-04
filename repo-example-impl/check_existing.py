@@ -30,7 +30,7 @@ def should_generate(report_path, examples_dir, target_day):
     candidates = []
     report_candidates = selected_candidates(report)
     for index, candidate in enumerate(report_candidates):
-        if not is_implemented(candidate, examples_dir, target_day):
+        if not is_implemented(candidate, examples_dir):
             candidates.append((index, candidate))
 
     if not candidates:

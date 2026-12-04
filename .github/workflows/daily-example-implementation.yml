@@ -153,6 +153,25 @@ jobs:
           echo "## Publish summary" >> "${GITHUB_STEP_SUMMARY}"
           echo "- Tested artifact published or confirmed idempotently" >> "${GITHUB_STEP_SUMMARY}"
 
+      - name: Prepare descriptive commit subject
+        id: commit_subject
+        working-directory: code-examples
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          import re
+
+          with open("../generated-example/source.json", encoding="utf-8") as source_file:
+              record = json.load(source_file)
+          slug = record["directory"].rsplit("/", 1)[-1]
+          if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+              raise ValueError("Generated lesson directory has an invalid slug")
+          print(
+              "subject=docs(examples): add "
+              f"{slug} lesson ({record['date']})"
+          )
+          PY
+
       - name: Commit and push as the repository owner
         working-directory: code-examples
         run: |
@@ -160,6 +179,6 @@ jobs:
           git config user.email "prafullkherde@users.noreply.github.com"
           git add README.md examples
           if ! git diff --cached --quiet; then
-            git commit -m "docs: add daily code example $(date -u +%F)"
+            git commit -m "${{ steps.commit_subject.outputs.subject }}"
             git push origin main
           fi

@@ -16,7 +16,8 @@ ALLOWED_FILES = {
     "source.json",
 }
 DESTINATION_PATTERN = re.compile(
-    r"examples/\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-\d{6}-(?:AM|PM)-UTC/[a-z0-9-]+"
+    r"examples/\d{4}-\d{2}-\d{2}-(?:[01]\d|2[0-3])-[0-5]\d/"
+    r"[a-z0-9]+(?:-[a-z0-9]+)*"
 )
 
 
@@ -84,7 +85,11 @@ def publish(input_dir, repository_dir):
 
 
 def update_index(readme_path, record):
-    title = record.get("example", {}).get("title") or "Daily code example"
+    title = (
+        record.get("lesson_title")
+        or record.get("example", {}).get("title")
+        or "Daily code example"
+    )
     level = record.get("learning_level") or "Learning example"
     directory = record["directory"]
     try:
@@ -93,9 +98,7 @@ def update_index(readme_path, record):
         raise ValueError("Generated metadata must contain a valid generated_at timestamp") from error
     if generated_at.tzinfo is None:
         raise ValueError("Generated timestamp must include a timezone")
-    time_label = generated_at.astimezone(timezone.utc).strftime(
-        "%I:%M:%S.%f %p UTC"
-    )
+    time_label = generated_at.astimezone(timezone.utc).strftime("%H:%M UTC")
     link = (
         f"- [{record['date']} {time_label} — {title} ({level})]"
         f"({directory}/README.md)"
@@ -105,8 +108,10 @@ def update_index(readme_path, record):
         "built from daily repository discoveries.\n"
     )
     content = content.replace(
-        "YYYY-MM-DD/",
         "YYYY-MM-DD-HH-MM-SS-microseconds-AM-UTC/",
+        "YYYY-MM-DD-HH-MM/",
+    ).replace("└── YYYY-MM-DD/", "└── YYYY-MM-DD-HH-MM/").replace(
+        "<repository-and-concept>", "<lesson-concept>"
     )
     heading = "## Daily examples"
     if heading not in content:
