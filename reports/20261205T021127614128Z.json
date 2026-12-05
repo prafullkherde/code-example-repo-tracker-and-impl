@@ -1,0 +1,128 @@
+{
+  "generated_at": "2026-12-05T02:11:27.614128Z",
+  "implementation_queue": [],
+  "learning_levels": [
+    {
+      "diagnostics": {
+        "already_selected_examples": 0,
+        "example_folders_missing_readme": 482,
+        "example_folders_with_large_source_files": 111,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 104,
+        "inspected": 40,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 0,
+        "search_results": 229,
+        "unique_repositories": 228,
+        "without_documented_examples": 26,
+        "without_level_relevance": 14,
+        "without_license": 2,
+        "without_source_overview": 0
+      },
+      "goal": "Study one small implementation of a foundational concept, such as arrays, functions, loops, parsing, recursion, or variables.",
+      "name": "L1 - Foundational programming concepts",
+      "selection": null,
+      "status": "not_found"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 1,
+        "example_folders_missing_readme": 81,
+        "example_folders_with_large_source_files": 43,
+        "example_folders_with_short_readme": 2,
+        "example_folders_with_too_many_files": 14,
+        "inspected": 40,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 0,
+        "search_results": 280,
+        "unique_repositories": 262,
+        "without_documented_examples": 21,
+        "without_level_relevance": 17,
+        "without_license": 1,
+        "without_source_overview": 3
+      },
+      "goal": "Find a single focused feature such as one REST endpoint, CRUD operation, CLI command, or SQLite interaction.",
+      "name": "L2 - Small application features",
+      "selection": null,
+      "status": "not_found"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 3,
+        "example_folders_missing_readme": 196,
+        "example_folders_with_large_source_files": 128,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 23,
+        "inspected": 40,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 0,
+        "search_results": 200,
+        "unique_repositories": 179,
+        "without_documented_examples": 22,
+        "without_level_relevance": 14,
+        "without_license": 0,
+        "without_source_overview": 1
+      },
+      "goal": "Read a small implementation of one model interaction, prompt, structured response, or tool call.",
+      "name": "L3 - LLM application basics",
+      "selection": null,
+      "status": "not_found"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 6,
+        "example_folders_missing_readme": 154,
+        "example_folders_with_large_source_files": 49,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 19,
+        "inspected": 40,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 0,
+        "search_results": 160,
+        "unique_repositories": 123,
+        "without_documented_examples": 16,
+        "without_level_relevance": 18,
+        "without_license": 0,
+        "without_source_overview": 0
+      },
+      "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
+      "name": "L4 - Retrieval and agent patterns",
+      "selection": null,
+      "status": "not_found"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 2,
+        "example_folders_missing_readme": 125,
+        "example_folders_with_large_source_files": 32,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 2,
+        "inspected": 40,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 0,
+        "search_results": 111,
+        "unique_repositories": 109,
+        "without_documented_examples": 22,
+        "without_level_relevance": 16,
+        "without_license": 2,
+        "without_source_overview": 0
+      },
+      "goal": "Study a small runnable example in Rust, Go, or Zig, such as an HTTP handler, parser, concurrency primitive, or CLI.",
+      "name": "L5 - Systems languages",
+      "selection": null,
+      "status": "not_found"
+    }
+  ],
+  "schema_version": 1,
+  "source": "repo-finder"
+}
