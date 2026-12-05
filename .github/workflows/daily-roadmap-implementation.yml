@@ -137,7 +137,7 @@ jobs:
           --input-dir generated-roadmap-lesson
           --repository-dir code-examples
 
-      - name: Prepare code-examples commit subject
+      - name: Prepare unique commit subjects
         if: github.ref == 'refs/heads/main'
         id: code_examples_commit
         working-directory: code-examples
@@ -167,6 +167,10 @@ jobs:
               "subject=docs(examples): add roadmap "
               f"{match.group(2)} lesson ({run_stamp}-{topic_hash})"
           )
+          print(
+              "archive_subject=docs(roadmap): archive tested lesson "
+              f"({run_stamp}-{topic_hash})"
+          )
           PY
 
       - name: Commit and push lesson to code-examples
@@ -188,7 +192,7 @@ jobs:
             git config user.email "roadmap-implementation-bot@users.noreply.github.com"
             git add repo-example-impl/roadmap-impl
             if ! git diff --cached --quiet; then
-              git commit -m "docs(roadmap): add tested learning example"
+              git commit -m "${{ steps.code_examples_commit.outputs.archive_subject }}"
               git push origin main
             fi
           else
