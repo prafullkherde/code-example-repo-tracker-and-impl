@@ -122,13 +122,14 @@ jobs:
           name: roadmap-lesson
           path: generated-roadmap-lesson
 
-      - name: Publish tested lesson and advance no-repeat tracker
+      - name: Advance no-repeat topic tracker
         run: >-
           python repo-example-impl/roadmap-impl/daily_roadmap_example.py
           publish
           --input-dir generated-roadmap-lesson
           --project-dir repo-example-impl/roadmap-impl
           --state repo-example-impl/roadmap-impl/tracker_state.json
+          --tracker-only
 
       - name: Publish tested lesson to code-examples
         if: github.ref == 'refs/heads/main'
@@ -179,7 +180,7 @@ jobs:
         run: |
           git config user.name "prafullkherde"
           git config user.email "prafullkherde@users.noreply.github.com"
-          git add README.md examples
+          git add README.md examples roadmap-lessons
           if ! git diff --cached --quiet; then
             git commit -m "${{ steps.code_examples_commit.outputs.subject }}"
             git push origin main
@@ -190,7 +191,7 @@ jobs:
           if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
             git config user.name "roadmap-implementation-bot"
             git config user.email "roadmap-implementation-bot@users.noreply.github.com"
-            git add repo-example-impl/roadmap-impl
+            git add repo-example-impl/roadmap-impl/tracker_state.json
             if ! git diff --cached --quiet; then
               git commit -m "${{ steps.code_examples_commit.outputs.archive_subject }}"
               git push origin main

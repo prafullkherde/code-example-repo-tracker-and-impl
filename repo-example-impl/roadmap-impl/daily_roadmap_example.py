@@ -705,7 +705,7 @@ def generate(output_dir, state_path):
     print(f"Generated {candidate['language']} lesson: {title}")
 
 
-def publish(input_dir, project_dir, state_path):
+def publish(input_dir, project_dir, state_path, tracker_only=False):
     input_dir = Path(input_dir)
     project_dir = Path(project_dir)
     record = json.loads((input_dir / "source.json").read_text(encoding="utf-8"))
@@ -742,14 +742,15 @@ def publish(input_dir, project_dir, state_path):
     )
     lessons = project_dir / "lessons"
     destination = lessons / directory
-    if destination.exists():
-        raise ValueError(f"Refusing to overwrite an existing lesson: {destination}")
-    destination.mkdir(parents=True)
-    for relative_path in required:
-        target = destination / relative_path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(input_dir / relative_path, target)
-    shutil.copyfile(input_dir / "source.json", destination / "source.json")
+    if not tracker_only:
+        if destination.exists():
+            raise ValueError(f"Refusing to overwrite an existing lesson: {destination}")
+        destination.mkdir(parents=True)
+        for relative_path in required:
+            target = destination / relative_path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(input_dir / relative_path, target)
+        shutil.copyfile(input_dir / "source.json", destination / "source.json")
 
     state_path = Path(state_path)
     state = json.loads(state_path.read_text(encoding="utf-8"))
@@ -761,19 +762,22 @@ def publish(input_dir, project_dir, state_path):
         json.dumps(state, indent=2, ensure_ascii=True) + "\n",
         encoding="utf-8",
     )
-    index_path = project_dir / "INDEX.md"
-    previous = index_path.read_text(encoding="utf-8") if index_path.exists() else (
-        "# Roadmap implementation lessons\n\n"
-        "One independently generated and tested lesson is added per successful run.\n\n"
-        "## Lessons\n"
-    )
-    entry = (
-        f"- [{record['date']} — {record['lesson_title']} "
-        f"({language}: {record['topic_title']})]"
-        f"(lessons/{directory}/README.md)"
-    )
-    index_path.write_text(previous.rstrip() + "\n" + entry + "\n", encoding="utf-8")
-    print(f"Published {language} lesson to lessons/{directory}")
+    if not tracker_only:
+        index_path = project_dir / "INDEX.md"
+        previous = index_path.read_text(encoding="utf-8") if index_path.exists() else (
+            "# Roadmap implementation lessons\n\n"
+            "One independently generated and tested lesson is added per successful run.\n\n"
+            "## Lessons\n"
+        )
+        entry = (
+            f"- [{record['date']} — {record['lesson_title']} "
+            f"({language}: {record['topic_title']})]"
+            f"(lessons/{directory}/README.md)"
+        )
+        index_path.write_text(previous.rstrip() + "\n" + entry + "\n", encoding="utf-8")
+        print(f"Published {language} lesson to lessons/{directory}")
+    else:
+        print(f"Recorded {language} topic in {state_path}")
 
 
 def main():
@@ -786,11 +790,12 @@ def main():
     publish_parser.add_argument("--input-dir", required=True)
     publish_parser.add_argument("--project-dir", required=True)
     publish_parser.add_argument("--state", required=True)
+    publish_parser.add_argument("--tracker-only", action="store_true")
     args = parser.parse_args()
     if args.command == "generate":
         generate(args.output_dir, args.state)
     else:
-        publish(args.input_dir, args.project_dir, args.state)
+        publish(args.input_dir, args.project_dir, args.state, args.tracker_only)
 
 
 if __name__ == "__main__":

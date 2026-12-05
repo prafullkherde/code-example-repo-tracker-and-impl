@@ -10,10 +10,10 @@ This repository contains three learning-workflow subprojects:
    repository.
 3. **`repo-example-impl/roadmap-impl/`** independently selects unused live Java
    or Python syllabus topics and relevant project references, then creates one
-   tested lesson per successful run. Lessons are archived here and published
-   to the separate
+   tested lesson per successful run. The lesson is published to the separate
    [`prafullkherde/code-examples`](https://github.com/prafullkherde/code-examples)
-   repository under `roadmap-lessons/`.
+   repository under `roadmap-lessons/`; this repository keeps only the
+   no-repeat topic tracker.
 
 The shared handoff is the root-level **`reports/`** directory. The finder
 publishes human-readable Markdown and a versioned JSON report there. Phase 2
@@ -56,9 +56,9 @@ successfully. To start the pipeline manually:
    to `prafullkherde/code-examples`.
 3. To run the independent syllabus path, select **Actions → Step 3 - Roadmap
    Implementation → Run workflow**. It chooses one unused Java or Python
-   syllabus topic, tests the lesson, archives it in
-   `repo-example-impl/roadmap-impl/lessons/`, and publishes it to
-   `prafullkherde/code-examples/roadmap-lessons/`.
+   syllabus topic, tests the lesson, publishes it to
+   `prafullkherde/code-examples/roadmap-lessons/`, and updates the no-repeat
+   topic tracker here.
 
 Step 1 is scheduled daily at 02:30 UTC. Step 2 has no separate schedule: it
 runs only after a successful Step 1 run, so a failed discovery does not start
