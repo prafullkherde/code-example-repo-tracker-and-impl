@@ -7,6 +7,13 @@ checks the selected source and its tests/documentation, and asks Groq to create
 up to ten original, beginner-friendly Python lessons per finder run in
 [`prafullkherde/code-examples`](https://github.com/prafullkherde/code-examples).
 
+The independent Java/Python syllabus workflow is a separate subproject at
+[`roadmap-impl/`](roadmap-impl/README.md). It reads current topics from
+developer-roadmap and live project references from Project Based Learning and
+Build Your Own X, tracks completed topics/references, and publishes successful
+lessons within `roadmap-impl/lessons/`. It does not depend on Phase 1 or change
+the existing Step 2 workflow.
+
 The goal is to learn the underlying concept rather than copy a whole upstream
 project: each dated example explains its learning aim and fundamentals, walks
 through a small implementation, provides exact run/test instructions, and

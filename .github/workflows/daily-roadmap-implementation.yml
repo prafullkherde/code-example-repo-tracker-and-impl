@@ -1,0 +1,138 @@
+name: Step 3 - Roadmap Implementation
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: roadmap-implementation
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(github.event.pull_request.labels.*.name, 'groq-live-test'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Test roadmap implementation scripts
+        working-directory: repo-example-impl/roadmap-impl
+        run: python -m unittest -v
+
+      - name: Generate one fresh lesson from live catalogs
+        run: >-
+          python repo-example-impl/roadmap-impl/daily_roadmap_example.py
+          generate
+          --output-dir generated-roadmap-lesson
+          --state repo-example-impl/roadmap-impl/tracker_state.json
+        env:
+          GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: roadmap-lesson
+          path: generated-roadmap-lesson/
+          if-no-files-found: error
+          retention-days: 1
+
+  test:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: roadmap-lesson
+          path: generated-roadmap-lesson
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Test generated lesson without secrets
+        shell: bash
+        run: |
+          language="$(python -c 'import json; print(json.load(open("generated-roadmap-lesson/source.json", encoding="utf-8"))["language"])')"
+          if [[ "$language" == "Java" ]]; then
+            cd generated-roadmap-lesson
+            mkdir -p build
+            javac -d build src/Main.java tests/ExampleTest.java
+            java -cp build Main
+            java -ea -cp build ExampleTest
+          elif [[ "$language" == "Python" ]]; then
+            cd generated-roadmap-lesson
+            python -m unittest discover -s tests -v
+            python src/example.py
+          else
+            echo "Unsupported generated language: $language" >&2
+            exit 1
+          fi
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: roadmap-lesson
+          path: generated-roadmap-lesson
+
+      - name: Publish tested lesson and advance no-repeat tracker
+        run: >-
+          python repo-example-impl/roadmap-impl/daily_roadmap_example.py
+          publish
+          --input-dir generated-roadmap-lesson
+          --project-dir repo-example-impl/roadmap-impl
+          --state repo-example-impl/roadmap-impl/tracker_state.json
+
+      - name: Commit lesson on main or leave branch run for review
+        run: |
+          if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+            git config user.name "roadmap-implementation-bot"
+            git config user.email "roadmap-implementation-bot@users.noreply.github.com"
+            git add repo-example-impl/roadmap-impl
+            if ! git diff --cached --quiet; then
+              git commit -m "docs(roadmap): add tested learning example"
+              git push origin main
+            fi
+          else
+            echo "## Branch validation" >> "$GITHUB_STEP_SUMMARY"
+            echo "The generated lesson passed tests; branch runs do not commit generated outputs." >> "$GITHUB_STEP_SUMMARY"
+          fi
