@@ -105,6 +105,14 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref || github.ref }}
 
+      - uses: actions/checkout@v7
+        if: github.ref == 'refs/heads/main'
+        with:
+          repository: prafullkherde/code-examples
+          ref: main
+          token: ${{ secrets.CODE_EXAMPLES_TOKEN }}
+          path: code-examples
+
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -121,6 +129,49 @@ jobs:
           --input-dir generated-roadmap-lesson
           --project-dir repo-example-impl/roadmap-impl
           --state repo-example-impl/roadmap-impl/tracker_state.json
+
+      - name: Publish tested lesson to code-examples
+        if: github.ref == 'refs/heads/main'
+        run: >-
+          python repo-example-impl/publish_example.py
+          --input-dir generated-roadmap-lesson
+          --repository-dir code-examples
+
+      - name: Prepare code-examples commit subject
+        if: github.ref == 'refs/heads/main'
+        id: code_examples_commit
+        working-directory: code-examples
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          import re
+
+          with open("../generated-roadmap-lesson/source.json", encoding="utf-8") as source_file:
+              record = json.load(source_file)
+          directory = record["directory"]
+          match = re.fullmatch(
+              r"examples/(\d{4}-\d{2}-\d{2})-\d{2}-\d{2}/([a-z0-9]+(?:-[a-z0-9]+)*)",
+              directory,
+          )
+          if not match or match.group(1) != record["date"]:
+              raise ValueError("Generated Roadmap destination is invalid")
+          print(
+              "subject=docs(examples): add roadmap "
+              f"{match.group(2)} lesson ({record['date']})"
+          )
+          PY
+
+      - name: Commit and push lesson to code-examples
+        if: github.ref == 'refs/heads/main'
+        working-directory: code-examples
+        run: |
+          git config user.name "prafullkherde"
+          git config user.email "prafullkherde@users.noreply.github.com"
+          git add README.md examples
+          if ! git diff --cached --quiet; then
+            git commit -m "${{ steps.code_examples_commit.outputs.subject }}"
+            git push origin main
+          fi
 
       - name: Commit lesson on main or leave branch run for review
         run: |
