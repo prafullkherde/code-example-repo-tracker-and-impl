@@ -10,6 +10,7 @@ import os
 import random
 import re
 import shutil
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -44,10 +45,11 @@ LANGUAGE_FILES = {
         "tests/test_example.py",
     },
 }
-PYTHON_ALLOWED_IMPORTS = {
-    "collections", "dataclasses", "datetime", "decimal", "enum", "functools",
-    "itertools", "math", "operator", "random", "re", "statistics", "string",
-    "typing", "unittest",
+PYTHON_FORBIDDEN_IMPORTS = {
+    "builtins", "ctypes", "fileinput", "glob", "http", "importlib", "multiprocessing",
+    "os", "pathlib", "pickle", "pty", "resource", "shutil", "signal", "socket",
+    "sqlite3", "subprocess", "sys", "tarfile", "tempfile", "telnetlib", "urllib",
+    "webbrowser", "zipfile",
 }
 PYTHON_FORBIDDEN_CALLS = {
     "__builtins__", "__import__", "breakpoint", "compile", "eval", "exec", "getattr",
@@ -275,7 +277,9 @@ def build_prompt(candidate, topic, tutorial):
         "developer-roadmap syllabus topic in the selected project's spirit, "
         "but do not copy source code or reproduce a whole application. Return "
         "exactly one valid JSON object containing the file paths and string "
-        "contents required for the chosen language. Begin README.md with a "
+        "contents required for the chosen language. Use the standard library "
+        "but do not import operating-system, filesystem, network, subprocess, "
+        "or dynamic-import modules. Begin README.md with a "
         "descriptive H1 naming the selected concept; use H2 headings for each "
         "required section, never use a section name as the lesson title. No "
         "dependencies, network "
@@ -370,8 +374,18 @@ def validate_generated_files(language, generated):
                         modules = [(node.module or "").split(".", 1)[0]]
                 else:
                     modules = []
-                if any(module not in PYTHON_ALLOWED_IMPORTS for module in modules):
-                    raise ValueError(f"Generated Python file {path} imports a disallowed module")
+                disallowed_modules = sorted(
+                    module for module in modules
+                    if (
+                        module not in sys.stdlib_module_names
+                        or module in PYTHON_FORBIDDEN_IMPORTS
+                    )
+                )
+                if disallowed_modules:
+                    raise ValueError(
+                        f"Generated Python file {path} imports disallowed module(s): "
+                        + ", ".join(disallowed_modules)
+                    )
                 if (
                     isinstance(node, ast.Call)
                     and isinstance(node.func, ast.Name)

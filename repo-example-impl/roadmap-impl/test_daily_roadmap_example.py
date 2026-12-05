@@ -157,6 +157,19 @@ class GeneratedLessonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "safe-example"):
             roadmap.validate_generated_files("Java", unsafe_java)
 
+    def test_python_allows_standard_library_but_rejects_external_packages(self):
+        standard_library = valid_python_files()
+        standard_library["src/example.py"] = (
+            "import threading\n\ndef first(items):\n    return items[0]\n"
+        )
+        roadmap.validate_generated_files("Python", standard_library)
+        external = valid_python_files()
+        external["src/example.py"] = (
+            "import requests\n\ndef first(items):\n    return items[0]\n"
+        )
+        with self.assertRaisesRegex(ValueError, "requests"):
+            roadmap.validate_generated_files("Python", external)
+
     def test_requires_a_descriptive_h1_and_h2_readme_sections(self):
         generic_title = valid_python_files()
         generic_title["README.md"] = generic_title["README.md"].replace(
