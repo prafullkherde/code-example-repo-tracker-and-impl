@@ -1,0 +1,16 @@
+{
+  "language": "Python",
+  "lesson_title": "Pipenv Basics",
+  "date": "2026-12-05",
+  "generated_at": "2026-12-05T10:21:56.056921+00:00",
+  "collection": "roadmap-lessons",
+  "directory": "roadmap-lessons/2026-12-05-10-21/python-pipenv-basics",
+  "learning_level": "Roadmap - Python",
+  "topic": {
+    "id": "roadmaps/python/content/pipenv@IWq-tfkz-pSC1ztZl60vM.md",
+    "title": "Pipenv",
+    "url": "https://raw.githubusercontent.com/nilbuild/developer-roadmap/master/roadmaps/python/content/pipenv@IWq-tfkz-pSC1ztZl60vM.md"
+  },
+  "topic_title": "pipenv",
+  "project": null
+}
