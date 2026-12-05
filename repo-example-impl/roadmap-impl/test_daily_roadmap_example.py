@@ -157,6 +157,22 @@ class GeneratedLessonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "safe-example"):
             roadmap.validate_generated_files("Java", unsafe_java)
 
+    def test_requires_a_descriptive_h1_and_h2_readme_sections(self):
+        generic_title = valid_python_files()
+        generic_title["README.md"] = generic_title["README.md"].replace(
+            "# Python arrays in a tiny task queue",
+            "# Learning aim",
+            1,
+        )
+        with self.assertRaisesRegex(ValueError, "descriptive H1"):
+            roadmap.validate_generated_files("Python", generic_title)
+        wrong_heading_level = valid_python_files()
+        wrong_heading_level["README.md"] = wrong_heading_level["README.md"].replace(
+            "## Learning aim", "# Learning aim", 1
+        )
+        with self.assertRaisesRegex(ValueError, "missing the 'learning aim'"):
+            roadmap.validate_generated_files("Python", wrong_heading_level)
+
     def test_adds_live_source_links_to_the_generated_readme(self):
         candidate = {
             "topic": {"url": "https://example.test/roadmap"},
@@ -236,6 +252,48 @@ class GeneratedLessonTests(unittest.TestCase):
             )
         urlopen.assert_called_once()
         sleep.assert_not_called()
+
+    @mock.patch.object(roadmap.urllib.request, "urlopen")
+    def test_groq_corrects_a_generic_readme_title(self, urlopen):
+        invalid = valid_python_files()
+        invalid["README.md"] = invalid["README.md"].replace(
+            "# Python arrays in a tiny task queue", "# Learning aim", 1
+        )
+        responses = []
+        for files in (invalid, valid_python_files()):
+            response = mock.MagicMock()
+            response.__enter__.return_value.read.return_value = json.dumps({
+                "choices": [{
+                    "message": {"content": json.dumps(files)},
+                }],
+            }).encode("utf-8")
+            responses.append(response)
+        urlopen.side_effect = responses
+        candidate = {
+            "language": "Python",
+            "topic": {"url": "https://example.test/topic"},
+            "project": {
+                "url": "https://example.test/project",
+                "title": "Project",
+                "catalog": "test",
+            },
+        }
+
+        generated = roadmap.request_groq(
+            "Python",
+            candidate,
+            {"title": "Arrays", "description": "A syllabus"},
+            "A tutorial",
+            "test-key",
+        )
+
+        self.assertIn("src/example.py", generated)
+        self.assertEqual(urlopen.call_count, 2)
+        corrected_request = json.loads(urlopen.call_args_list[1].args[0].data)
+        self.assertIn(
+            "descriptive H1 title",
+            corrected_request["messages"][0]["content"],
+        )
 
     def test_publish_records_topic_and_project_only_after_test_job_calls_it(self):
         with tempfile.TemporaryDirectory() as temporary:

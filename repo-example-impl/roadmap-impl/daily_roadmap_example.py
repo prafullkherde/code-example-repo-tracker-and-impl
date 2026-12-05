@@ -275,7 +275,10 @@ def build_prompt(candidate, topic, tutorial):
         "developer-roadmap syllabus topic in the selected project's spirit, "
         "but do not copy source code or reproduce a whole application. Return "
         "exactly one valid JSON object containing the file paths and string "
-        "contents required for the chosen language. No dependencies, network "
+        "contents required for the chosen language. Begin README.md with a "
+        "descriptive H1 naming the selected concept; use H2 headings for each "
+        "required section, never use a section name as the lesson title. No "
+        "dependencies, network "
         "access, file access, subprocesses, "
         "credentials, or hidden setup. Include deterministic tests that test "
         "the implementation. The README must contain sections titled Learning "
@@ -330,19 +333,26 @@ def validate_generated_files(language, generated):
         ):
             raise ValueError(f"Generated file {path} is missing, invalid, or too large")
         files[path] = content
-    title = next(
-        (line[2:].strip() for line in files["README.md"].splitlines()
-         if line.startswith("# ")),
-        "",
+    readme_lines = [line.strip() for line in files["README.md"].splitlines() if line.strip()]
+    title = (
+        readme_lines[0][2:].strip()
+        if readme_lines and readme_lines[0].startswith("# ")
+        else ""
     )
-    if len(title) < 8:
-        raise ValueError("Generated README needs a descriptive title")
+    if len(title) < 8 or title.casefold() in {
+        "example", "learning aim", "fundamentals", "daily code example",
+    }:
+        raise ValueError("Generated README must begin with a descriptive H1 title")
     readme = files["README.md"].casefold()
     for section in (
         "learning aim", "fundamentals", "how the code works", "requirements",
         "run the example", "run the tests", "expected result", "try changing it",
     ):
-        if section not in readme:
+        if not re.search(
+            rf"^##\s+{re.escape(section)}(?:\s|$)",
+            readme,
+            re.MULTILINE,
+        ):
             raise ValueError(f"Generated README is missing the '{section}' section")
     if language == "Python":
         for path in ("src/example.py", "tests/__init__.py", "tests/test_example.py"):
@@ -406,13 +416,21 @@ def validate_generated_files(language, generated):
     return files
 
 
-def request_groq(language, candidate, topic, tutorial, api_key, output_retry=0):
+def request_groq(
+    language,
+    candidate,
+    topic,
+    tutorial,
+    api_key,
+    output_retry=0,
+    validation_feedback=None,
+):
     system, user = build_prompt(candidate, topic, tutorial)
-    if output_retry:
+    if validation_feedback:
         system += (
-            "\nYour previous output failed validation. Correct the complete "
-            "JSON response and obey every file, language, test, and safety "
-            "requirement."
+            f"\nYour previous output failed validation: {validation_feedback[:500]}. "
+            "Correct the complete JSON response and obey every file, language, "
+            "test, README heading, and safety requirement."
         )
     body = json.dumps({
         "model": GROQ_MODEL,
@@ -483,6 +501,7 @@ def request_groq(language, candidate, topic, tutorial, api_key, output_retry=0):
             tutorial,
             api_key,
             output_retry=1,
+            validation_feedback=str(error),
         )
 
 
@@ -539,7 +558,7 @@ def generate(output_dir, state_path):
     generated_at = datetime.now(timezone.utc)
     title = next(
         line[2:].strip() for line in files["README.md"].splitlines()
-        if line.startswith("# ")
+        if line.startswith("# ") and not line.startswith("## ")
     )
     record = {
         "language": candidate["language"],
