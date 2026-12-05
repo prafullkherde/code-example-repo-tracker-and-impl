@@ -34,7 +34,10 @@ so the final job can commit tested lessons and tracker updates.
 Dispatching Step 3 on a non-`main` branch runs the same generation and
 secret-free tests but does not commit the generated lesson. This allows a
 branch to verify its Groq integration before merge without adding a generated
-sample to the pull request.
+sample to the pull request. Since GitHub only permits dispatching a workflow
+that exists on the default branch, pre-merge verification is available by
+adding the `groq-live-test` label to a same-repository pull request; fork PRs
+are excluded.
 
 Run the offline selector and validation tests locally:
 
