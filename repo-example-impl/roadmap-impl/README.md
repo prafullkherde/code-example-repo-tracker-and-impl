@@ -5,19 +5,22 @@ This independent subproject uses the live Java and Python syllabus topics from
 plus live project references from
 [`project-based-learning`](https://github.com/practical-tutorials/project-based-learning)
 and [`build-your-own-x`](https://github.com/codecrafters-io/build-your-own-x).
-Each successful run randomly picks one language, one not-yet-used roadmap
-topic, and one not-yet-used project reference for that language. The model
-retrieves the selected topic and project page, then creates a small original
-lesson rather than copying the upstream project.
+Each successful run randomly picks one language and one not-yet-used roadmap
+topic. It pairs the topic with an unused project reference only when their
+titles share meaningful topic terms; otherwise, it creates a syllabus-focused
+lesson without claiming an unrelated project connection. The model retrieves
+the selected topic and, when relevant, project page, then creates a small
+original lesson rather than copying the upstream project.
 
 The independent **Step 3 - Roadmap Implementation** Action runs daily at
 03:30 UTC and supports manual dispatch. It does not depend on Repo Finder or
 the existing Step 2 implementation workflow. Each successful run adds exactly
 one tested lesson under `lessons/`, adds its entry to `INDEX.md`, and updates
 `tracker_state.json`. Topic and project-reference history prevents repeats.
-When the external sources, model, or tests fail, the workflow fails without
-publishing or recording a lesson. If no unused source pairs remain, the run
-also fails explicitly rather than claiming success.
+When the required syllabus source, model, or tests fail, the workflow fails
+without publishing or recording a lesson. If no unused safe syllabus topics
+remain, the run also fails explicitly rather than claiming success. Unreadable
+or unavailable project references do not block a syllabus-only lesson.
 
 The workflow generates in a job with the Groq API key, runs generated code in a
 separate job with no secrets, and publishes only after tests pass. Java lessons

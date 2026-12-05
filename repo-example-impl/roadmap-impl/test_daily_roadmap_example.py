@@ -93,11 +93,11 @@ class CatalogTests(unittest.TestCase):
         self.assertFalse(roadmap._safe_learning_title("Break a CAPTCHA System"))
         self.assertFalse(roadmap._safe_learning_title("Java cryptography"))
 
-    def test_selects_only_unused_language_topic_and_project(self):
+    def test_selects_only_unused_language_topic_and_relevant_project(self):
         topics = {
             "Java": [
                 {"id": "java/used.md", "title": "Used Java topic"},
-                {"id": "java/new.md", "title": "New Java topic"},
+                {"id": "java/new.md", "title": "New Java arrays topic"},
             ],
             "Python": [{"id": "python/new.md", "title": "New Python topic"}],
         }
@@ -105,7 +105,7 @@ class CatalogTests(unittest.TestCase):
             {
                 "language": "Java",
                 "url": "https://example.test/java",
-                "title": "Java project",
+                "title": "Java arrays project",
             },
             {
                 "language": "Python",
@@ -124,7 +124,21 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(candidate["topic"]["id"], "java/new.md")
         self.assertEqual(candidate["project"]["url"], "https://example.test/java")
 
-    def test_fails_explicitly_when_all_topics_or_projects_are_used(self):
+    def test_omits_unrelated_project_references(self):
+        projects = [{
+            "language": "Python",
+            "url": "https://example.test/face-recognition",
+            "title": "Build a face recognition application",
+        }]
+        candidate = roadmap.select_candidate(
+            {"Python": [{"id": "p", "title": "Pytest fixtures"}]},
+            projects,
+            {"used_topics": [], "used_projects": []},
+            chooser=mock.Mock(choice=lambda values: values[0]),
+        )
+        self.assertIsNone(candidate["project"])
+
+    def test_fails_explicitly_when_all_topics_are_used(self):
         with self.assertRaisesRegex(RuntimeError, "No unimplemented"):
             roadmap.select_candidate(
                 {"Java": [{"id": "j", "title": "Java topic"}], "Python": []},
@@ -221,6 +235,30 @@ class GeneratedLessonTests(unittest.TestCase):
         self.assertIn("https://example.test/roadmap", files["README.md"])
         self.assertIn("https://example.test/project", files["README.md"])
         self.assertIn("not a copy", files["README.md"])
+
+    def test_adds_syllabus_source_without_claiming_unrelated_project(self):
+        candidate = {
+            "topic": {"url": "https://example.test/roadmap"},
+            "project": None,
+        }
+        files = roadmap.add_source_references(
+            {"README.md": "# A focused topic lesson\n"}, candidate
+        )
+        self.assertIn("https://example.test/roadmap", files["README.md"])
+        self.assertNotIn("project catalog reference", files["README.md"])
+
+    def test_prompt_supports_syllabus_only_generation(self):
+        system, user = roadmap.build_prompt(
+            {
+                "language": "Python",
+                "topic": {"url": "https://example.test/roadmap"},
+                "project": None,
+            },
+            {"title": "Pytest fixtures", "description": "Fixture basics"},
+            "",
+        )
+        self.assertIn("do not invent one", system)
+        self.assertIsNone(json.loads(user)["related_project_catalog_reference"])
 
     @mock.patch.object(roadmap.time, "sleep")
     @mock.patch.object(roadmap.urllib.request, "urlopen")
@@ -371,6 +409,41 @@ class GeneratedLessonTests(unittest.TestCase):
             self.assertEqual(saved_state["used_projects"], [record["project"]["url"]])
             self.assertEqual(len(list((project / "lessons").iterdir())), 1)
             self.assertIn("Python arrays", (project / "INDEX.md").read_text())
+
+    def test_publish_records_topic_without_project_reference(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            incoming = root / "incoming"
+            incoming.mkdir()
+            for path, content in valid_python_files().items():
+                target = incoming / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(content, encoding="utf-8")
+            record = {
+                "language": "Python",
+                "lesson_title": "Python arrays in a tiny task queue",
+                "date": "2026-12-05",
+                "generated_at": "2026-12-05T03:30:00+00:00",
+                "topic": {"id": "roadmaps/python/content/arrays@id.md"},
+                "topic_title": "Arrays",
+                "project": None,
+            }
+            (incoming / "source.json").write_text(json.dumps(record), encoding="utf-8")
+            project = root / "roadmap-impl"
+            project.mkdir()
+            state_path = project / "tracker_state.json"
+            state_path.write_text(json.dumps({
+                "schema_version": 1,
+                "used_topics": [],
+                "used_projects": [],
+                "last_successful_run": None,
+            }), encoding="utf-8")
+
+            roadmap.publish(incoming, project, state_path)
+
+            saved_state = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertEqual(saved_state["used_topics"], [record["topic"]["id"]])
+            self.assertEqual(saved_state["used_projects"], [])
 
 
 if __name__ == "__main__":
