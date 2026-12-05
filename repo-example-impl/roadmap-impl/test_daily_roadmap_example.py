@@ -266,7 +266,8 @@ class GeneratedLessonTests(unittest.TestCase):
         )
         self.assertIn("https://example.test/roadmap", files["README.md"])
         self.assertIn("https://example.test/project", files["README.md"])
-        self.assertIn("not a copy", files["README.md"])
+        self.assertNotIn("not a copy", files["README.md"])
+        self.assertNotIn("original teaching code", files["README.md"])
 
     def test_adds_syllabus_source_without_claiming_unrelated_project(self):
         candidate = {
@@ -278,6 +279,7 @@ class GeneratedLessonTests(unittest.TestCase):
         )
         self.assertIn("https://example.test/roadmap", files["README.md"])
         self.assertNotIn("project catalog reference", files["README.md"])
+        self.assertNotIn("not a copy", files["README.md"])
 
     def test_prompt_supports_syllabus_only_generation(self):
         system, user = roadmap.build_prompt(

@@ -622,13 +622,6 @@ def add_source_references(files, candidate):
             if candidate["project"] is not None
             else ""
         )
-        + "- This is original teaching code informed by the linked syllabus"
-        + (
-            " and related project reference"
-            if candidate["project"] is not None
-            else ""
-        )
-        + ", not a copy of upstream implementation code.\n"
     )
     return {**files, "README.md": readme}
 
