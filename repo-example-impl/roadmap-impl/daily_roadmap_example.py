@@ -637,6 +637,11 @@ def _slug(value):
     return re.sub(r"[^a-z0-9]+", "-", value.casefold()).strip("-")[:60] or "lesson"
 
 
+def code_examples_directory(language, title, generated_at):
+    minute = generated_at.astimezone(timezone.utc).strftime("%Y-%m-%d-%H-%M")
+    return f"roadmap-lessons/{minute}/{_slug(f'{language}-{title}')}"
+
+
 def generate(output_dir, state_path):
     api_key = os.environ.get("GROQ_API_KEY_FOR_CODE_EXAMPLES")
     if not api_key:
@@ -679,17 +684,14 @@ def generate(output_dir, state_path):
         line[2:].strip() for line in files["README.md"].splitlines()
         if line.startswith("# ") and not line.startswith("## ")
     )
-    code_examples_slug = _slug(
-        f"roadmap-{candidate['language']}-{title}"
-    )
     record = {
         "language": candidate["language"],
         "lesson_title": title,
         "date": generated_at.date().isoformat(),
         "generated_at": generated_at.isoformat(),
-        "directory": (
-            f"examples/{generated_at.strftime('%Y-%m-%d-%H-%M')}/"
-            f"{code_examples_slug}"
+        "collection": "roadmap-lessons",
+        "directory": code_examples_directory(
+            candidate["language"], title, generated_at
         ),
         "learning_level": f"Roadmap - {candidate['language']}",
         "topic": candidate["topic"],

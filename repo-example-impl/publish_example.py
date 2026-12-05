@@ -25,7 +25,8 @@ ALLOWED_FILES_BY_LANGUAGE = {
 }
 ALLOWED_FILES = ALLOWED_FILES_BY_LANGUAGE["Python"]
 DESTINATION_PATTERN = re.compile(
-    r"examples/\d{4}-\d{2}-\d{2}-(?:[01]\d|2[0-3])-[0-5]\d/"
+    r"(?:examples|roadmap-lessons)/"
+    r"\d{4}-\d{2}-\d{2}-(?:[01]\d|2[0-3])-[0-5]\d/"
     r"[a-z0-9]+(?:-[a-z0-9]+)*"
 )
 
@@ -38,18 +39,30 @@ def publish(input_dir, repository_dir):
         record = json.loads(source_record_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise ValueError(f"Invalid generated source metadata: {error}") from error
+    if not isinstance(record, dict):
+        raise ValueError("Generated source metadata must be a JSON object")
 
     language = record.get("language")
-    allowed_files = ALLOWED_FILES_BY_LANGUAGE.get(
-        language,
-        ALLOWED_FILES if language is None else None,
-    )
-    if allowed_files is None:
+    if language is None:
+        allowed_files = ALLOWED_FILES
+    elif isinstance(language, str) and language in ALLOWED_FILES_BY_LANGUAGE:
+        allowed_files = ALLOWED_FILES_BY_LANGUAGE[language]
+    else:
         raise ValueError("Generated source metadata has an unsupported language")
 
+    collection = record.get("collection", "examples")
+    if not isinstance(collection, str) or collection not in {
+        "examples",
+        "roadmap-lessons",
+    }:
+        raise ValueError("Generated source metadata has an unsupported collection")
     directory = record.get("directory")
     if not isinstance(directory, str) or not DESTINATION_PATTERN.fullmatch(directory):
-        raise ValueError("Generated destination must be a dated examples/ path")
+        raise ValueError(
+            "Generated destination must be a dated examples/ or roadmap-lessons/ path"
+        )
+    if not directory.startswith(f"{collection}/"):
+        raise ValueError("Generated destination does not match its collection")
     try:
         target_day = date.fromisoformat(record["date"])
     except (KeyError, TypeError, ValueError) as error:
@@ -120,6 +133,7 @@ def update_index(readme_path, record):
         f"- [{record['date']} {time_label} — {title} ({level})]"
         f"({directory}/README.md)"
     )
+    collection = record.get("collection", "examples")
     content = readme_path.read_text(encoding="utf-8") if readme_path.exists() else (
         "# Code examples\n\nSmall, well-documented, tested code examples "
         "built from daily repository discoveries.\n"
@@ -130,9 +144,23 @@ def update_index(readme_path, record):
     ).replace("└── YYYY-MM-DD/", "└── YYYY-MM-DD-HH-MM/").replace(
         "<repository-and-concept>", "<lesson-concept>"
     )
-    heading = "## Daily examples"
+    if collection == "roadmap-lessons":
+        content = _add_roadmap_folder_structure(content)
+    heading = (
+        "## Roadmap lessons"
+        if collection == "roadmap-lessons"
+        else "## Daily examples"
+    )
     if heading not in content:
-        content = content.rstrip() + "\n\n" + heading + "\n"
+        lines = content.splitlines()
+        folder_heading = "## Folder structure"
+        insert_at = (
+            lines.index(folder_heading)
+            if folder_heading in lines
+            else len(lines)
+        )
+        lines[insert_at:insert_at] = [heading, ""]
+        content = "\n".join(lines)
     lines = content.splitlines()
     relative_link = f"]({directory}/README.md)"
     lines = [line for line in lines if relative_link not in line]
@@ -142,6 +170,30 @@ def update_index(readme_path, record):
         insert_at += 1
     lines.insert(insert_at, link)
     readme_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+
+
+def _add_roadmap_folder_structure(content):
+    heading = "## Folder structure"
+    if heading not in content:
+        return content
+    heading_index = content.index(heading)
+    code_start = content.find("```text", heading_index)
+    code_end = content.find("```", code_start + len("```text"))
+    if code_start == -1 or code_end == -1:
+        return content
+    tree = content[code_start:code_end]
+    if "roadmap-lessons/" in tree:
+        return content
+    addition = (
+        "\n\nroadmap-lessons/\n"
+        "└── YYYY-MM-DD-HH-MM/\n"
+        "    └── <language>-<lesson-concept>/\n"
+        "        ├── README.md\n"
+        "        ├── source.json\n"
+        "        ├── implementation source\n"
+        "        └── tests"
+    )
+    return content[:code_end] + addition + content[code_end:]
 
 
 def main():

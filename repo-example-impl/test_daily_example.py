@@ -495,10 +495,27 @@ class PublishingTests(unittest.TestCase):
             generated = root / "generated"
             destination_repo = root / "repo"
             generated.mkdir()
+            destination_repo.mkdir()
+            (destination_repo / "README.md").write_text(
+                "# Code examples\n\n"
+                "## Daily examples\n\n"
+                "## Folder structure\n\n"
+                "```text\n"
+                "examples/\n"
+                "└── YYYY-MM-DD-HH-MM/\n"
+                "    └── <lesson-concept>/\n"
+                "        ├── README.md\n"
+                "        ├── source.json\n"
+                "        ├── implementation source\n"
+                "        └── tests\n"
+                "```\n",
+                encoding="utf-8",
+            )
             record = {
                 "date": "2026-12-05",
                 "generated_at": "2026-12-05T03:45:00+00:00",
-                "directory": "examples/2026-12-05-03-45/roadmap-java-arrays",
+                "collection": "roadmap-lessons",
+                "directory": "roadmap-lessons/2026-12-05-03-45/java-arrays",
                 "lesson_title": "Java arrays for a task queue",
                 "learning_level": "Roadmap - Java",
                 "language": "Java",
@@ -518,11 +535,14 @@ class PublishingTests(unittest.TestCase):
             self.assertTrue((published / "tests/ExampleTest.java").is_file())
             self.assertFalse((published / "src/example.py").exists())
             index = (destination_repo / "README.md").read_text(encoding="utf-8")
+            self.assertIn("## Roadmap lessons", index)
             self.assertIn(
                 "2026-12-05 03:45 UTC — Java arrays for a task queue "
                 "(Roadmap - Java)",
                 index,
             )
+            self.assertIn("roadmap-lessons/", index)
+            self.assertIn("<language>-<lesson-concept>/", index)
             self.assertIn(f"({record['directory']}/README.md)", index)
 
     def test_publisher_refuses_to_overwrite_an_existing_example(self):
