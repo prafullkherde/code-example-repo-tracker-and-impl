@@ -8,9 +8,12 @@ This repository contains three learning-workflow subprojects:
    documented, tested Python lessons from its unique candidates in the separate
    [`prafullkherde/code-examples`](https://github.com/prafullkherde/code-examples)
    repository.
-3. **`repo-example-impl/roadmap-impl/`** independently selects live Java or
-   Python syllabus topics and project references, then creates one original,
-   tested lesson per successful run inside this repository.
+3. **`repo-example-impl/roadmap-impl/`** independently selects unused live Java
+   or Python syllabus topics and relevant project references, then creates one
+   tested lesson per successful run. Lessons are archived here and published
+   to the separate
+   [`prafullkherde/code-examples`](https://github.com/prafullkherde/code-examples)
+   repository under `roadmap-lessons/`.
 
 The shared handoff is the root-level **`reports/`** directory. The finder
 publishes human-readable Markdown and a versioned JSON report there. Phase 2
@@ -31,8 +34,10 @@ for the independent roadmap workflow.
   using `openai/gpt-oss-120b`; the latter grants the workflow limited Git
   access to the separate `code-examples` repository. See the Phase 2 README
   for exact token creation steps and permissions.
-- Step 3 uses `GROQ_API_KEY_FOR_CODE_EXAMPLES` and the built-in `GITHUB_TOKEN`;
-  it publishes lessons within this repository.
+- Step 3 uses `GROQ_API_KEY_FOR_CODE_EXAMPLES` to generate lessons,
+  `CODE_EXAMPLES_TOKEN` to publish them to the separate
+  `prafullkherde/code-examples` repository, and the built-in `GITHUB_TOKEN` to
+  update this repository's lesson archive and topic tracker.
 - Phase 1 uses the built-in Actions `GITHUB_TOKEN`; no additional finder
   credential is needed for the scheduled/manual workflow.
 
@@ -50,17 +55,19 @@ successfully. To start the pipeline manually:
    already implemented, then generates and tests one lesson before publishing
    to `prafullkherde/code-examples`.
 3. To run the independent syllabus path, select **Actions → Step 3 - Roadmap
-   Implementation → Run workflow**. It chooses one unimplemented Java or
-   Python syllabus topic and publishes the tested lesson inside
-   `repo-example-impl/roadmap-impl/`.
+   Implementation → Run workflow**. It chooses one unused Java or Python
+   syllabus topic, tests the lesson, archives it in
+   `repo-example-impl/roadmap-impl/lessons/`, and publishes it to
+   `prafullkherde/code-examples/roadmap-lessons/`.
 
 Step 1 is scheduled daily at 02:30 UTC. Step 2 has no separate schedule: it
 runs only after a successful Step 1 run, so a failed discovery does not start
-implementation using an older report. Step 3 has its own daily schedule at
-03:30 UTC and manual trigger; it does not depend on Step 1 and attempts one
-fresh syllabus-based implementation on each successful run. The Step 2 run needs both configured
-secrets; if the report has no new selected example or the source was already
-implemented, it exits successfully without generating or publishing.
+implementation using an older report. Step 3 runs daily at 08:00 and 20:00
+Asia/Kolkata time (02:30 and 14:30 UTC); it does not depend on Step 1 and
+attempts one fresh syllabus-based implementation per run. Both implementation
+workflows need the configured Groq API key and code-examples token; Step 2 exits
+successfully without generating if the report has no new selected example or
+the source was already implemented.
 
 To run the offline tests locally, no keys or extra packages are needed:
 
@@ -99,6 +106,6 @@ and saves finder state in `repo-finder/tracker_state.json`.
 | `repo-example-impl/` | Report consumer, duplicate preflight, Groq-backed generator, publisher, and offline tests |
 | `.github/workflows/daily-roadmap-implementation.yml` | Independent daily/manual Step 3 workflow, testing generated code without secrets before publishing |
 | `repo-example-impl/roadmap-impl/` | Live Java/Python syllabus and project selector, generated lessons, no-repeat tracker, and workflow tests |
-| `prafullkherde/code-examples` | Separate destination repository for UTC timestamped learning examples |
+| `prafullkherde/code-examples` | Separate destination repository for Step 2 examples and Roadmap lessons under `roadmap-lessons/` |
 
 Audit status and remediation history are recorded in [AUDIT.md](AUDIT.md).

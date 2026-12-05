@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 import urllib.error
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -57,6 +58,23 @@ def valid_java_files():
 
 
 class CatalogTests(unittest.TestCase):
+    def test_examples_are_grouped_by_minute_and_language_concept(self):
+        generated_at = datetime(2026, 12, 5, 9, 50, tzinfo=timezone.utc)
+        java_directory = roadmap.code_examples_directory(
+            "Java", "Method Overloading and Overriding", generated_at
+        )
+        self.assertEqual(
+            java_directory,
+            "roadmap-lessons/2026-12-05-09-50/"
+            "java-method-overloading-and-overriding",
+        )
+        self.assertNotEqual(
+            roadmap.code_examples_directory(
+                "Python", "Method Overloading and Overriding", generated_at
+            ),
+            java_directory,
+        )
+
     def test_reads_java_and_python_links_from_both_live_catalog_shapes(self):
         pbl = """
 ## Java:
@@ -123,6 +141,20 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(candidate["language"], "Java")
         self.assertEqual(candidate["topic"]["id"], "java/new.md")
         self.assertEqual(candidate["project"]["url"], "https://example.test/java")
+
+    def test_used_topic_is_skipped_but_same_concept_in_another_language_is_allowed(self):
+        topics = {
+            "Java": [{"id": "java/methods.md", "title": "Method overloading"}],
+            "Python": [{"id": "python/methods.md", "title": "Method overloading"}],
+        }
+        candidate = roadmap.select_candidate(
+            topics,
+            [],
+            {"used_topics": ["java/methods.md"], "used_projects": []},
+            chooser=mock.Mock(choice=lambda values: values[0]),
+        )
+        self.assertEqual(candidate["language"], "Python")
+        self.assertEqual(candidate["topic"]["id"], "python/methods.md")
 
     def test_omits_unrelated_project_references(self):
         projects = [{
@@ -234,7 +266,8 @@ class GeneratedLessonTests(unittest.TestCase):
         )
         self.assertIn("https://example.test/roadmap", files["README.md"])
         self.assertIn("https://example.test/project", files["README.md"])
-        self.assertIn("not a copy", files["README.md"])
+        self.assertNotIn("not a copy", files["README.md"])
+        self.assertNotIn("original teaching code", files["README.md"])
 
     def test_adds_syllabus_source_without_claiming_unrelated_project(self):
         candidate = {
@@ -246,6 +279,7 @@ class GeneratedLessonTests(unittest.TestCase):
         )
         self.assertIn("https://example.test/roadmap", files["README.md"])
         self.assertNotIn("project catalog reference", files["README.md"])
+        self.assertNotIn("not a copy", files["README.md"])
 
     def test_prompt_supports_syllabus_only_generation(self):
         system, user = roadmap.build_prompt(
