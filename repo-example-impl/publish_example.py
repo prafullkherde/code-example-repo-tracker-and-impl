@@ -183,7 +183,9 @@ def _add_roadmap_folder_structure(content):
         return content
     tree = content[code_start:code_end]
     if "roadmap-lessons/" in tree:
-        return content
+        if tree.endswith("\n"):
+            return content
+        return content[:code_end] + "\n" + content[code_end:]
     addition = (
         "\n\nroadmap-lessons/\n"
         "└── YYYY-MM-DD-HH-MM/\n"
@@ -191,7 +193,7 @@ def _add_roadmap_folder_structure(content):
         "        ├── README.md\n"
         "        ├── source.json\n"
         "        ├── implementation source\n"
-        "        └── tests"
+        "        └── tests\n"
     )
     return content[:code_end] + addition + content[code_end:]
 

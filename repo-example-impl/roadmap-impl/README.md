@@ -16,13 +16,13 @@ The independent **Step 3 - Roadmap Implementation** Action runs daily at
 08:00 and 20:00 Asia/Kolkata time (02:30 and 14:30 UTC) and supports manual
 dispatch. It does not depend on Repo Finder or the existing Step 2
 implementation workflow. Each successful run on `main` adds one tested lesson
-under `lessons/`, updates `INDEX.md` and `tracker_state.json`, and publishes the
-lesson to `prafullkherde/code-examples` under
+to `prafullkherde/code-examples` under
 `roadmap-lessons/YYYY-MM-DD-HH-MM/<language>-<lesson-concept>/`, updating that
-repository's Roadmap lessons index. Folder timestamps use UTC. A used syllabus
-topic is never selected again; a corresponding topic in a different language
-may be generated as its own lesson. Project-reference history also prevents
-repeats.
+repository's Roadmap lessons index. This repository stores only
+`tracker_state.json` to prevent repeated topics. Folder timestamps use UTC.
+A used syllabus topic is never selected again; a corresponding topic in a
+different language may be generated as its own lesson. Project-reference
+history also prevents repeats.
 When the required syllabus source, model, or tests fail, the workflow fails
 without publishing or recording a lesson. If no unused safe syllabus topics
 remain, the run also fails explicitly rather than claiming success. Unreadable

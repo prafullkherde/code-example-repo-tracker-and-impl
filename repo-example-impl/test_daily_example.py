@@ -543,6 +543,7 @@ class PublishingTests(unittest.TestCase):
             )
             self.assertIn("roadmap-lessons/", index)
             self.assertIn("<language>-<lesson-concept>/", index)
+            self.assertIn("        └── tests\n```", index)
             self.assertIn(f"({record['directory']}/README.md)", index)
 
     def test_publisher_refuses_to_overwrite_an_existing_example(self):

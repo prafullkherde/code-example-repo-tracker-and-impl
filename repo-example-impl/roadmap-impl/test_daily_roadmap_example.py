@@ -479,6 +479,42 @@ class GeneratedLessonTests(unittest.TestCase):
             self.assertEqual(saved_state["used_topics"], [record["topic"]["id"]])
             self.assertEqual(saved_state["used_projects"], [])
 
+    def test_tracker_only_publish_does_not_store_lesson_in_this_repository(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            incoming = root / "incoming"
+            incoming.mkdir()
+            for path, content in valid_python_files().items():
+                target = incoming / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(content, encoding="utf-8")
+            record = {
+                "language": "Python",
+                "lesson_title": "Python arrays in a tiny task queue",
+                "date": "2026-12-05",
+                "generated_at": "2026-12-05T03:30:00+00:00",
+                "topic": {"id": "roadmaps/python/content/arrays@id.md"},
+                "topic_title": "Arrays",
+                "project": None,
+            }
+            (incoming / "source.json").write_text(json.dumps(record), encoding="utf-8")
+            project = root / "roadmap-impl"
+            project.mkdir()
+            state_path = project / "tracker_state.json"
+            state_path.write_text(json.dumps({
+                "schema_version": 1,
+                "used_topics": [],
+                "used_projects": [],
+                "last_successful_run": None,
+            }), encoding="utf-8")
+
+            roadmap.publish(incoming, project, state_path, tracker_only=True)
+
+            saved_state = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertEqual(saved_state["used_topics"], [record["topic"]["id"]])
+            self.assertFalse((project / "lessons").exists())
+            self.assertFalse((project / "INDEX.md").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
