@@ -8,13 +8,22 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 
-ALLOWED_FILES = {
-    "README.md",
-    "src/example.py",
-    "tests/__init__.py",
-    "tests/test_example.py",
-    "source.json",
+ALLOWED_FILES_BY_LANGUAGE = {
+    "Python": {
+        "README.md",
+        "src/example.py",
+        "tests/__init__.py",
+        "tests/test_example.py",
+        "source.json",
+    },
+    "Java": {
+        "README.md",
+        "src/Main.java",
+        "tests/ExampleTest.java",
+        "source.json",
+    },
 }
+ALLOWED_FILES = ALLOWED_FILES_BY_LANGUAGE["Python"]
 DESTINATION_PATTERN = re.compile(
     r"examples/\d{4}-\d{2}-\d{2}-(?:[01]\d|2[0-3])-[0-5]\d/"
     r"[a-z0-9]+(?:-[a-z0-9]+)*"
@@ -29,6 +38,14 @@ def publish(input_dir, repository_dir):
         record = json.loads(source_record_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise ValueError(f"Invalid generated source metadata: {error}") from error
+
+    language = record.get("language")
+    allowed_files = ALLOWED_FILES_BY_LANGUAGE.get(
+        language,
+        ALLOWED_FILES if language is None else None,
+    )
+    if allowed_files is None:
+        raise ValueError("Generated source metadata has an unsupported language")
 
     directory = record.get("directory")
     if not isinstance(directory, str) or not DESTINATION_PATTERN.fullmatch(directory):
@@ -45,7 +62,7 @@ def publish(input_dir, repository_dir):
     if not destination.is_relative_to(repository_dir):
         raise ValueError("Generated destination escapes the code-examples repository")
     if destination.exists():
-        for relative_path in ALLOWED_FILES:
+        for relative_path in allowed_files:
             existing = destination / relative_path
             incoming = source_dir / relative_path
             if (
@@ -63,7 +80,7 @@ def publish(input_dir, repository_dir):
 
     if any(path.is_symlink() for path in source_dir.rglob("*")):
         raise ValueError("Generated output must not contain symbolic links")
-    for relative_path in ALLOWED_FILES:
+    for relative_path in allowed_files:
         source = source_dir / relative_path
         if source.is_symlink() or not source.is_file():
             raise ValueError(f"Generated output is missing a regular file: {relative_path}")
@@ -72,11 +89,11 @@ def publish(input_dir, repository_dir):
         for path in source_dir.rglob("*")
         if path.is_file()
     }
-    if actual_files != ALLOWED_FILES:
+    if actual_files != allowed_files:
         raise ValueError("Generated output contains unexpected or missing files")
 
     destination.mkdir(parents=True, exist_ok=True)
-    for relative_path in ALLOWED_FILES:
+    for relative_path in allowed_files:
         target = destination / relative_path
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source_dir / relative_path, target)

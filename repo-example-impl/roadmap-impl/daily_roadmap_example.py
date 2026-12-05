@@ -679,11 +679,19 @@ def generate(output_dir, state_path):
         line[2:].strip() for line in files["README.md"].splitlines()
         if line.startswith("# ") and not line.startswith("## ")
     )
+    code_examples_slug = _slug(
+        f"roadmap-{candidate['language']}-{title}"
+    )
     record = {
         "language": candidate["language"],
         "lesson_title": title,
         "date": generated_at.date().isoformat(),
         "generated_at": generated_at.isoformat(),
+        "directory": (
+            f"examples/{generated_at.strftime('%Y-%m-%d-%H-%M')}/"
+            f"{code_examples_slug}"
+        ),
+        "learning_level": f"Roadmap - {candidate['language']}",
         "topic": candidate["topic"],
         "topic_title": topic["title"],
         "project": candidate["project"],

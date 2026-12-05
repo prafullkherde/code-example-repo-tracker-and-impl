@@ -489,6 +489,42 @@ class ExistingExampleTests(unittest.TestCase):
 
 
 class PublishingTests(unittest.TestCase):
+    def test_publisher_supports_java_roadmap_lessons(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            generated = root / "generated"
+            destination_repo = root / "repo"
+            generated.mkdir()
+            record = {
+                "date": "2026-12-05",
+                "generated_at": "2026-12-05T03:45:00+00:00",
+                "directory": "examples/2026-12-05-03-45/roadmap-java-arrays",
+                "lesson_title": "Java arrays for a task queue",
+                "learning_level": "Roadmap - Java",
+                "language": "Java",
+            }
+            for relative_path in publish_example.ALLOWED_FILES_BY_LANGUAGE["Java"]:
+                target = generated / relative_path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if relative_path == "source.json":
+                    target.write_text(json.dumps(record), encoding="utf-8")
+                else:
+                    target.write_text("example content\n", encoding="utf-8")
+
+            publish_example.publish(generated, destination_repo)
+
+            published = destination_repo / record["directory"]
+            self.assertTrue((published / "src/Main.java").is_file())
+            self.assertTrue((published / "tests/ExampleTest.java").is_file())
+            self.assertFalse((published / "src/example.py").exists())
+            index = (destination_repo / "README.md").read_text(encoding="utf-8")
+            self.assertIn(
+                "2026-12-05 03:45 UTC — Java arrays for a task queue "
+                "(Roadmap - Java)",
+                index,
+            )
+            self.assertIn(f"({record['directory']}/README.md)", index)
+
     def test_publisher_refuses_to_overwrite_an_existing_example(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -14,9 +14,11 @@ original lesson rather than copying the upstream project.
 
 The independent **Step 3 - Roadmap Implementation** Action runs daily at
 03:30 UTC and supports manual dispatch. It does not depend on Repo Finder or
-the existing Step 2 implementation workflow. Each successful run adds exactly
-one tested lesson under `lessons/`, adds its entry to `INDEX.md`, and updates
-`tracker_state.json`. Topic and project-reference history prevents repeats.
+the existing Step 2 implementation workflow. Each successful run on `main` adds
+one tested lesson under `lessons/`, updates `INDEX.md` and `tracker_state.json`,
+and publishes the lesson to `prafullkherde/code-examples` under
+`examples/YYYY-MM-DD-HH-MM/<lesson-concept>/`, updating that repository's
+README. Topic and project-reference history prevents repeats.
 When the required syllabus source, model, or tests fail, the workflow fails
 without publishing or recording a lesson. If no unused safe syllabus topics
 remain, the run also fails explicitly rather than claiming success. Unreadable
@@ -29,18 +31,18 @@ No external lesson dependencies are installed. Generation uses Groq's
 `openai/gpt-oss-120b` in JSON Object mode, low reasoning effort, and a 3,000
 completion-token ceiling. The code validator enforces the exact file contract;
 transient API failures retry, and 429 responses honor `Retry-After` within a
-bounded window. Configure the repository Actions secret
-`GROQ_API_KEY_FOR_CODE_EXAMPLES` to enable generation.
-Repository Actions settings must allow workflows to write repository contents
-so the final job can commit tested lessons and tracker updates.
+bounded window. Configure the repository Actions secrets
+`GROQ_API_KEY_FOR_CODE_EXAMPLES` and `CODE_EXAMPLES_TOKEN` to enable generation
+and publishing. `CODE_EXAMPLES_TOKEN` needs contents-write access to
+`prafullkherde/code-examples`; the workflow's `GITHUB_TOKEN` writes the
+Roadmap lesson and tracker updates to this repository.
 
 Dispatching Step 3 on a non-`main` branch runs the same generation and
-secret-free tests but does not commit the generated lesson. This allows a
-branch to verify its Groq integration before merge without adding a generated
-sample to the pull request. Since GitHub only permits dispatching a workflow
-that exists on the default branch, pre-merge verification is available by
-adding the `groq-live-test` label to a same-repository pull request; fork PRs
-are excluded.
+secret-free tests but does not commit or publish the generated lesson. This
+allows a branch to verify its Groq integration before merge without changing
+either repository. Since GitHub only permits dispatching a workflow that exists
+on the default branch, pre-merge verification is available by adding the
+`groq-live-test` label to a same-repository pull request; fork PRs are excluded.
 
 Run the offline selector and validation tests locally:
 
