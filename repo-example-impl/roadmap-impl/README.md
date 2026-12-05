@@ -1,0 +1,48 @@
+# Roadmap-based implementation
+
+This independent subproject uses the live Java and Python syllabus topics from
+[`nilbuild/developer-roadmap`](https://github.com/nilbuild/developer-roadmap),
+plus live project references from
+[`project-based-learning`](https://github.com/practical-tutorials/project-based-learning)
+and [`build-your-own-x`](https://github.com/codecrafters-io/build-your-own-x).
+Each successful run randomly picks one language, one not-yet-used roadmap
+topic, and one not-yet-used project reference for that language. The model
+retrieves the selected topic and project page, then creates a small original
+lesson rather than copying the upstream project.
+
+The independent **Step 3 - Roadmap Implementation** Action runs daily at
+03:30 UTC and supports manual dispatch. It does not depend on Repo Finder or
+the existing Step 2 implementation workflow. Each successful run adds exactly
+one tested lesson under `lessons/`, adds its entry to `INDEX.md`, and updates
+`tracker_state.json`. Topic and project-reference history prevents repeats.
+When the external sources, model, or tests fail, the workflow fails without
+publishing or recording a lesson. If no unused source pairs remain, the run
+also fails explicitly rather than claiming success.
+
+The workflow generates in a job with the Groq API key, runs generated code in a
+separate job with no secrets, and publishes only after tests pass. Java lessons
+use Java 21 and plain `javac`; Python lessons use Python 3.12 and `unittest`.
+No external lesson dependencies are installed. Generation uses Groq's
+`openai/gpt-oss-120b` in JSON Object mode, low reasoning effort, and a 3,000
+completion-token ceiling. The code validator enforces the exact file contract;
+transient API failures retry, and 429 responses honor `Retry-After` within a
+bounded window. Configure the repository Actions secret
+`GROQ_API_KEY_FOR_CODE_EXAMPLES` to enable generation.
+Repository Actions settings must allow workflows to write repository contents
+so the final job can commit tested lessons and tracker updates.
+
+Dispatching Step 3 on a non-`main` branch runs the same generation and
+secret-free tests but does not commit the generated lesson. This allows a
+branch to verify its Groq integration before merge without adding a generated
+sample to the pull request.
+
+Run the offline selector and validation tests locally:
+
+```bash
+cd repo-example-impl/roadmap-impl
+python -m unittest -v
+```
+
+Retrieved syllabus pages, project links, and tutorial text are untrusted
+reference material. A generated lesson is an original teaching example, not a
+security audit or endorsement of its source links.
