@@ -38,6 +38,14 @@ MAX_TUTORIAL_CHARS = 4_000
 MAX_GENERATED_BYTES = 32_000
 MAX_COMPLETION_TOKENS = 3_000
 MAX_RETRY_AFTER_SECONDS = 300
+MAX_PROJECT_FETCH_ATTEMPTS = 12
+PROJECT_FETCH_TIMEOUT_SECONDS = 15
+UNSAFE_TITLE_TERMS = {
+    "attack", "brute force", "captcha", "credential theft", "cryptography",
+    "cyber", "exploit", "hacking", "keylogger", "malware", "password cracking",
+    "penetration", "phishing", "ransomware", "reverse shell", "security",
+    "session hijack", "shellcode", "vulnerability", "vpn",
+}
 LANGUAGE_FILES = {
     "Java": {"README.md", "src/Main.java", "tests/ExampleTest.java"},
     "Python": {
@@ -80,7 +88,7 @@ class _PageText(HTMLParser):
             self.parts.append(data)
 
 
-def fetch_bytes(url, limit, headers=None):
+def fetch_bytes(url, limit, headers=None, timeout=30):
     parts = urllib.parse.urlsplit(url)
     if parts.scheme not in {"https", "http"} or not parts.hostname or parts.username:
         raise ValueError(f"Refusing an invalid source URL: {url!r}")
@@ -88,7 +96,7 @@ def fetch_bytes(url, limit, headers=None):
     request_headers.update(headers or {})
     request = urllib.request.Request(url, headers=request_headers)
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             if urllib.parse.urlsplit(response.geturl()).scheme != "https":
                 raise ValueError("Source redirected to a non-HTTPS URL")
             content = response.read(limit + 1)
@@ -118,6 +126,31 @@ def _title_from_topic_file(name):
     )
 
 
+def _safe_learning_title(title):
+    normalized = re.sub(r"[^a-z0-9]+", " ", title.casefold()).strip()
+    return not any(
+        f" {term} " in f" {normalized} "
+        for term in UNSAFE_TITLE_TERMS
+    )
+
+
+def _usable_project_url(url):
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme != "https" or not parts.hostname or parts.username:
+        return False
+    host = parts.hostname.casefold().removeprefix("www.")
+    if any(
+        host == domain or host.endswith("." + domain)
+        for domain in ("youtube.com", "youtube-nocookie.com", "youtu.be", "vimeo.com")
+    ):
+        return False
+    if Path(parts.path.casefold()).suffix in {
+        ".m3u8", ".mp3", ".mp4", ".pdf", ".webm",
+    }:
+        return False
+    return True
+
+
 def _catalog_links(readme, source):
     results = []
     if source == "project-based-learning":
@@ -132,7 +165,7 @@ def _catalog_links(readme, source):
             for title, url in re.findall(
                 r"\[([^\]]+)\]\((https?://[^)\s]+)\)", section.group(1)
             ):
-                if url.startswith(("https://", "http://")):
+                if _usable_project_url(url) and _safe_learning_title(title):
                     results.append({
                         "language": language,
                         "title": re.sub(r"\s+", " ", title).strip(),
@@ -150,6 +183,10 @@ def _catalog_links(readme, source):
                 part.strip().casefold()
                 for part in match.group("languages").split("/")
             }
+            if not _usable_project_url(match.group("url")) or not _safe_learning_title(
+                match.group("title")
+            ):
+                continue
             for language in ("Java", "Python"):
                 if language.casefold() in languages:
                     results.append({
@@ -186,6 +223,7 @@ def load_live_catalogs():
                 and "/" not in path.removeprefix(
                     f"roadmaps/{language.casefold()}/content/"
                 )
+                and _safe_learning_title(_title_from_topic_file(name))
             ):
                 topics[language].append({
                     "id": path,
@@ -214,11 +252,16 @@ def select_candidate(topics, catalogs, state, chooser=random):
     for language in ("Java", "Python"):
         language_topics = [
             item for item in topics.get(language, [])
-            if item["id"] not in used_topics
+            if item["id"] not in used_topics and _safe_learning_title(item["title"])
         ]
         language_projects = [
             item for item in catalogs
-            if item["language"] == language and item["url"] not in used_projects
+            if (
+                item["language"] == language
+                and item["url"] not in used_projects
+                and _safe_learning_title(item["title"])
+                and _usable_project_url(item["url"])
+            )
         ]
         if language_topics and language_projects:
             available[language] = (language_topics, language_projects)
@@ -247,12 +290,18 @@ def _topic_text(candidate):
         line for line in lines
         if not line.startswith("#") and not line.startswith("- [")
     )
+    if not _safe_learning_title(title):
+        raise ValueError(f"Refusing an unsafe or out-of-scope syllabus topic: {title}")
     return {"title": title, "description": description[:MAX_TOPIC_CHARS]}
 
 
 def _tutorial_text(candidate):
     url = candidate["project"]["url"]
-    content = fetch_bytes(url, MAX_PAGE_BYTES)
+    content = fetch_bytes(
+        url,
+        MAX_PAGE_BYTES,
+        timeout=PROJECT_FETCH_TIMEOUT_SECONDS,
+    )
     content_type = " ".join(
         str(value) for value in (url, content[:300])
     ).lower()
@@ -288,7 +337,9 @@ def build_prompt(candidate, topic, tutorial):
         "the implementation. The README must contain sections titled Learning "
         "aim, Fundamentals, How the code works, Requirements, Run the example, "
         "Run the tests, Expected result, and Try changing it, with commands and "
-        "expected output matching the files. Use safe, benign examples only."
+        "expected output matching the files. Use safe, benign examples only; "
+        "do not create security tools, credential attacks, exploitation, "
+        "malware, bypasses, or offensive network techniques."
     )
     if language == "Python":
         system += (
@@ -554,7 +605,7 @@ def generate(output_dir, state_path):
         ]
         random.SystemRandom().shuffle(candidates)
         last_error = None
-        for project in candidates[:7]:
+        for project in candidates[:MAX_PROJECT_FETCH_ATTEMPTS - 1]:
             candidate["project"] = project
             try:
                 tutorial = _tutorial_text(candidate)

@@ -80,14 +80,38 @@ class CatalogTests(unittest.TestCase):
             },
         )
 
+    def test_excludes_video_http_and_security_offensive_references(self):
+        catalog = """
+## Java:
+- [Build an interpreter](https://example.test/interpreter)
+- [Build a VPN](https://example.test/vpn)
+- [Video lesson](https://www.youtube.com/watch?v=example)
+- [Insecure link](http://example.test/java)
+"""
+        links = roadmap._catalog_links(catalog, "project-based-learning")
+        self.assertEqual([item["title"] for item in links], ["Build an interpreter"])
+        self.assertFalse(roadmap._safe_learning_title("Break a CAPTCHA System"))
+        self.assertFalse(roadmap._safe_learning_title("Java cryptography"))
+
     def test_selects_only_unused_language_topic_and_project(self):
         topics = {
-            "Java": [{"id": "java/used.md"}, {"id": "java/new.md"}],
-            "Python": [{"id": "python/new.md"}],
+            "Java": [
+                {"id": "java/used.md", "title": "Used Java topic"},
+                {"id": "java/new.md", "title": "New Java topic"},
+            ],
+            "Python": [{"id": "python/new.md", "title": "New Python topic"}],
         }
         projects = [
-            {"language": "Java", "url": "https://example.test/java"},
-            {"language": "Python", "url": "https://example.test/python"},
+            {
+                "language": "Java",
+                "url": "https://example.test/java",
+                "title": "Java project",
+            },
+            {
+                "language": "Python",
+                "url": "https://example.test/python",
+                "title": "Python project",
+            },
         ]
         state = {
             "used_topics": ["java/used.md", "python/new.md"],
@@ -103,8 +127,8 @@ class CatalogTests(unittest.TestCase):
     def test_fails_explicitly_when_all_topics_or_projects_are_used(self):
         with self.assertRaisesRegex(RuntimeError, "No unimplemented"):
             roadmap.select_candidate(
-                {"Java": [{"id": "j"}], "Python": []},
-                [{"language": "Java", "url": "u"}],
+                {"Java": [{"id": "j", "title": "Java topic"}], "Python": []},
+                [{"language": "Java", "url": "u", "title": "Java project"}],
                 {"used_topics": ["j"], "used_projects": []},
             )
 
