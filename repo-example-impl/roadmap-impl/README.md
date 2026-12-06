@@ -12,14 +12,18 @@ lesson without claiming an unrelated project connection. The model retrieves
 the selected topic and, when relevant, project page, then creates a small
 original lesson rather than copying the upstream project.
 
-The independent **Step 3 - Roadmap Implementation** Action runs daily at
-08:00 and 20:00 Asia/Kolkata time (02:30 and 14:30 UTC) and supports manual
-dispatch. It does not depend on Repo Finder or the existing Step 2
-implementation workflow. Each successful run on `main` adds one tested lesson
-to `prafullkherde/code-examples` under
+The independent **Step 3 - Roadmap Implementation** Action supports manual
+dispatch and schedules randomized starts between 08:00–09:00 Asia/Kolkata
+Monday through Saturday mornings and 20:00–21:00 Monday through Friday
+evenings. GitHub may delay scheduled events; runs that start outside their
+window are skipped. It does not depend on Repo Finder or the existing Step 2
+implementation workflow. Each successful run on `main` opens and merges a PR
+in `prafullkherde/code-examples` containing one tested lesson under
 `roadmap-lessons/YYYY-MM-DD-HH-MM/<language>-<lesson-concept>/`, updating that
-repository's Roadmap lessons index. This repository stores only
-`tracker_state.json` to prevent repeated topics. Folder timestamps use UTC.
+repository's Roadmap lessons index and its no-repeat state at
+`roadmap-lessons/tracker_state.json`. The initial state is seeded from this
+repository's existing tracker history; generated runs do not commit to this
+repository. Folder timestamps use UTC.
 A used syllabus topic is never selected again; a corresponding topic in a
 different language may be generated as its own lesson. Project-reference
 history also prevents repeats.
@@ -37,9 +41,10 @@ completion-token ceiling. The code validator enforces the exact file contract;
 transient API failures retry, and 429 responses honor `Retry-After` within a
 bounded window. Configure the repository Actions secrets
 `GROQ_API_KEY_FOR_CODE_EXAMPLES` and `CODE_EXAMPLES_TOKEN` to enable generation
-and publishing. `CODE_EXAMPLES_TOKEN` needs contents-write access to
-`prafullkherde/code-examples`; the workflow's `GITHUB_TOKEN` writes the
-Roadmap lesson and tracker updates to this repository.
+and publishing. `CODE_EXAMPLES_TOKEN` needs contents-write and pull-request
+access to `prafullkherde/code-examples`; it creates and merges a PR only after
+the generated lesson tests pass. The workflow's `GITHUB_TOKEN` has read-only
+access to this repository.
 
 Dispatching Step 3 on a non-`main` branch runs the same generation and
 secret-free tests but does not commit or publish the generated lesson. This
