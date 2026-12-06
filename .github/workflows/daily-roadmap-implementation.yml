@@ -176,6 +176,15 @@ jobs:
           name: roadmap-lesson
           path: generated-roadmap-lesson
 
+      - name: Initialize no-repeat state in code-examples
+        if: github.ref == 'refs/heads/main'
+        run: |
+          state_path="code-examples/roadmap-lessons/tracker_state.json"
+          mkdir -p "$(dirname "$state_path")"
+          if [[ ! -f "$state_path" ]]; then
+            cp repo-example-impl/roadmap-impl/tracker_state.json "$state_path"
+          fi
+
       - name: Advance no-repeat state in code-examples
         if: github.ref == 'refs/heads/main'
         run: >-
