@@ -46,6 +46,28 @@ access to `prafullkherde/code-examples`; it creates and merges a PR only after
 the generated lesson tests pass. The workflow's `GITHUB_TOKEN` has read-only
 access to this repository.
 
+### Import policy and test-failure history
+
+Generated code is treated as untrusted. Python lessons may use standard-library
+modules, but modules that expose operating-system, filesystem, network,
+process, or interpreter-level capabilities are blocked; `sys` is deliberately
+on that denylist because generated beginner examples do not need interpreter
+or process access. Do not remove the restriction just to make a generated
+lesson pass; first check whether the import is necessary and safe.
+
+A failed generated lesson is not committed or published. The recommended
+recovery is to correct the generator prompt or lesson, rerun the tests, and
+publish only after they pass. The test job intentionally has no secrets, so
+automatic model-based repair should not be added by executing generated code in
+the generation job with the API key available.
+
+- **2026-12-06, run 47611567327:** the generated Python lesson passed generation
+  validation but failed `test_basic_table` (spacing differed from expected
+  columns) and `test_varying_lengths` (the rendered line did not end in `Tiny`).
+  This run did not fail on a disallowed `sys` import. The test gate correctly
+  prevented publishing the lesson; fix the generation behavior and rerun before
+  allowing publication.
+
 Dispatching Step 3 on a non-`main` branch runs the same generation and
 secret-free tests but does not commit or publish the generated lesson. This
 allows a branch to verify its Groq integration before merge without changing
