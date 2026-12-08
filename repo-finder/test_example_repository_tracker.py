@@ -656,12 +656,12 @@ class ReportTests(unittest.TestCase):
             [],
         )
 
-    def test_report_warns_when_fewer_than_five_fresh_examples_are_available(self):
+    def test_report_warns_when_no_fresh_examples_are_available(self):
         rendered = tracker.render_report(
             "2026-12-03T12:00:00Z",
             [(LEVELS["learning_levels"][0], None, tracker._new_diagnostics())],
         )
-        self.assertIn("target 5, maximum 10 per run", rendered)
+        self.assertIn("target 1, maximum 10 per run", rendered)
         self.assertIn("Only 0 fresh qualifying example folder(s) were found", rendered)
 
     def test_report_contains_folder_links_english_notes_and_learning_order(self):

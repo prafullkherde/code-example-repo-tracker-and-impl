@@ -227,6 +227,17 @@ class GeneratedLessonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "safe-example"):
             roadmap.validate_generated_files("Java", unsafe_java)
 
+    def test_rejects_equals_on_primitive_java_results(self):
+        invalid_java = valid_java_files()
+        invalid_java["tests/ExampleTest.java"] = invalid_java[
+            "tests/ExampleTest.java"
+        ].replace(
+            "Main.first(new int[]{1}) != 1",
+            "!Main.first(new int[]{1}).equals(1)",
+        )
+        with self.assertRaisesRegex(ValueError, "primitive method Main.first"):
+            roadmap.validate_generated_files("Java", invalid_java)
+
     def test_python_allows_standard_library_but_rejects_external_packages(self):
         standard_library = valid_python_files()
         standard_library["src/example.py"] = (

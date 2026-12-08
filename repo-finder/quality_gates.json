@@ -1,8 +1,8 @@
 {
   "min_stars": 25,
   "max_age_days": 365,
-  "per_query": 40,
-  "inspect_limit_per_level": 40,
+  "per_query": 50,
+  "inspect_limit_per_level": 80,
   "min_example_readme_bytes": 80,
   "max_code_files_per_example": 5,
   "max_source_file_bytes": 12000,

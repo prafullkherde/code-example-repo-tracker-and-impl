@@ -85,6 +85,7 @@
         "language:python topic:examples",
         "language:python topic:beginner",
         "language:python topic:algorithms",
+        "language:python topic:programming",
         "language:rust topic:examples",
         "language:typescript topic:examples",
         "language:zig topic:examples"
@@ -160,7 +161,10 @@
         "topic:flask",
         "topic:cli",
         "topic:command-line",
-        "topic:sqlite"
+        "topic:sqlite",
+        "topic:backend",
+        "topic:database",
+        "topic:todo"
       ]
     },
     {
@@ -230,7 +234,9 @@
         "topic:openai-api",
         "topic:prompt-engineering",
         "topic:ollama",
-        "topic:langchain"
+        "topic:langchain",
+        "topic:generative-ai",
+        "topic:chatbot"
       ]
     },
     {
@@ -284,7 +290,9 @@
         "topic:rag",
         "topic:mcp",
         "topic:ai-agents",
-        "topic:agentic-ai"
+        "topic:agentic-ai",
+        "topic:langgraph",
+        "topic:vector-database"
       ]
     },
     {
@@ -324,8 +332,10 @@
         "language:rust topic:tutorial",
         "language:go topic:examples",
         "language:go topic:tutorial",
+        "language:go topic:cli",
         "language:zig",
-        "language:zig topic:examples"
+        "language:zig topic:examples",
+        "language:rust topic:cli"
       ]
     }
   ]

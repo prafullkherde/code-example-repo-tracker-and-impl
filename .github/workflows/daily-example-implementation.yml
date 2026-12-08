@@ -153,32 +153,56 @@ jobs:
           echo "## Publish summary" >> "${GITHUB_STEP_SUMMARY}"
           echo "- Tested artifact published or confirmed idempotently" >> "${GITHUB_STEP_SUMMARY}"
 
-      - name: Prepare descriptive commit subject
-        id: commit_subject
-        working-directory: code-examples
+      - name: Prepare lesson PR metadata
+        id: lesson_pr
         run: |
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import json
+          import os
           import re
 
-          with open("../generated-example/source.json", encoding="utf-8") as source_file:
+          with open("generated-example/source.json", encoding="utf-8") as source_file:
               record = json.load(source_file)
           slug = record["directory"].rsplit("/", 1)[-1]
           if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
               raise ValueError("Generated lesson directory has an invalid slug")
           print(
-              "subject=docs(examples): add "
+              "branch=example-lesson/run-"
+              f"{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
+          )
+          print(
+              "title=docs(examples): add "
               f"{slug} lesson ({record['date']})"
           )
           PY
 
-      - name: Commit and push as the repository owner
+      - name: Create and merge tested lesson PR
         working-directory: code-examples
+        env:
+          GH_TOKEN: ${{ secrets.CODE_EXAMPLES_TOKEN }}
+          PR_BRANCH: ${{ steps.lesson_pr.outputs.branch }}
+          PR_TITLE: ${{ steps.lesson_pr.outputs.title }}
         run: |
           git config user.name "prafullkherde"
           git config user.email "prafullkherde@users.noreply.github.com"
+          git switch -c "$PR_BRANCH"
           git add README.md examples
-          if ! git diff --cached --quiet; then
-            git commit -m "${{ steps.commit_subject.outputs.subject }}"
-            git push origin main
+          if git diff --cached --quiet; then
+            echo "No lesson changes to publish." >&2
+            exit 1
           fi
+          git commit -m "$PR_TITLE"
+          gh auth setup-git
+          git push --set-upstream origin "$PR_BRANCH"
+          pr_url="$(gh pr create \
+            --repo prafullkherde/code-examples \
+            --base main \
+            --head "$PR_BRANCH" \
+            --title "$PR_TITLE" \
+            --body "This generated example passed the Step 2 workflow tests.")"
+          echo "Created $pr_url" >> "$GITHUB_STEP_SUMMARY"
+          gh pr merge "$pr_url" \
+            --repo prafullkherde/code-examples \
+            --squash \
+            --delete-branch
+          echo "Merged $pr_url" >> "$GITHUB_STEP_SUMMARY"
