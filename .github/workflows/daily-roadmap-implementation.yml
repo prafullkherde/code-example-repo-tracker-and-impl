@@ -2,8 +2,8 @@ name: Step 3 - Roadmap Implementation
 
 on:
   schedule:
-    - cron: "0 2 * * 1-6"
-    - cron: "0 14 * * 1-5"
+    - cron: "30 2 * * 1-6"
+    - cron: "30 14 * * 1-5"
   workflow_dispatch:
   pull_request:
     types: [labeled]
@@ -51,41 +51,6 @@ jobs:
           if [[ ! -f "$state_path" ]]; then
             cp repo-example-impl/roadmap-impl/tracker_state.json "$state_path"
           fi
-
-      - name: Wait for a random start time within the IST hour
-        if: github.event_name == 'schedule'
-        env:
-          SCHEDULE_CRON: ${{ github.event.schedule }}
-        run: |
-          python - <<'PY'
-          import os
-          import secrets
-          import time
-          from datetime import datetime, timedelta
-          from zoneinfo import ZoneInfo
-
-          window_hour = {
-              "0 2 * * 1-6": 8,
-              "0 14 * * 1-5": 20,
-          }.get(os.environ["SCHEDULE_CRON"])
-          if window_hour is None:
-              raise ValueError("Unexpected schedule; cannot select the IST window")
-
-          now = datetime.now(ZoneInfo("Asia/Kolkata"))
-          window_start = now.replace(
-              hour=window_hour, minute=0, second=0, microsecond=0
-          )
-          window_end = window_start + timedelta(hours=1)
-          if not window_start <= now < window_end:
-              raise RuntimeError(
-                  "Scheduled run started outside the configured IST hour; skipping."
-              )
-
-          target = window_start + timedelta(seconds=secrets.randbelow(3600))
-          delay = max(0, int((target - now).total_seconds()))
-          print(f"Starting at {target.isoformat()} IST; waiting {delay} seconds.")
-          time.sleep(delay)
-          PY
 
       - name: Test roadmap implementation scripts
         working-directory: repo-example-impl/roadmap-impl
