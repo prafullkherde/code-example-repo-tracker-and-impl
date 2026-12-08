@@ -395,7 +395,11 @@ def build_prompt(candidate, topic, tutorial):
             "success message. Document compilation with javac -d build "
             "src/Main.java tests/ExampleTest.java, running with java -cp build "
             "Main, and tests with java -ea -cp build ExampleTest. Do not use "
-            "file, network, process, reflection, or native APIs."
+            "file, network, process, reflection, or native APIs. In tests, "
+            "compare primitive return values (boolean, byte, short, int, long, "
+            "float, double, char) with == or !=; never call .equals() on a "
+            "primitive result. Compare object return values with "
+            "java.util.Objects.equals."
         )
     user = {
         "language": language,
@@ -517,6 +521,22 @@ def validate_generated_files(language, generated):
             or forbidden.search(tests)
         ):
             raise ValueError("Generated Java files violate the runnable safe-example contract")
+        primitive_methods = set(re.findall(
+            r"\bstatic\s+(?:(?:final|synchronized)\s+)*"
+            r"(?:boolean|byte|short|int|long|float|double|char)\s+(\w+)\s*\(",
+            source,
+        ))
+        invalid_primitive_comparison = re.search(
+            r"\bMain\s*\.\s*(\w+)\s*\([^;\n]*?\)\s*\.\s*equals\s*\(",
+            tests,
+        )
+        if invalid_primitive_comparison:
+            method_name = invalid_primitive_comparison.group(1)
+            if method_name in primitive_methods:
+                raise ValueError(
+                    f"Java tests must not call .equals() on primitive method "
+                    f"Main.{method_name}; compare primitive results with == or !="
+                )
         if "javac " not in readme or "java -cp" not in readme:
             raise ValueError("Java README must document compile and run commands")
     return files

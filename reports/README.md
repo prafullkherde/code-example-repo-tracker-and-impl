@@ -24,7 +24,7 @@ Consumers should tolerate unknown fields so the finder can extend the report
 without breaking the handoff. A change to field meanings or removal of fields
 requires a `schema_version` change.
 
-Each finder run targets at least five fresh example folders and selects at
+Each finder run targets at least one fresh example folder and selects at
 most ten. Previously selected example folders are excluded across runs.
 `implementation_queue` accumulates distinct same-day selections without a
 daily cap and resets on the next UTC date. The implementation workflow checks

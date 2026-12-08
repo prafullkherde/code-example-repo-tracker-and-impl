@@ -16,7 +16,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 
-MIN_EXAMPLES_PER_RUN = 5
+MIN_EXAMPLES_PER_RUN = 1
 MAX_EXAMPLES_PER_RUN = 10
 
 

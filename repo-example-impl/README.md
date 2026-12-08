@@ -46,7 +46,8 @@ you can compare the lesson with the original.
    restricted set of files to
    `code-examples/examples/YYYY-MM-DD-HH-MM/<lesson-concept>/` in UTC 24-hour
    time, using a readable slug from the lesson's descriptive README title,
-   update its index, and push a commit attributed to `prafullkherde`.
+   update its index, and open and merge a pull request attributed to
+   `prafullkherde`.
 
 Each implementation gets a UTC date-and-minute folder and a readable,
 concept-specific lesson folder. The README keeps consistent navigation
@@ -54,7 +55,7 @@ sections, while its title, learning aim, and fundamentals explain the specific
 concept demonstrated by that example. Step 2 reruns move to
 the next unimplemented example from the accumulated same-day finder queue;
 once all queued examples are complete, later runs stop with a detailed warning.
-The finder targets at least five fresh examples and allows up to ten per run,
+The finder targets at least one fresh example and allows up to ten per run,
 without a daily cap. The publisher
 refuses to overwrite any existing path. If the finder has not published a valid
 JSON report, an upstream file cannot be retrieved, or generation/tests fail,
@@ -69,7 +70,7 @@ runs the workflow:
 | Secret | Purpose |
 |---|---|
 | `GROQ_API_KEY_FOR_CODE_EXAMPLES` | Project-specific Groq API key used only to generate these lessons with Groq's API. This is not an OpenAI key. |
-| `CODE_EXAMPLES_TOKEN` | A fine-grained personal access token or app token used to read the separate private `code-examples` repository during preflight and push after tests pass. Grant only **Contents: read and write** on that repository. |
+| `CODE_EXAMPLES_TOKEN` | A fine-grained personal access token or app token used to read the separate private `code-examples` repository during preflight and open/merge a PR after tests pass. Grant **Contents: read and write** and **Pull requests: read and write** on that repository. |
 
 `GITHUB_TOKEN` is automatically scoped to the tracker repository and cannot
 access a different private repository. `CODE_EXAMPLES_TOKEN` is therefore
@@ -80,9 +81,9 @@ either token in files or logs.
 ### Create `CODE_EXAMPLES_TOKEN`
 
 This token is Git authentication for the workflow, not an API key for Groq.
-The workflow checks out the separate private `code-examples` repo and pushes
-the tested lesson there, so the tracker repo's automatic `GITHUB_TOKEN` is not
-sufficient.
+The workflow checks out the separate private `code-examples` repo and opens a
+PR for each tested lesson, so the tracker repo's automatic `GITHUB_TOKEN` is
+not sufficient.
 
 1. While signed in as an account that can administer `prafullkherde/code-examples`,
    open GitHub **Settings → Developer settings → Personal access tokens →
@@ -90,8 +91,8 @@ sufficient.
 2. Set **Resource owner** to `prafullkherde`, choose an appropriate expiration,
    and under **Repository access** select **Only select repositories** →
    `code-examples`.
-3. Under **Repository permissions**, grant **Contents: Read and write**.
-   No other repository permissions are needed for this workflow.
+3. Under **Repository permissions**, grant **Contents: Read and write** and
+   **Pull requests: Read and write**.
 4. Generate the token and copy it once. In
    `prafullkherde/code-example-repo-tracker-and-impl`, open **Settings →
    Secrets and variables → Actions → New repository secret**. Set the name to

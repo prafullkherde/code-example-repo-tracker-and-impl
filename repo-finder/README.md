@@ -87,11 +87,14 @@ contents so it can commit generated reports and state.
 Every run creates new timestamped `.md` and `.json` reports in the main
 repository's `reports/` directory, including multiple manual runs on the same
 day. `../reports/latest.json` always contains the latest successful run.
-The finder targets at least five fresh example folders and selects at most ten
-per run. Previously selected example folders are excluded across all runs; the
-same-day implementation queue carries unimplemented selections forward without
-a daily cap. If fewer than five fresh matches exist, the report warns and does
-not reuse a previous example to fill the target.
+The finder targets at least one fresh example folder and selects at most ten
+per run. It inspects up to 80 repositories per learning level (up from 40)
+and returns up to 50 results per query (up from 40); query coverage is
+broadened while existing license, size, and source-overview requirements remain
+in place. Previously selected example folders are excluded across all runs;
+the same-day implementation queue carries unimplemented selections forward
+without a daily cap. If no fresh matches exist, the report warns and does not
+reuse a previous example to fill the target.
 
 ## Quality gates and scoring
 
@@ -152,8 +155,8 @@ behavior before copying or adapting code.
 - Search results and repository metadata come from GitHub and can change
   between runs. This is a discovery aid, not an endorsement or security audit.
 - Previously selected example folders are excluded from future selections.
-  Each finder run targets five and selects at most ten fresh folders. The
+  Each finder run targets one and selects at most ten fresh folders. The
   implementation queue accumulates distinct same-day selections across finder
   runs and resets on the next UTC day. A level can be `not_found` when no new
-  eligible example is available; if the full five-example target cannot be
+  eligible example is available; if the one-example target cannot be
   reached, the report says so rather than repeating an earlier folder.
