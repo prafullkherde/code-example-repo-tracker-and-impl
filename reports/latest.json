@@ -1,49 +1,299 @@
 {
-  "generated_at": "2026-12-07T11:57:46.145974Z",
-  "implementation_queue": [],
+  "generated_at": "2026-12-08T03:44:18.091605Z",
+  "implementation_queue": [
+    {
+      "example": {
+        "code_files": [
+          {
+            "path": "tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm/monte_carlo_tree_search_algorithm.py",
+            "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm/monte_carlo_tree_search_algorithm.py"
+          }
+        ],
+        "matched_concepts": [
+          "algorithm"
+        ],
+        "matched_languages": [
+          "python"
+        ],
+        "path": "tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm",
+        "readme_path": null,
+        "readme_url": null,
+        "source_overview": "Returns +1 / -1 if that player has a line, 0 for a full-board draw,",
+        "source_overview_file": "tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm/monte_carlo_tree_search_algorithm.py",
+        "source_overview_url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm/monte_carlo_tree_search_algorithm.py",
+        "test_files": [],
+        "title": "Monte Carlo Tree Search Algorithm",
+        "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/tree/main/tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm"
+      },
+      "learning_level": {
+        "goal": "Study one small implementation of a foundational concept, such as arrays, functions, loops, parsing, recursion, or variables.",
+        "name": "L1 - Foundational programming concepts"
+      },
+      "repository": {
+        "default_branch": "main",
+        "description": "Build your own X - Master machine learning by building everything from scratch. It aims to cover everything from linear regression to deep learning to large language models (LLMs).",
+        "full_name": "amitshekhariitbhu/build-your-own-x-machine-learning",
+        "language": "Python",
+        "license": {
+          "key": "apache-2.0",
+          "name": "Apache License 2.0",
+          "node_id": "MDc6TGljZW5zZTI=",
+          "spdx_id": "Apache-2.0",
+          "url": "https://api.github.com/licenses/apache-2.0"
+        },
+        "stargazers_count": 824,
+        "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning"
+      }
+    },
+    {
+      "example": {
+        "code_files": [
+          {
+            "path": "tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm/proximal_policy_optimization_algorithm.py",
+            "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm/proximal_policy_optimization_algorithm.py"
+          }
+        ],
+        "matched_concepts": [
+          "algorithm"
+        ],
+        "matched_languages": [
+          "python"
+        ],
+        "path": "tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm",
+        "readme_path": null,
+        "readme_url": null,
+        "source_overview": "policy too far from the data it was collected under. We also use a learned",
+        "source_overview_file": "tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm/proximal_policy_optimization_algorithm.py",
+        "source_overview_url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm/proximal_policy_optimization_algorithm.py",
+        "test_files": [],
+        "title": "Proximal Policy Optimization Algorithm",
+        "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/tree/main/tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm"
+      },
+      "learning_level": {
+        "goal": "Study one small implementation of a foundational concept, such as arrays, functions, loops, parsing, recursion, or variables.",
+        "name": "L1 - Foundational programming concepts"
+      },
+      "repository": {
+        "default_branch": "main",
+        "description": "Build your own X - Master machine learning by building everything from scratch. It aims to cover everything from linear regression to deep learning to large language models (LLMs).",
+        "full_name": "amitshekhariitbhu/build-your-own-x-machine-learning",
+        "language": "Python",
+        "license": {
+          "key": "apache-2.0",
+          "name": "Apache License 2.0",
+          "node_id": "MDc6TGljZW5zZTI=",
+          "spdx_id": "Apache-2.0",
+          "url": "https://api.github.com/licenses/apache-2.0"
+        },
+        "stargazers_count": 824,
+        "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning"
+      }
+    },
+    {
+      "example": {
+        "code_files": [
+          {
+            "path": "air_llm/examples/train_qwen38_flash_next_lora.py",
+            "url": "https://github.com/lyogavin/airllm/blob/main/air_llm/examples/train_qwen38_flash_next_lora.py"
+          },
+          {
+            "path": "air_llm/examples/train_qwen38_lora.py",
+            "url": "https://github.com/lyogavin/airllm/blob/main/air_llm/examples/train_qwen38_lora.py"
+          }
+        ],
+        "matched_concepts": [
+          "llm"
+        ],
+        "matched_languages": [
+          "python"
+        ],
+        "path": "air_llm/examples",
+        "readme_path": null,
+        "readme_url": null,
+        "source_overview": "Streamed LoRA on Qwen3.8-27B. v1 is text-only, batch=1.",
+        "source_overview_file": "air_llm/examples/train_qwen38_lora.py",
+        "source_overview_url": "https://github.com/lyogavin/airllm/blob/main/air_llm/examples/train_qwen38_lora.py",
+        "test_files": [],
+        "title": "Air Llm",
+        "url": "https://github.com/lyogavin/airllm/tree/main/air_llm/examples"
+      },
+      "learning_level": {
+        "goal": "Read a small implementation of one model interaction, prompt, structured response, or tool call.",
+        "name": "L3 - LLM application basics"
+      },
+      "repository": {
+        "default_branch": "main",
+        "description": "AirLLM 2.8T LLM inference with single 4GB GPU",
+        "full_name": "lyogavin/airllm",
+        "language": "Jupyter Notebook",
+        "license": {
+          "key": "apache-2.0",
+          "name": "Apache License 2.0",
+          "node_id": "MDc6TGljZW5zZTI=",
+          "spdx_id": "Apache-2.0",
+          "url": "https://api.github.com/licenses/apache-2.0"
+        },
+        "stargazers_count": 44042,
+        "url": "https://github.com/lyogavin/airllm"
+      }
+    },
+    {
+      "example": {
+        "code_files": [
+          {
+            "path": "certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code/main.py",
+            "url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code/main.py"
+          }
+        ],
+        "matched_concepts": [
+          "rag",
+          "retrieval"
+        ],
+        "matched_languages": [
+          "python"
+        ],
+        "path": "certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code",
+        "readme_path": null,
+        "readme_url": null,
+        "source_overview": "Retrieval incident lab for docs/en.md in this lesson. Implements chunking, a compact BM25-style index, provenance, and retrieval evals.",
+        "source_overview_file": "certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code/main.py",
+        "source_overview_url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code/main.py",
+        "test_files": [],
+        "title": "Code",
+        "url": "https://github.com/rohitg00/ai-engineering-from-scratch/tree/main/certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code"
+      },
+      "learning_level": {
+        "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
+        "name": "L4 - Retrieval and agent patterns"
+      },
+      "repository": {
+        "default_branch": "main",
+        "description": "Learn AI Engineering! Learn it. Build it. Ship it for others.",
+        "full_name": "rohitg00/ai-engineering-from-scratch",
+        "language": "Python",
+        "license": {
+          "key": "mit",
+          "name": "MIT License",
+          "node_id": "MDc6TGljZW5zZTEz",
+          "spdx_id": "MIT",
+          "url": "https://api.github.com/licenses/mit"
+        },
+        "stargazers_count": 82091,
+        "url": "https://github.com/rohitg00/ai-engineering-from-scratch"
+      }
+    }
+  ],
   "learning_levels": [
     {
       "diagnostics": {
         "already_selected_examples": 0,
-        "example_folders_missing_readme": 482,
-        "example_folders_with_large_source_files": 111,
+        "example_folders_missing_readme": 886,
+        "example_folders_with_large_source_files": 127,
         "example_folders_with_short_readme": 0,
-        "example_folders_with_too_many_files": 104,
-        "inspected": 40,
+        "example_folders_with_too_many_files": 121,
+        "inspected": 80,
         "inspection_errors": [],
         "not_recently_pushed": 0,
         "query_errors": [],
         "run_limit_reached": 0,
-        "search_results": 229,
-        "unique_repositories": 228,
-        "without_documented_examples": 26,
-        "without_level_relevance": 14,
-        "without_license": 2,
-        "without_source_overview": 0
+        "search_results": 289,
+        "unique_repositories": 286,
+        "without_documented_examples": 54,
+        "without_level_relevance": 25,
+        "without_license": 6,
+        "without_source_overview": 1
       },
       "goal": "Study one small implementation of a foundational concept, such as arrays, functions, loops, parsing, recursion, or variables.",
       "name": "L1 - Foundational programming concepts",
-      "selection": null,
-      "status": "not_found"
+      "selection": {
+        "examples": [
+          {
+            "code_files": [
+              {
+                "path": "tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm/monte_carlo_tree_search_algorithm.py",
+                "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm/monte_carlo_tree_search_algorithm.py"
+              }
+            ],
+            "matched_concepts": [
+              "algorithm"
+            ],
+            "matched_languages": [
+              "python"
+            ],
+            "path": "tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm",
+            "readme_path": null,
+            "readme_url": null,
+            "source_overview": "Returns +1 / -1 if that player has a line, 0 for a full-board draw,",
+            "source_overview_file": "tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm/monte_carlo_tree_search_algorithm.py",
+            "source_overview_url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm/monte_carlo_tree_search_algorithm.py",
+            "test_files": [],
+            "title": "Monte Carlo Tree Search Algorithm",
+            "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/tree/main/tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm"
+          },
+          {
+            "code_files": [
+              {
+                "path": "tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm/proximal_policy_optimization_algorithm.py",
+                "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm/proximal_policy_optimization_algorithm.py"
+              }
+            ],
+            "matched_concepts": [
+              "algorithm"
+            ],
+            "matched_languages": [
+              "python"
+            ],
+            "path": "tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm",
+            "readme_path": null,
+            "readme_url": null,
+            "source_overview": "policy too far from the data it was collected under. We also use a learned",
+            "source_overview_file": "tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm/proximal_policy_optimization_algorithm.py",
+            "source_overview_url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm/proximal_policy_optimization_algorithm.py",
+            "test_files": [],
+            "title": "Proximal Policy Optimization Algorithm",
+            "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/tree/main/tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm"
+          }
+        ],
+        "repository": {
+          "default_branch": "main",
+          "description": "Build your own X - Master machine learning by building everything from scratch. It aims to cover everything from linear regression to deep learning to large language models (LLMs).",
+          "full_name": "amitshekhariitbhu/build-your-own-x-machine-learning",
+          "language": "Python",
+          "license": {
+            "key": "apache-2.0",
+            "name": "Apache License 2.0",
+            "node_id": "MDc6TGljZW5zZTI=",
+            "spdx_id": "Apache-2.0",
+            "url": "https://api.github.com/licenses/apache-2.0"
+          },
+          "stargazers_count": 824,
+          "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning"
+        },
+        "score": 3.436,
+        "star_delta": 0
+      },
+      "status": "selected"
     },
     {
       "diagnostics": {
         "already_selected_examples": 1,
-        "example_folders_missing_readme": 81,
-        "example_folders_with_large_source_files": 43,
-        "example_folders_with_short_readme": 2,
-        "example_folders_with_too_many_files": 14,
-        "inspected": 40,
-        "inspection_errors": [],
+        "example_folders_missing_readme": 235,
+        "example_folders_with_large_source_files": 53,
+        "example_folders_with_short_readme": 37,
+        "example_folders_with_too_many_files": 35,
+        "inspected": 80,
+        "inspection_errors": [
+          "ClickHouse/ClickHouse: GitHub truncated the repository tree; skipped for safety"
+        ],
         "not_recently_pushed": 0,
         "query_errors": [],
         "run_limit_reached": 0,
-        "search_results": 280,
-        "unique_repositories": 262,
-        "without_documented_examples": 21,
-        "without_level_relevance": 17,
-        "without_license": 1,
-        "without_source_overview": 3
+        "search_results": 500,
+        "unique_repositories": 458,
+        "without_documented_examples": 45,
+        "without_level_relevance": 29,
+        "without_license": 2,
+        "without_source_overview": 8
       },
       "goal": "Find a single focused feature such as one REST endpoint, CRUD operation, CLI command, or SQLite interaction.",
       "name": "L2 - Small application features",
@@ -52,75 +302,166 @@
     },
     {
       "diagnostics": {
-        "already_selected_examples": 3,
-        "example_folders_missing_readme": 197,
-        "example_folders_with_large_source_files": 128,
+        "already_selected_examples": 4,
+        "example_folders_missing_readme": 335,
+        "example_folders_with_large_source_files": 178,
         "example_folders_with_short_readme": 0,
-        "example_folders_with_too_many_files": 23,
-        "inspected": 40,
+        "example_folders_with_too_many_files": 41,
+        "inspected": 80,
         "inspection_errors": [],
         "not_recently_pushed": 0,
         "query_errors": [],
         "run_limit_reached": 0,
-        "search_results": 200,
-        "unique_repositories": 179,
-        "without_documented_examples": 22,
-        "without_level_relevance": 14,
+        "search_results": 350,
+        "unique_repositories": 296,
+        "without_documented_examples": 40,
+        "without_level_relevance": 33,
         "without_license": 0,
-        "without_source_overview": 1
+        "without_source_overview": 4
       },
       "goal": "Read a small implementation of one model interaction, prompt, structured response, or tool call.",
       "name": "L3 - LLM application basics",
-      "selection": null,
-      "status": "not_found"
+      "selection": {
+        "examples": [
+          {
+            "code_files": [
+              {
+                "path": "air_llm/examples/train_qwen38_flash_next_lora.py",
+                "url": "https://github.com/lyogavin/airllm/blob/main/air_llm/examples/train_qwen38_flash_next_lora.py"
+              },
+              {
+                "path": "air_llm/examples/train_qwen38_lora.py",
+                "url": "https://github.com/lyogavin/airllm/blob/main/air_llm/examples/train_qwen38_lora.py"
+              }
+            ],
+            "matched_concepts": [
+              "llm"
+            ],
+            "matched_languages": [
+              "python"
+            ],
+            "path": "air_llm/examples",
+            "readme_path": null,
+            "readme_url": null,
+            "source_overview": "Streamed LoRA on Qwen3.8-27B. v1 is text-only, batch=1.",
+            "source_overview_file": "air_llm/examples/train_qwen38_lora.py",
+            "source_overview_url": "https://github.com/lyogavin/airllm/blob/main/air_llm/examples/train_qwen38_lora.py",
+            "test_files": [],
+            "title": "Air Llm",
+            "url": "https://github.com/lyogavin/airllm/tree/main/air_llm/examples"
+          }
+        ],
+        "repository": {
+          "default_branch": "main",
+          "description": "AirLLM 2.8T LLM inference with single 4GB GPU",
+          "full_name": "lyogavin/airllm",
+          "language": "Jupyter Notebook",
+          "license": {
+            "key": "apache-2.0",
+            "name": "Apache License 2.0",
+            "node_id": "MDc6TGljZW5zZTI=",
+            "spdx_id": "Apache-2.0",
+            "url": "https://api.github.com/licenses/apache-2.0"
+          },
+          "stargazers_count": 44042,
+          "url": "https://github.com/lyogavin/airllm"
+        },
+        "score": 5.541,
+        "star_delta": 0
+      },
+      "status": "selected"
     },
     {
       "diagnostics": {
         "already_selected_examples": 6,
-        "example_folders_missing_readme": 153,
-        "example_folders_with_large_source_files": 49,
+        "example_folders_missing_readme": 417,
+        "example_folders_with_large_source_files": 117,
         "example_folders_with_short_readme": 0,
-        "example_folders_with_too_many_files": 19,
-        "inspected": 40,
+        "example_folders_with_too_many_files": 30,
+        "inspected": 80,
         "inspection_errors": [],
         "not_recently_pushed": 0,
         "query_errors": [],
-        "run_limit_reached": 0,
-        "search_results": 160,
-        "unique_repositories": 123,
-        "without_documented_examples": 17,
-        "without_level_relevance": 17,
-        "without_license": 0,
-        "without_source_overview": 0
+        "run_limit_reached": 1,
+        "search_results": 300,
+        "unique_repositories": 232,
+        "without_documented_examples": 33,
+        "without_level_relevance": 35,
+        "without_license": 1,
+        "without_source_overview": 2
       },
       "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
       "name": "L4 - Retrieval and agent patterns",
-      "selection": null,
-      "status": "not_found"
+      "selection": {
+        "examples": [
+          {
+            "code_files": [
+              {
+                "path": "certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code/main.py",
+                "url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code/main.py"
+              }
+            ],
+            "matched_concepts": [
+              "rag",
+              "retrieval"
+            ],
+            "matched_languages": [
+              "python"
+            ],
+            "path": "certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code",
+            "readme_path": null,
+            "readme_url": null,
+            "source_overview": "Retrieval incident lab for docs/en.md in this lesson. Implements chunking, a compact BM25-style index, provenance, and retrieval evals.",
+            "source_overview_file": "certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code/main.py",
+            "source_overview_url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code/main.py",
+            "test_files": [],
+            "title": "Code",
+            "url": "https://github.com/rohitg00/ai-engineering-from-scratch/tree/main/certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code"
+          }
+        ],
+        "repository": {
+          "default_branch": "main",
+          "description": "Learn AI Engineering! Learn it. Build it. Ship it for others.",
+          "full_name": "rohitg00/ai-engineering-from-scratch",
+          "language": "Python",
+          "license": {
+            "key": "mit",
+            "name": "MIT License",
+            "node_id": "MDc6TGljZW5zZTEz",
+            "spdx_id": "MIT",
+            "url": "https://api.github.com/licenses/mit"
+          },
+          "stargazers_count": 82091,
+          "url": "https://github.com/rohitg00/ai-engineering-from-scratch"
+        },
+        "score": 5.864,
+        "star_delta": 0
+      },
+      "status": "selected"
     },
     {
       "diagnostics": {
-        "already_selected_examples": 2,
-        "example_folders_missing_readme": 125,
-        "example_folders_with_large_source_files": 32,
+        "already_selected_examples": 0,
+        "example_folders_missing_readme": 0,
+        "example_folders_with_large_source_files": 0,
         "example_folders_with_short_readme": 0,
-        "example_folders_with_too_many_files": 2,
-        "inspected": 40,
+        "example_folders_with_too_many_files": 0,
+        "inspected": 0,
         "inspection_errors": [],
         "not_recently_pushed": 0,
         "query_errors": [],
-        "run_limit_reached": 0,
-        "search_results": 111,
-        "unique_repositories": 109,
-        "without_documented_examples": 22,
-        "without_level_relevance": 16,
-        "without_license": 2,
+        "run_limit_reached": 1,
+        "search_results": 0,
+        "unique_repositories": 0,
+        "without_documented_examples": 0,
+        "without_level_relevance": 0,
+        "without_license": 0,
         "without_source_overview": 0
       },
       "goal": "Study a small runnable example in Rust, Go, or Zig, such as an HTTP handler, parser, concurrency primitive, or CLI.",
       "name": "L5 - Systems languages",
       "selection": null,
-      "status": "not_found"
+      "status": "run_limit_reached"
     }
   ],
   "schema_version": 1,
