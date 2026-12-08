@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T03:44:18.091605Z",
+  "generated_at": "2026-12-08T13:36:37.623292Z",
   "implementation_queue": [
     {
       "example": {
@@ -181,6 +181,94 @@
         "stargazers_count": 82091,
         "url": "https://github.com/rohitg00/ai-engineering-from-scratch"
       }
+    },
+    {
+      "example": {
+        "code_files": [
+          {
+            "path": "tutorials/miscellaneous-applications/q-learning-algorithm/q_learning_algorithm.py",
+            "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/q-learning-algorithm/q_learning_algorithm.py"
+          }
+        ],
+        "matched_concepts": [
+          "algorithm"
+        ],
+        "matched_languages": [
+          "python"
+        ],
+        "path": "tutorials/miscellaneous-applications/q-learning-algorithm",
+        "readme_path": null,
+        "readme_url": null,
+        "source_overview": "Roll out a policy(state)->action, return total reward and step count",
+        "source_overview_file": "tutorials/miscellaneous-applications/q-learning-algorithm/q_learning_algorithm.py",
+        "source_overview_url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/q-learning-algorithm/q_learning_algorithm.py",
+        "test_files": [],
+        "title": "Q Learning Algorithm",
+        "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/tree/main/tutorials/miscellaneous-applications/q-learning-algorithm"
+      },
+      "learning_level": {
+        "goal": "Study one small implementation of a foundational concept, such as arrays, functions, loops, parsing, recursion, or variables.",
+        "name": "L1 - Foundational programming concepts"
+      },
+      "repository": {
+        "default_branch": "main",
+        "description": "Build your own X - Master machine learning by building everything from scratch. It aims to cover everything from linear regression to deep learning to large language models (LLMs).",
+        "full_name": "amitshekhariitbhu/build-your-own-x-machine-learning",
+        "language": "Python",
+        "license": {
+          "key": "apache-2.0",
+          "name": "Apache License 2.0",
+          "node_id": "MDc6TGljZW5zZTI=",
+          "spdx_id": "Apache-2.0",
+          "url": "https://api.github.com/licenses/apache-2.0"
+        },
+        "stargazers_count": 824,
+        "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning"
+      }
+    },
+    {
+      "example": {
+        "code_files": [
+          {
+            "path": "certifications/claude/lessons/04-context-knowledge-memory-and-caching/code/main.py",
+            "url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/claude/lessons/04-context-knowledge-memory-and-caching/code/main.py"
+          }
+        ],
+        "matched_concepts": [
+          "memory"
+        ],
+        "matched_languages": [
+          "python"
+        ],
+        "path": "certifications/claude/lessons/04-context-knowledge-memory-and-caching/code",
+        "readme_path": null,
+        "readme_url": null,
+        "source_overview": "Companion code for: certifications/claude/lessons/04-context-knowledge-memory-and-caching/docs/en.md It validates source lifecycle metadata, prompt budget, and cache eligibility. The scenario runner keeps correctness separate from cache economics.",
+        "source_overview_file": "certifications/claude/lessons/04-context-knowledge-memory-and-caching/code/main.py",
+        "source_overview_url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/claude/lessons/04-context-knowledge-memory-and-caching/code/main.py",
+        "test_files": [],
+        "title": "Code",
+        "url": "https://github.com/rohitg00/ai-engineering-from-scratch/tree/main/certifications/claude/lessons/04-context-knowledge-memory-and-caching/code"
+      },
+      "learning_level": {
+        "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
+        "name": "L4 - Retrieval and agent patterns"
+      },
+      "repository": {
+        "default_branch": "main",
+        "description": "Learn AI Engineering! Learn it. Build it. Ship it for others.",
+        "full_name": "rohitg00/ai-engineering-from-scratch",
+        "language": "Python",
+        "license": {
+          "key": "mit",
+          "name": "MIT License",
+          "node_id": "MDc6TGljZW5zZTEz",
+          "spdx_id": "MIT",
+          "url": "https://api.github.com/licenses/mit"
+        },
+        "stargazers_count": 82191,
+        "url": "https://github.com/rohitg00/ai-engineering-from-scratch"
+      }
     }
   ],
   "learning_levels": [
@@ -201,7 +289,7 @@
         "without_documented_examples": 54,
         "without_level_relevance": 25,
         "without_license": 6,
-        "without_source_overview": 1
+        "without_source_overview": 2
       },
       "goal": "Study one small implementation of a foundational concept, such as arrays, functions, loops, parsing, recursion, or variables.",
       "name": "L1 - Foundational programming concepts",
@@ -210,8 +298,8 @@
           {
             "code_files": [
               {
-                "path": "tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm/monte_carlo_tree_search_algorithm.py",
-                "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm/monte_carlo_tree_search_algorithm.py"
+                "path": "tutorials/miscellaneous-applications/q-learning-algorithm/q_learning_algorithm.py",
+                "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/q-learning-algorithm/q_learning_algorithm.py"
               }
             ],
             "matched_concepts": [
@@ -220,38 +308,15 @@
             "matched_languages": [
               "python"
             ],
-            "path": "tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm",
+            "path": "tutorials/miscellaneous-applications/q-learning-algorithm",
             "readme_path": null,
             "readme_url": null,
-            "source_overview": "Returns +1 / -1 if that player has a line, 0 for a full-board draw,",
-            "source_overview_file": "tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm/monte_carlo_tree_search_algorithm.py",
-            "source_overview_url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm/monte_carlo_tree_search_algorithm.py",
+            "source_overview": "Roll out a policy(state)->action, return total reward and step count",
+            "source_overview_file": "tutorials/miscellaneous-applications/q-learning-algorithm/q_learning_algorithm.py",
+            "source_overview_url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/q-learning-algorithm/q_learning_algorithm.py",
             "test_files": [],
-            "title": "Monte Carlo Tree Search Algorithm",
-            "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/tree/main/tutorials/miscellaneous-applications/monte-carlo-tree-search-algorithm"
-          },
-          {
-            "code_files": [
-              {
-                "path": "tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm/proximal_policy_optimization_algorithm.py",
-                "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm/proximal_policy_optimization_algorithm.py"
-              }
-            ],
-            "matched_concepts": [
-              "algorithm"
-            ],
-            "matched_languages": [
-              "python"
-            ],
-            "path": "tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm",
-            "readme_path": null,
-            "readme_url": null,
-            "source_overview": "policy too far from the data it was collected under. We also use a learned",
-            "source_overview_file": "tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm/proximal_policy_optimization_algorithm.py",
-            "source_overview_url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm/proximal_policy_optimization_algorithm.py",
-            "test_files": [],
-            "title": "Proximal Policy Optimization Algorithm",
-            "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/tree/main/tutorials/miscellaneous-applications/proximal-policy-optimization-algorithm"
+            "title": "Q Learning Algorithm",
+            "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/tree/main/tutorials/miscellaneous-applications/q-learning-algorithm"
           }
         ],
         "repository": {
@@ -277,7 +342,7 @@
     {
       "diagnostics": {
         "already_selected_examples": 1,
-        "example_folders_missing_readme": 235,
+        "example_folders_missing_readme": 236,
         "example_folders_with_large_source_files": 53,
         "example_folders_with_short_readme": 37,
         "example_folders_with_too_many_files": 35,
@@ -289,7 +354,7 @@
         "query_errors": [],
         "run_limit_reached": 0,
         "search_results": 500,
-        "unique_repositories": 458,
+        "unique_repositories": 457,
         "without_documented_examples": 45,
         "without_level_relevance": 29,
         "without_license": 2,
@@ -302,7 +367,7 @@
     },
     {
       "diagnostics": {
-        "already_selected_examples": 4,
+        "already_selected_examples": 5,
         "example_folders_missing_readme": 335,
         "example_folders_with_large_source_files": 178,
         "example_folders_with_short_readme": 0,
@@ -321,55 +386,8 @@
       },
       "goal": "Read a small implementation of one model interaction, prompt, structured response, or tool call.",
       "name": "L3 - LLM application basics",
-      "selection": {
-        "examples": [
-          {
-            "code_files": [
-              {
-                "path": "air_llm/examples/train_qwen38_flash_next_lora.py",
-                "url": "https://github.com/lyogavin/airllm/blob/main/air_llm/examples/train_qwen38_flash_next_lora.py"
-              },
-              {
-                "path": "air_llm/examples/train_qwen38_lora.py",
-                "url": "https://github.com/lyogavin/airllm/blob/main/air_llm/examples/train_qwen38_lora.py"
-              }
-            ],
-            "matched_concepts": [
-              "llm"
-            ],
-            "matched_languages": [
-              "python"
-            ],
-            "path": "air_llm/examples",
-            "readme_path": null,
-            "readme_url": null,
-            "source_overview": "Streamed LoRA on Qwen3.8-27B. v1 is text-only, batch=1.",
-            "source_overview_file": "air_llm/examples/train_qwen38_lora.py",
-            "source_overview_url": "https://github.com/lyogavin/airllm/blob/main/air_llm/examples/train_qwen38_lora.py",
-            "test_files": [],
-            "title": "Air Llm",
-            "url": "https://github.com/lyogavin/airllm/tree/main/air_llm/examples"
-          }
-        ],
-        "repository": {
-          "default_branch": "main",
-          "description": "AirLLM 2.8T LLM inference with single 4GB GPU",
-          "full_name": "lyogavin/airllm",
-          "language": "Jupyter Notebook",
-          "license": {
-            "key": "apache-2.0",
-            "name": "Apache License 2.0",
-            "node_id": "MDc6TGljZW5zZTI=",
-            "spdx_id": "Apache-2.0",
-            "url": "https://api.github.com/licenses/apache-2.0"
-          },
-          "stargazers_count": 44042,
-          "url": "https://github.com/lyogavin/airllm"
-        },
-        "score": 5.541,
-        "star_delta": 0
-      },
-      "status": "selected"
+      "selection": null,
+      "status": "not_found"
     },
     {
       "diagnostics": {
@@ -397,26 +415,25 @@
           {
             "code_files": [
               {
-                "path": "certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code/main.py",
-                "url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code/main.py"
+                "path": "certifications/claude/lessons/04-context-knowledge-memory-and-caching/code/main.py",
+                "url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/claude/lessons/04-context-knowledge-memory-and-caching/code/main.py"
               }
             ],
             "matched_concepts": [
-              "rag",
-              "retrieval"
+              "memory"
             ],
             "matched_languages": [
               "python"
             ],
-            "path": "certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code",
+            "path": "certifications/claude/lessons/04-context-knowledge-memory-and-caching/code",
             "readme_path": null,
             "readme_url": null,
-            "source_overview": "Retrieval incident lab for docs/en.md in this lesson. Implements chunking, a compact BM25-style index, provenance, and retrieval evals.",
-            "source_overview_file": "certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code/main.py",
-            "source_overview_url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code/main.py",
+            "source_overview": "Companion code for: certifications/claude/lessons/04-context-knowledge-memory-and-caching/docs/en.md It validates source lifecycle metadata, prompt budget, and cache eligibility. The scenario runner keeps correctness separate from cache economics.",
+            "source_overview_file": "certifications/claude/lessons/04-context-knowledge-memory-and-caching/code/main.py",
+            "source_overview_url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/claude/lessons/04-context-knowledge-memory-and-caching/code/main.py",
             "test_files": [],
             "title": "Code",
-            "url": "https://github.com/rohitg00/ai-engineering-from-scratch/tree/main/certifications/claude/lessons/24-rag-retrieval-and-data-pipelines/code"
+            "url": "https://github.com/rohitg00/ai-engineering-from-scratch/tree/main/certifications/claude/lessons/04-context-knowledge-memory-and-caching/code"
           }
         ],
         "repository": {
@@ -431,10 +448,10 @@
             "spdx_id": "MIT",
             "url": "https://api.github.com/licenses/mit"
           },
-          "stargazers_count": 82091,
+          "stargazers_count": 82191,
           "url": "https://github.com/rohitg00/ai-engineering-from-scratch"
         },
-        "score": 5.864,
+        "score": 5.815,
         "star_delta": 0
       },
       "status": "selected"
