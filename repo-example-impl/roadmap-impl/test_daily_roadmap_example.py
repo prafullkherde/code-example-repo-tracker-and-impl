@@ -65,7 +65,7 @@ class CatalogTests(unittest.TestCase):
         )
         self.assertEqual(
             java_directory,
-            "roadmap-lessons/2026-12-05-09-50/"
+            "roadmap-lessons/2026-12-05-15-20/"
             "java-method-overloading-and-overriding",
         )
         self.assertNotEqual(

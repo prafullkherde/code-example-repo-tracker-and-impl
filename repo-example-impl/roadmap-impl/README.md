@@ -23,7 +23,7 @@ in `prafullkherde/code-examples` containing one tested lesson under
 repository's Roadmap lessons index and its no-repeat state at
 `roadmap-lessons/tracker_state.json`. The initial state is seeded from this
 repository's existing tracker history; generated runs do not commit to this
-repository. Folder timestamps use UTC.
+repository. Folder timestamps use India Standard Time (IST, Asia/Kolkata).
 A used syllabus topic is never selected again; a corresponding topic in a
 different language may be generated as its own lesson. Project-reference
 history also prevents repeats.

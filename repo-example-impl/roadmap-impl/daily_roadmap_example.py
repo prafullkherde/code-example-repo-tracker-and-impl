@@ -15,11 +15,13 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 
 GITHUB_API = "https://api.github.com"
+LOCAL_TIMEZONE = ZoneInfo("Asia/Kolkata")
 ROADMAP_REPOSITORY = "nilbuild/developer-roadmap"
 PBL_README = (
     "https://raw.githubusercontent.com/"
@@ -651,7 +653,7 @@ def _slug(value):
 
 
 def code_examples_directory(language, title, generated_at):
-    minute = generated_at.astimezone(timezone.utc).strftime("%Y-%m-%d-%H-%M")
+    minute = generated_at.astimezone(LOCAL_TIMEZONE).strftime("%Y-%m-%d-%H-%M")
     return f"roadmap-lessons/{minute}/{_slug(f'{language}-{title}')}"
 
 
@@ -692,7 +694,7 @@ def generate(output_dir, state_path):
         request_groq(candidate["language"], candidate, topic, tutorial, api_key),
         candidate,
     )
-    generated_at = datetime.now(timezone.utc)
+    generated_at = datetime.now(LOCAL_TIMEZONE)
     title = next(
         line[2:].strip() for line in files["README.md"].splitlines()
         if line.startswith("# ") and not line.startswith("## ")
@@ -756,7 +758,7 @@ def publish(input_dir, project_dir, state_path, tracker_only=False):
         raise ValueError("Generated timestamp must include a timezone")
     topic_key = hashlib.sha256(record["topic"]["id"].encode("utf-8")).hexdigest()[:8]
     directory = (
-        generated_at.astimezone(timezone.utc).strftime("%Y-%m-%d-%H-%M")
+        generated_at.astimezone(LOCAL_TIMEZONE).strftime("%Y-%m-%d-%H-%M")
         + "-" + _slug(f"{language}-{record['topic_title']}")
         + "-" + topic_key
     )

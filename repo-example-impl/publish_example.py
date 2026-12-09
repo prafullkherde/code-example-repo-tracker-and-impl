@@ -4,8 +4,9 @@ import argparse
 import json
 import re
 import shutil
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 
 ALLOWED_FILES_BY_LANGUAGE = {
@@ -29,6 +30,8 @@ DESTINATION_PATTERN = re.compile(
     r"\d{4}-\d{2}-\d{2}-(?:[01]\d|2[0-3])-[0-5]\d/"
     r"[a-z0-9]+(?:-[a-z0-9]+)*"
 )
+LOCAL_TIMEZONE = ZoneInfo("Asia/Kolkata")
+TIMEZONE_NOTE = "**All times are in India Standard Time (IST, Asia/Kolkata).**"
 
 
 def publish(input_dir, repository_dir):
@@ -128,16 +131,26 @@ def update_index(readme_path, record):
         raise ValueError("Generated metadata must contain a valid generated_at timestamp") from error
     if generated_at.tzinfo is None:
         raise ValueError("Generated timestamp must include a timezone")
-    time_label = generated_at.astimezone(timezone.utc).strftime("%H:%M UTC")
+    time_label = generated_at.astimezone(LOCAL_TIMEZONE).strftime("%H:%M")
     link = (
         f"- [{record['date']} {time_label} — {title} ({level})]"
         f"({directory}/README.md)"
     )
     collection = record.get("collection", "examples")
     content = readme_path.read_text(encoding="utf-8") if readme_path.exists() else (
-        "# Code examples\n\nSmall, well-documented, tested code examples "
+        "# Code examples\n\n"
+        f"{TIMEZONE_NOTE}\n\nSmall, well-documented, tested code examples "
         "built from daily repository discoveries.\n"
     )
+    if TIMEZONE_NOTE not in content:
+        title_end = content.find("\n")
+        if title_end >= 0:
+            content = (
+                content[:title_end + 1]
+                + "\n"
+                + TIMEZONE_NOTE
+                + content[title_end + 1:]
+            )
     content = content.replace(
         "YYYY-MM-DD-HH-MM-SS-microseconds-AM-UTC/",
         "YYYY-MM-DD-HH-MM/",
