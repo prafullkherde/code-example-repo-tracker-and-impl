@@ -3,10 +3,13 @@
 import argparse
 import json
 import os
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from daily_example import is_implemented, no_candidate_warning, selected_candidates
+
+LOCAL_TIMEZONE = ZoneInfo("Asia/Kolkata")
 
 
 def should_generate(report_path, examples_dir, target_day):
@@ -19,7 +22,16 @@ def should_generate(report_path, examples_dir, target_day):
         ) from error
 
     generated_at = report.get("generated_at")
-    if not isinstance(generated_at, str) or not generated_at.startswith(target_day.isoformat()):
+    try:
+        timestamp = datetime.fromisoformat(generated_at)
+        report_day = (
+            timestamp.astimezone(LOCAL_TIMEZONE).date()
+            if timestamp.tzinfo is not None
+            else None
+        )
+    except (TypeError, ValueError):
+        report_day = None
+    if report_day != target_day:
         return (
             False,
             f"WARNING: No repo to implement today. The latest finder report is stale "
@@ -66,7 +78,7 @@ def main():
     parser.add_argument(
         "--date",
         type=date.fromisoformat,
-        default=datetime.now(timezone.utc).date(),
+        default=datetime.now(LOCAL_TIMEZONE).date(),
     )
     args = parser.parse_args()
 

@@ -51,12 +51,12 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual(selected["repository"]["full_name"], "sample/repo")
         destination = daily_example.destination_for(
             selected,
-            date(2026, 12, 3),
+            date(2026, 12, 4),
             datetime(2026, 12, 4, 15, 4, 5, tzinfo=timezone.utc),
         )
         self.assertEqual(
             destination,
-            "examples/2026-12-03-15-04/tool-calling",
+            "examples/2026-12-04-20-34/tool-calling",
         )
 
     def test_destination_path_uses_readable_lesson_title_without_hash(self):
@@ -439,6 +439,19 @@ class ExistingExampleTests(unittest.TestCase):
             self.assertIn("latest finder report is stale", message)
             self.assertIsNone(candidate_index)
 
+    def test_preflight_uses_local_date_for_utc_report_timestamps(self):
+        report = candidate_report()
+        report["generated_at"] = "2026-12-02T21:00:00Z"
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            report_path = root / "latest.json"
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            should_generate, _, candidate_index = check_existing.should_generate(
+                report_path, root / "examples", date(2026, 12, 3)
+            )
+        self.assertTrue(should_generate)
+        self.assertEqual(candidate_index, 0)
+
     def test_preflight_selects_next_unimplemented_candidate(self):
         report = candidate_report()
         second_example = json.loads(json.dumps(report["learning_levels"][0]["selection"]["examples"][0]))
@@ -515,7 +528,7 @@ class PublishingTests(unittest.TestCase):
                 "date": "2026-12-05",
                 "generated_at": "2026-12-05T03:45:00+00:00",
                 "collection": "roadmap-lessons",
-                "directory": "roadmap-lessons/2026-12-05-03-45/java-arrays",
+                "directory": "roadmap-lessons/2026-12-05-09-15/java-arrays",
                 "lesson_title": "Java arrays for a task queue",
                 "learning_level": "Roadmap - Java",
                 "language": "Java",
@@ -536,8 +549,10 @@ class PublishingTests(unittest.TestCase):
             self.assertFalse((published / "src/example.py").exists())
             index = (destination_repo / "README.md").read_text(encoding="utf-8")
             self.assertIn("## Roadmap lessons", index)
+            self.assertEqual(index.count(publish_example.TIMEZONE_NOTE), 1)
+            self.assertNotIn("UTC", index)
             self.assertIn(
-                "2026-12-05 03:45 UTC — Java arrays for a task queue "
+                "2026-12-05 09:15 — Java arrays for a task queue "
                 "(Roadmap - Java)",
                 index,
             )
@@ -566,7 +581,7 @@ class PublishingTests(unittest.TestCase):
             record = {
                 "date": "2026-12-03",
                 "lesson_title": "Tool calling",
-                "directory": "examples/2026-12-03-10-00/repo-tool-calling",
+                "directory": "examples/2026-12-03-15-30/repo-tool-calling",
                 "generated_at": "2026-12-03T10:00:00+00:00",
                 "learning_level": "L3",
                 "example": {"title": "Tool calling"},
@@ -595,9 +610,10 @@ class PublishingTests(unittest.TestCase):
             index = (destination_repo / "README.md").read_text(encoding="utf-8")
             self.assertEqual(index.count("Tool calling"), 1)
             self.assertLess(
-                index.index("2026-12-03 10:00 UTC"),
+                index.index("2026-12-03 15:30"),
                 index.index("## Folder structure"),
             )
+            self.assertEqual(index.count(publish_example.TIMEZONE_NOTE), 1)
             self.assertIn("Old example", index)
             self.assertIn("YYYY-MM-DD-HH-MM/", index)
 

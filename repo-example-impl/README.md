@@ -44,13 +44,13 @@ you can compare the lesson with the original.
 5. A separate job, with no API or destination-repository secret, executes the
    generated tests. Only after they pass does the publish job copy the
    restricted set of files to
-   `code-examples/examples/YYYY-MM-DD-HH-MM/<lesson-concept>/` in UTC 24-hour
+   `code-examples/examples/YYYY-MM-DD-HH-MM/<lesson-concept>/` in IST 24-hour
    time, using a readable slug from the lesson's descriptive README title,
    update its index, and open and merge a pull request attributed to
    `prafullkherde`.
 
-Each implementation gets a UTC date-and-minute folder and a readable,
-concept-specific lesson folder. The README keeps consistent navigation
+Each implementation gets an India Standard Time (IST) date-and-minute folder
+and a readable, concept-specific lesson folder. The README keeps consistent navigation
 sections, while its title, learning aim, and fundamentals explain the specific
 concept demonstrated by that example. Step 2 reruns move to
 the next unimplemented example from the accumulated same-day finder queue;

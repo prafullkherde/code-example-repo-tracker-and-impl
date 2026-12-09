@@ -9,8 +9,9 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -27,6 +28,7 @@ TRANSIENT_API_RETRIES = 2
 PAYLOAD_SIZE_RETRIES = 2
 GENERATED_OUTPUT_RETRIES = 1
 MAX_COMPLETION_TOKENS = 4_000
+LOCAL_TIMEZONE = ZoneInfo("Asia/Kolkata")
 GENERATED_FILES = {
     "README.md",
     "src/example.py",
@@ -208,11 +210,11 @@ def lesson_title(readme):
 
 
 def destination_for(candidate, target_day, generated_at=None, title=None):
-    generated_at = generated_at or datetime.now(timezone.utc)
+    generated_at = generated_at or datetime.now(LOCAL_TIMEZONE)
     if generated_at.tzinfo is None:
         raise ValueError("Generated timestamp must include a timezone")
     folder_timestamp = target_day.isoformat() + generated_at.astimezone(
-        timezone.utc
+        LOCAL_TIMEZONE
     ).strftime("-%H-%M")
     title = title or candidate["example"].get("title", "code-example")
     return f"examples/{folder_timestamp}/{_slug(title)}"
@@ -567,7 +569,7 @@ def generate(report_path, output_dir, target_day, candidate_index=0):
         candidate,
     )
 
-    generated_at = datetime.now(timezone.utc)
+    generated_at = datetime.now(LOCAL_TIMEZONE)
     output_dir = Path(output_dir)
     for relative_path, content in generated_files.items():
         destination = output_dir / relative_path
@@ -604,7 +606,7 @@ def main():
     parser.add_argument(
         "--date",
         type=date.fromisoformat,
-        default=datetime.now(timezone.utc).date(),
+        default=datetime.now(LOCAL_TIMEZONE).date(),
     )
     parser.add_argument("--candidate-index", type=int, default=0)
     args = parser.parse_args()
