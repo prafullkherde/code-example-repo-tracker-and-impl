@@ -23,3 +23,4 @@
 - [2026-12-07T11:57:46.145974Z](20261207T115746145974Z.md): none
 - [2026-12-08T03:44:18.091605Z](20261208T034418091605Z.md): amitshekhariitbhu/build-your-own-x-machine-learning, lyogavin/airllm, rohitg00/ai-engineering-from-scratch
 - [2026-12-08T13:36:37.623292Z](20261208T133637623292Z.md): amitshekhariitbhu/build-your-own-x-machine-learning, rohitg00/ai-engineering-from-scratch
+- [2026-12-09T15:21:05.482969Z](20261209T152105482969Z.md): amitshekhariitbhu/build-your-own-x-machine-learning, aaif-goose/goose
