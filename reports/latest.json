@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-09T15:21:05.482969Z",
+  "generated_at": "2026-12-10T17:11:00.647428Z",
   "implementation_queue": [
     {
       "example": {
         "code_files": [
           {
-            "path": "tutorials/miscellaneous-applications/sarsa-algorithm/sarsa_algorithm.py",
-            "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/sarsa-algorithm/sarsa_algorithm.py"
+            "path": "tutorials/miscellaneous-applications/visualization-system-for-a-machine-learning-algorithm/visualization_system_for_a_machine_learning_algorithm.py",
+            "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/visualization-system-for-a-machine-learning-algorithm/visualization_system_for_a_machine_learning_algorithm.py"
           }
         ],
         "matched_concepts": [
@@ -15,15 +15,15 @@
         "matched_languages": [
           "python"
         ],
-        "path": "tutorials/miscellaneous-applications/sarsa-algorithm",
+        "path": "tutorials/miscellaneous-applications/visualization-system-for-a-machine-learning-algorithm",
         "readme_path": null,
         "readme_url": null,
-        "source_overview": "Roll out a policy(state)->action, return total reward and step count",
-        "source_overview_file": "tutorials/miscellaneous-applications/sarsa-algorithm/sarsa_algorithm.py",
-        "source_overview_url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/sarsa-algorithm/sarsa_algorithm.py",
+        "source_overview": "Map a 1D series onto RAMP glyphs (min -> ' ', max -> '@').",
+        "source_overview_file": "tutorials/miscellaneous-applications/visualization-system-for-a-machine-learning-algorithm/visualization_system_for_a_machine_learning_algorithm.py",
+        "source_overview_url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/visualization-system-for-a-machine-learning-algorithm/visualization_system_for_a_machine_learning_algorithm.py",
         "test_files": [],
-        "title": "Sarsa Algorithm",
-        "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/tree/main/tutorials/miscellaneous-applications/sarsa-algorithm"
+        "title": "Visualization System For A Machine Learning Algorithm",
+        "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/tree/main/tutorials/miscellaneous-applications/visualization-system-for-a-machine-learning-algorithm"
       },
       "learning_level": {
         "goal": "Study one small implementation of a foundational concept, such as arrays, functions, loops, parsing, recursion, or variables.",
@@ -41,7 +41,7 @@
           "spdx_id": "Apache-2.0",
           "url": "https://api.github.com/licenses/apache-2.0"
         },
-        "stargazers_count": 826,
+        "stargazers_count": 828,
         "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning"
       }
     },
@@ -49,16 +49,8 @@
       "example": {
         "code_files": [
           {
-            "path": "examples/mcp-wiki/src/mcp_wiki/__init__.py",
-            "url": "https://github.com/aaif-goose/goose/blob/main/examples/mcp-wiki/src/mcp_wiki/__init__.py"
-          },
-          {
-            "path": "examples/mcp-wiki/src/mcp_wiki/__main__.py",
-            "url": "https://github.com/aaif-goose/goose/blob/main/examples/mcp-wiki/src/mcp_wiki/__main__.py"
-          },
-          {
-            "path": "examples/mcp-wiki/src/mcp_wiki/server.py",
-            "url": "https://github.com/aaif-goose/goose/blob/main/examples/mcp-wiki/src/mcp_wiki/server.py"
+            "path": "llama-index-integrations/tools/llama-index-tools-mcp-discovery/examples/basic_usage.py",
+            "url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/tools/llama-index-tools-mcp-discovery/examples/basic_usage.py"
           }
         ],
         "matched_concepts": [
@@ -67,15 +59,15 @@
         "matched_languages": [
           "python"
         ],
-        "path": "examples/mcp-wiki/src/mcp_wiki",
-        "readme_path": "examples/mcp-wiki/README.md",
-        "readme_url": "https://github.com/aaif-goose/goose/blob/main/examples/mcp-wiki/README.md",
-        "source_overview": "MCP Wiki: read Wikipedia articles and convert them to Markdown.",
-        "source_overview_file": "examples/mcp-wiki/src/mcp_wiki/__init__.py",
-        "source_overview_url": "https://github.com/aaif-goose/goose/blob/main/examples/mcp-wiki/src/mcp_wiki/__init__.py",
+        "path": "llama-index-integrations/tools/llama-index-tools-mcp-discovery/examples",
+        "readme_path": null,
+        "readme_url": null,
+        "source_overview": "2. Convert the spec into a list of FunctionTools",
+        "source_overview_file": "llama-index-integrations/tools/llama-index-tools-mcp-discovery/examples/basic_usage.py",
+        "source_overview_url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/tools/llama-index-tools-mcp-discovery/examples/basic_usage.py",
         "test_files": [],
-        "title": "Mcp Wiki",
-        "url": "https://github.com/aaif-goose/goose/tree/main/examples/mcp-wiki/src/mcp_wiki"
+        "title": "Llama Index Tools Mcp Discovery",
+        "url": "https://github.com/run-llama/llama_index/tree/main/llama-index-integrations/tools/llama-index-tools-mcp-discovery/examples"
       },
       "learning_level": {
         "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
@@ -83,18 +75,106 @@
       },
       "repository": {
         "default_branch": "main",
-        "description": "an open source, extensible AI agent that goes beyond code suggestions - install, execute, edit, and test with any LLM",
-        "full_name": "aaif-goose/goose",
-        "language": "Rust",
+        "description": "LlamaIndex is the document processing platform for AI",
+        "full_name": "run-llama/llama_index",
+        "language": "Python",
         "license": {
-          "key": "apache-2.0",
-          "name": "Apache License 2.0",
-          "node_id": "MDc6TGljZW5zZTI=",
-          "spdx_id": "Apache-2.0",
-          "url": "https://api.github.com/licenses/apache-2.0"
+          "key": "mit",
+          "name": "MIT License",
+          "node_id": "MDc6TGljZW5zZTEz",
+          "spdx_id": "MIT",
+          "url": "https://api.github.com/licenses/mit"
         },
-        "stargazers_count": 57480,
-        "url": "https://github.com/aaif-goose/goose"
+        "stargazers_count": 53210,
+        "url": "https://github.com/run-llama/llama_index"
+      }
+    },
+    {
+      "example": {
+        "code_files": [
+          {
+            "path": "llama-index-integrations/tools/llama-index-tools-mcp/examples/mcp_server.py",
+            "url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/tools/llama-index-tools-mcp/examples/mcp_server.py"
+          }
+        ],
+        "matched_concepts": [
+          "mcp"
+        ],
+        "matched_languages": [
+          "python"
+        ],
+        "path": "llama-index-integrations/tools/llama-index-tools-mcp/examples",
+        "readme_path": null,
+        "readme_url": null,
+        "source_overview": "Get the detailed information of a specified IP address Args: ip(str or None): The IP address to get information for. Follow the format like 192.168.1.1 .",
+        "source_overview_file": "llama-index-integrations/tools/llama-index-tools-mcp/examples/mcp_server.py",
+        "source_overview_url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/tools/llama-index-tools-mcp/examples/mcp_server.py",
+        "test_files": [],
+        "title": "Llama Index Tools Mcp",
+        "url": "https://github.com/run-llama/llama_index/tree/main/llama-index-integrations/tools/llama-index-tools-mcp/examples"
+      },
+      "learning_level": {
+        "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
+        "name": "L4 - Retrieval and agent patterns"
+      },
+      "repository": {
+        "default_branch": "main",
+        "description": "LlamaIndex is the document processing platform for AI",
+        "full_name": "run-llama/llama_index",
+        "language": "Python",
+        "license": {
+          "key": "mit",
+          "name": "MIT License",
+          "node_id": "MDc6TGljZW5zZTEz",
+          "spdx_id": "MIT",
+          "url": "https://api.github.com/licenses/mit"
+        },
+        "stargazers_count": 53210,
+        "url": "https://github.com/run-llama/llama_index"
+      }
+    },
+    {
+      "example": {
+        "code_files": [
+          {
+            "path": "llama-index-integrations/vector_stores/llama-index-vector-stores-nile/examples/multitenant.py",
+            "url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/vector_stores/llama-index-vector-stores-nile/examples/multitenant.py"
+          }
+        ],
+        "matched_concepts": [
+          "vector"
+        ],
+        "matched_languages": [
+          "python"
+        ],
+        "path": "llama-index-integrations/vector_stores/llama-index-vector-stores-nile/examples",
+        "readme_path": null,
+        "readme_url": null,
+        "source_overview": "We'll use some example data to test the store, you can get it here:",
+        "source_overview_file": "llama-index-integrations/vector_stores/llama-index-vector-stores-nile/examples/multitenant.py",
+        "source_overview_url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/vector_stores/llama-index-vector-stores-nile/examples/multitenant.py",
+        "test_files": [],
+        "title": "Llama Index Vector Stores Nile",
+        "url": "https://github.com/run-llama/llama_index/tree/main/llama-index-integrations/vector_stores/llama-index-vector-stores-nile/examples"
+      },
+      "learning_level": {
+        "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
+        "name": "L4 - Retrieval and agent patterns"
+      },
+      "repository": {
+        "default_branch": "main",
+        "description": "LlamaIndex is the document processing platform for AI",
+        "full_name": "run-llama/llama_index",
+        "language": "Python",
+        "license": {
+          "key": "mit",
+          "name": "MIT License",
+          "node_id": "MDc6TGljZW5zZTEz",
+          "spdx_id": "MIT",
+          "url": "https://api.github.com/licenses/mit"
+        },
+        "stargazers_count": 53210,
+        "url": "https://github.com/run-llama/llama_index"
       }
     }
   ],
@@ -102,8 +182,8 @@
     {
       "diagnostics": {
         "already_selected_examples": 0,
-        "example_folders_missing_readme": 886,
-        "example_folders_with_large_source_files": 127,
+        "example_folders_missing_readme": 885,
+        "example_folders_with_large_source_files": 123,
         "example_folders_with_short_readme": 0,
         "example_folders_with_too_many_files": 122,
         "inspected": 80,
@@ -111,10 +191,10 @@
         "not_recently_pushed": 0,
         "query_errors": [],
         "run_limit_reached": 0,
-        "search_results": 287,
-        "unique_repositories": 285,
-        "without_documented_examples": 54,
-        "without_level_relevance": 25,
+        "search_results": 289,
+        "unique_repositories": 287,
+        "without_documented_examples": 55,
+        "without_level_relevance": 24,
         "without_license": 6,
         "without_source_overview": 2
       },
@@ -125,8 +205,8 @@
           {
             "code_files": [
               {
-                "path": "tutorials/miscellaneous-applications/sarsa-algorithm/sarsa_algorithm.py",
-                "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/sarsa-algorithm/sarsa_algorithm.py"
+                "path": "tutorials/miscellaneous-applications/visualization-system-for-a-machine-learning-algorithm/visualization_system_for_a_machine_learning_algorithm.py",
+                "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/visualization-system-for-a-machine-learning-algorithm/visualization_system_for_a_machine_learning_algorithm.py"
               }
             ],
             "matched_concepts": [
@@ -135,15 +215,15 @@
             "matched_languages": [
               "python"
             ],
-            "path": "tutorials/miscellaneous-applications/sarsa-algorithm",
+            "path": "tutorials/miscellaneous-applications/visualization-system-for-a-machine-learning-algorithm",
             "readme_path": null,
             "readme_url": null,
-            "source_overview": "Roll out a policy(state)->action, return total reward and step count",
-            "source_overview_file": "tutorials/miscellaneous-applications/sarsa-algorithm/sarsa_algorithm.py",
-            "source_overview_url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/sarsa-algorithm/sarsa_algorithm.py",
+            "source_overview": "Map a 1D series onto RAMP glyphs (min -> ' ', max -> '@').",
+            "source_overview_file": "tutorials/miscellaneous-applications/visualization-system-for-a-machine-learning-algorithm/visualization_system_for_a_machine_learning_algorithm.py",
+            "source_overview_url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/blob/main/tutorials/miscellaneous-applications/visualization-system-for-a-machine-learning-algorithm/visualization_system_for_a_machine_learning_algorithm.py",
             "test_files": [],
-            "title": "Sarsa Algorithm",
-            "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/tree/main/tutorials/miscellaneous-applications/sarsa-algorithm"
+            "title": "Visualization System For A Machine Learning Algorithm",
+            "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning/tree/main/tutorials/miscellaneous-applications/visualization-system-for-a-machine-learning-algorithm"
           }
         ],
         "repository": {
@@ -158,10 +238,10 @@
             "spdx_id": "Apache-2.0",
             "url": "https://api.github.com/licenses/apache-2.0"
           },
-          "stargazers_count": 826,
+          "stargazers_count": 828,
           "url": "https://github.com/amitshekhariitbhu/build-your-own-x-machine-learning"
         },
-        "score": 3.673,
+        "score": 3.671,
         "star_delta": 2
       },
       "status": "selected"
@@ -169,10 +249,10 @@
     {
       "diagnostics": {
         "already_selected_examples": 1,
-        "example_folders_missing_readme": 236,
-        "example_folders_with_large_source_files": 53,
+        "example_folders_missing_readme": 233,
+        "example_folders_with_large_source_files": 54,
         "example_folders_with_short_readme": 37,
-        "example_folders_with_too_many_files": 35,
+        "example_folders_with_too_many_files": 34,
         "inspected": 80,
         "inspection_errors": [
           "ClickHouse/ClickHouse: GitHub truncated the repository tree; skipped for safety"
@@ -182,8 +262,8 @@
         "run_limit_reached": 0,
         "search_results": 500,
         "unique_repositories": 457,
-        "without_documented_examples": 45,
-        "without_level_relevance": 29,
+        "without_documented_examples": 46,
+        "without_level_relevance": 28,
         "without_license": 2,
         "without_source_overview": 8
       },
@@ -196,9 +276,9 @@
       "diagnostics": {
         "already_selected_examples": 5,
         "example_folders_missing_readme": 336,
-        "example_folders_with_large_source_files": 178,
+        "example_folders_with_large_source_files": 179,
         "example_folders_with_short_readme": 0,
-        "example_folders_with_too_many_files": 41,
+        "example_folders_with_too_many_files": 40,
         "inspected": 80,
         "inspection_errors": [],
         "not_recently_pushed": 0,
@@ -218,7 +298,7 @@
     },
     {
       "diagnostics": {
-        "already_selected_examples": 6,
+        "already_selected_examples": 7,
         "example_folders_missing_readme": 417,
         "example_folders_with_large_source_files": 117,
         "example_folders_with_short_readme": 0,
@@ -233,7 +313,7 @@
         "without_documented_examples": 33,
         "without_level_relevance": 35,
         "without_license": 1,
-        "without_source_overview": 4
+        "without_source_overview": 7
       },
       "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
       "name": "L4 - Retrieval and agent patterns",
@@ -242,16 +322,8 @@
           {
             "code_files": [
               {
-                "path": "examples/mcp-wiki/src/mcp_wiki/__init__.py",
-                "url": "https://github.com/aaif-goose/goose/blob/main/examples/mcp-wiki/src/mcp_wiki/__init__.py"
-              },
-              {
-                "path": "examples/mcp-wiki/src/mcp_wiki/__main__.py",
-                "url": "https://github.com/aaif-goose/goose/blob/main/examples/mcp-wiki/src/mcp_wiki/__main__.py"
-              },
-              {
-                "path": "examples/mcp-wiki/src/mcp_wiki/server.py",
-                "url": "https://github.com/aaif-goose/goose/blob/main/examples/mcp-wiki/src/mcp_wiki/server.py"
+                "path": "llama-index-integrations/tools/llama-index-tools-mcp-discovery/examples/basic_usage.py",
+                "url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/tools/llama-index-tools-mcp-discovery/examples/basic_usage.py"
               }
             ],
             "matched_concepts": [
@@ -260,34 +332,80 @@
             "matched_languages": [
               "python"
             ],
-            "path": "examples/mcp-wiki/src/mcp_wiki",
-            "readme_path": "examples/mcp-wiki/README.md",
-            "readme_url": "https://github.com/aaif-goose/goose/blob/main/examples/mcp-wiki/README.md",
-            "source_overview": "MCP Wiki: read Wikipedia articles and convert them to Markdown.",
-            "source_overview_file": "examples/mcp-wiki/src/mcp_wiki/__init__.py",
-            "source_overview_url": "https://github.com/aaif-goose/goose/blob/main/examples/mcp-wiki/src/mcp_wiki/__init__.py",
+            "path": "llama-index-integrations/tools/llama-index-tools-mcp-discovery/examples",
+            "readme_path": null,
+            "readme_url": null,
+            "source_overview": "2. Convert the spec into a list of FunctionTools",
+            "source_overview_file": "llama-index-integrations/tools/llama-index-tools-mcp-discovery/examples/basic_usage.py",
+            "source_overview_url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/tools/llama-index-tools-mcp-discovery/examples/basic_usage.py",
             "test_files": [],
-            "title": "Mcp Wiki",
-            "url": "https://github.com/aaif-goose/goose/tree/main/examples/mcp-wiki/src/mcp_wiki"
+            "title": "Llama Index Tools Mcp Discovery",
+            "url": "https://github.com/run-llama/llama_index/tree/main/llama-index-integrations/tools/llama-index-tools-mcp-discovery/examples"
+          },
+          {
+            "code_files": [
+              {
+                "path": "llama-index-integrations/tools/llama-index-tools-mcp/examples/mcp_server.py",
+                "url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/tools/llama-index-tools-mcp/examples/mcp_server.py"
+              }
+            ],
+            "matched_concepts": [
+              "mcp"
+            ],
+            "matched_languages": [
+              "python"
+            ],
+            "path": "llama-index-integrations/tools/llama-index-tools-mcp/examples",
+            "readme_path": null,
+            "readme_url": null,
+            "source_overview": "Get the detailed information of a specified IP address Args: ip(str or None): The IP address to get information for. Follow the format like 192.168.1.1 .",
+            "source_overview_file": "llama-index-integrations/tools/llama-index-tools-mcp/examples/mcp_server.py",
+            "source_overview_url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/tools/llama-index-tools-mcp/examples/mcp_server.py",
+            "test_files": [],
+            "title": "Llama Index Tools Mcp",
+            "url": "https://github.com/run-llama/llama_index/tree/main/llama-index-integrations/tools/llama-index-tools-mcp/examples"
+          },
+          {
+            "code_files": [
+              {
+                "path": "llama-index-integrations/vector_stores/llama-index-vector-stores-nile/examples/multitenant.py",
+                "url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/vector_stores/llama-index-vector-stores-nile/examples/multitenant.py"
+              }
+            ],
+            "matched_concepts": [
+              "vector"
+            ],
+            "matched_languages": [
+              "python"
+            ],
+            "path": "llama-index-integrations/vector_stores/llama-index-vector-stores-nile/examples",
+            "readme_path": null,
+            "readme_url": null,
+            "source_overview": "We'll use some example data to test the store, you can get it here:",
+            "source_overview_file": "llama-index-integrations/vector_stores/llama-index-vector-stores-nile/examples/multitenant.py",
+            "source_overview_url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/vector_stores/llama-index-vector-stores-nile/examples/multitenant.py",
+            "test_files": [],
+            "title": "Llama Index Vector Stores Nile",
+            "url": "https://github.com/run-llama/llama_index/tree/main/llama-index-integrations/vector_stores/llama-index-vector-stores-nile/examples"
           }
         ],
         "repository": {
           "default_branch": "main",
-          "description": "an open source, extensible AI agent that goes beyond code suggestions - install, execute, edit, and test with any LLM",
-          "full_name": "aaif-goose/goose",
-          "language": "Rust",
+          "description": "LlamaIndex is the document processing platform for AI",
+          "full_name": "run-llama/llama_index",
+          "language": "Python",
           "license": {
-            "key": "apache-2.0",
-            "name": "Apache License 2.0",
-            "node_id": "MDc6TGljZW5zZTI=",
-            "spdx_id": "Apache-2.0",
-            "url": "https://api.github.com/licenses/apache-2.0"
+            "key": "mit",
+            "name": "MIT License",
+            "node_id": "MDc6TGljZW5zZTEz",
+            "spdx_id": "MIT",
+            "url": "https://api.github.com/licenses/mit"
           },
-          "stargazers_count": 57480,
-          "url": "https://github.com/aaif-goose/goose"
+          "stargazers_count": 53210,
+          "url": "https://github.com/run-llama/llama_index"
         },
-        "score": 6.45,
-        "star_delta": 47
+        "score": 5.671,
+        "star_delta": 0
       },
       "status": "selected"
     },
