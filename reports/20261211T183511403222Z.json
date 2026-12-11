@@ -1,0 +1,218 @@
+{
+  "generated_at": "2026-12-11T18:35:11.403222Z",
+  "implementation_queue": [
+    {
+      "example": {
+        "code_files": [
+          {
+            "path": "llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples/volcengine_mysql_vector_store_demo.py",
+            "url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples/volcengine_mysql_vector_store_demo.py"
+          }
+        ],
+        "matched_concepts": [
+          "vector"
+        ],
+        "matched_languages": [
+          "python"
+        ],
+        "path": "llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples",
+        "readme_path": null,
+        "readme_url": null,
+        "source_overview": "Initialize VolcengineMySQLVectorStore with local connection params. Uses the same instance as the user's other demos, but this function can be adapted easily to different hosts/credentials.",
+        "source_overview_file": "llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples/volcengine_mysql_vector_store_demo.py",
+        "source_overview_url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples/volcengine_mysql_vector_store_demo.py",
+        "test_files": [],
+        "title": "Llama Index Vector Stores Volcenginemysql",
+        "url": "https://github.com/run-llama/llama_index/tree/main/llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples"
+      },
+      "learning_level": {
+        "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
+        "name": "L4 - Retrieval and agent patterns"
+      },
+      "repository": {
+        "default_branch": "main",
+        "description": "LlamaIndex is the document processing platform for AI",
+        "full_name": "run-llama/llama_index",
+        "language": "Python",
+        "license": {
+          "key": "mit",
+          "name": "MIT License",
+          "node_id": "MDc6TGljZW5zZTEz",
+          "spdx_id": "MIT",
+          "url": "https://api.github.com/licenses/mit"
+        },
+        "stargazers_count": 53222,
+        "url": "https://github.com/run-llama/llama_index"
+      }
+    }
+  ],
+  "learning_levels": [
+    {
+      "diagnostics": {
+        "already_selected_examples": 0,
+        "example_folders_missing_readme": 885,
+        "example_folders_with_large_source_files": 123,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 122,
+        "inspected": 80,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 0,
+        "search_results": 289,
+        "unique_repositories": 287,
+        "without_documented_examples": 55,
+        "without_level_relevance": 24,
+        "without_license": 6,
+        "without_source_overview": 2
+      },
+      "goal": "Study one small implementation of a foundational concept, such as arrays, functions, loops, parsing, recursion, or variables.",
+      "name": "L1 - Foundational programming concepts",
+      "selection": null,
+      "status": "not_found"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 1,
+        "example_folders_missing_readme": 235,
+        "example_folders_with_large_source_files": 54,
+        "example_folders_with_short_readme": 37,
+        "example_folders_with_too_many_files": 35,
+        "inspected": 80,
+        "inspection_errors": [
+          "ClickHouse/ClickHouse: GitHub truncated the repository tree; skipped for safety"
+        ],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 0,
+        "search_results": 500,
+        "unique_repositories": 457,
+        "without_documented_examples": 45,
+        "without_level_relevance": 29,
+        "without_license": 2,
+        "without_source_overview": 8
+      },
+      "goal": "Find a single focused feature such as one REST endpoint, CRUD operation, CLI command, or SQLite interaction.",
+      "name": "L2 - Small application features",
+      "selection": null,
+      "status": "not_found"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 5,
+        "example_folders_missing_readme": 339,
+        "example_folders_with_large_source_files": 179,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 40,
+        "inspected": 80,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 0,
+        "search_results": 350,
+        "unique_repositories": 296,
+        "without_documented_examples": 39,
+        "without_level_relevance": 34,
+        "without_license": 0,
+        "without_source_overview": 4
+      },
+      "goal": "Read a small implementation of one model interaction, prompt, structured response, or tool call.",
+      "name": "L3 - LLM application basics",
+      "selection": null,
+      "status": "not_found"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 7,
+        "example_folders_missing_readme": 417,
+        "example_folders_with_large_source_files": 117,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 30,
+        "inspected": 80,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 0,
+        "search_results": 300,
+        "unique_repositories": 232,
+        "without_documented_examples": 33,
+        "without_level_relevance": 35,
+        "without_license": 1,
+        "without_source_overview": 7
+      },
+      "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
+      "name": "L4 - Retrieval and agent patterns",
+      "selection": {
+        "examples": [
+          {
+            "code_files": [
+              {
+                "path": "llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples/volcengine_mysql_vector_store_demo.py",
+                "url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples/volcengine_mysql_vector_store_demo.py"
+              }
+            ],
+            "matched_concepts": [
+              "vector"
+            ],
+            "matched_languages": [
+              "python"
+            ],
+            "path": "llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples",
+            "readme_path": null,
+            "readme_url": null,
+            "source_overview": "Initialize VolcengineMySQLVectorStore with local connection params. Uses the same instance as the user's other demos, but this function can be adapted easily to different hosts/credentials.",
+            "source_overview_file": "llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples/volcengine_mysql_vector_store_demo.py",
+            "source_overview_url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples/volcengine_mysql_vector_store_demo.py",
+            "test_files": [],
+            "title": "Llama Index Vector Stores Volcenginemysql",
+            "url": "https://github.com/run-llama/llama_index/tree/main/llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples"
+          }
+        ],
+        "repository": {
+          "default_branch": "main",
+          "description": "LlamaIndex is the document processing platform for AI",
+          "full_name": "run-llama/llama_index",
+          "language": "Python",
+          "license": {
+            "key": "mit",
+            "name": "MIT License",
+            "node_id": "MDc6TGljZW5zZTEz",
+            "spdx_id": "MIT",
+            "url": "https://api.github.com/licenses/mit"
+          },
+          "stargazers_count": 53222,
+          "url": "https://github.com/run-llama/llama_index"
+        },
+        "score": 5.668,
+        "star_delta": 0
+      },
+      "status": "selected"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 1,
+        "example_folders_missing_readme": 145,
+        "example_folders_with_large_source_files": 54,
+        "example_folders_with_short_readme": 37,
+        "example_folders_with_too_many_files": 13,
+        "inspected": 80,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 1,
+        "search_results": 221,
+        "unique_repositories": 219,
+        "without_documented_examples": 52,
+        "without_level_relevance": 25,
+        "without_license": 0,
+        "without_source_overview": 2
+      },
+      "goal": "Study a small runnable example in Rust, Go, or Zig, such as an HTTP handler, parser, concurrency primitive, or CLI.",
+      "name": "L5 - Systems languages",
+      "selection": null,
+      "status": "run_limit_reached"
+    }
+  ],
+  "schema_version": 1,
+  "source": "repo-finder"
+}

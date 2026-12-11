@@ -25,3 +25,4 @@
 - [2026-12-08T13:36:37.623292Z](20261208T133637623292Z.md): amitshekhariitbhu/build-your-own-x-machine-learning, rohitg00/ai-engineering-from-scratch
 - [2026-12-09T15:21:05.482969Z](20261209T152105482969Z.md): amitshekhariitbhu/build-your-own-x-machine-learning, aaif-goose/goose
 - [2026-12-10T17:11:00.647428Z](20261210T171100647428Z.md): amitshekhariitbhu/build-your-own-x-machine-learning, run-llama/llama_index
+- [2026-12-11T18:35:11.403222Z](20261211T183511403222Z.md): run-llama/llama_index
