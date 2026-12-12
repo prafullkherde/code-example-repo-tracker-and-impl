@@ -1,29 +1,30 @@
 {
-  "generated_at": "2026-12-11T18:35:11.403222Z",
+  "generated_at": "2026-12-12T17:14:02.678750Z",
   "implementation_queue": [
     {
       "example": {
         "code_files": [
           {
-            "path": "llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples/volcengine_mysql_vector_store_demo.py",
-            "url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples/volcengine_mysql_vector_store_demo.py"
+            "path": "certifications/google/lessons/25-mcp-tool-contracts/code/main.py",
+            "url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/google/lessons/25-mcp-tool-contracts/code/main.py"
           }
         ],
         "matched_concepts": [
-          "vector"
+          "mcp",
+          "tool"
         ],
         "matched_languages": [
           "python"
         ],
-        "path": "llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples",
+        "path": "certifications/google/lessons/25-mcp-tool-contracts/code",
         "readme_path": null,
         "readme_url": null,
-        "source_overview": "Initialize VolcengineMySQLVectorStore with local connection params. Uses the same instance as the user's other demos, but this function can be adapted easily to different hosts/credentials.",
-        "source_overview_file": "llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples/volcengine_mysql_vector_store_demo.py",
-        "source_overview_url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples/volcengine_mysql_vector_store_demo.py",
+        "source_overview": "Validate an MCP server tool catalog for Google Cloud agents. Companion validator for certifications/google/lessons/25-mcp-tool-contracts/docs/en.md.",
+        "source_overview_file": "certifications/google/lessons/25-mcp-tool-contracts/code/main.py",
+        "source_overview_url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/google/lessons/25-mcp-tool-contracts/code/main.py",
         "test_files": [],
-        "title": "Llama Index Vector Stores Volcenginemysql",
-        "url": "https://github.com/run-llama/llama_index/tree/main/llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples"
+        "title": "Code",
+        "url": "https://github.com/rohitg00/ai-engineering-from-scratch/tree/main/certifications/google/lessons/25-mcp-tool-contracts/code"
       },
       "learning_level": {
         "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
@@ -31,8 +32,8 @@
       },
       "repository": {
         "default_branch": "main",
-        "description": "LlamaIndex is the document processing platform for AI",
-        "full_name": "run-llama/llama_index",
+        "description": "Learn AI Engineering! Learn it. Build it. Ship it for others.",
+        "full_name": "rohitg00/ai-engineering-from-scratch",
         "language": "Python",
         "license": {
           "key": "mit",
@@ -41,8 +42,8 @@
           "spdx_id": "MIT",
           "url": "https://api.github.com/licenses/mit"
         },
-        "stargazers_count": 53222,
-        "url": "https://github.com/run-llama/llama_index"
+        "stargazers_count": 83092,
+        "url": "https://github.com/rohitg00/ai-engineering-from-scratch"
       }
     }
   ],
@@ -99,20 +100,20 @@
     },
     {
       "diagnostics": {
-        "already_selected_examples": 5,
-        "example_folders_missing_readme": 339,
-        "example_folders_with_large_source_files": 179,
+        "already_selected_examples": 4,
+        "example_folders_missing_readme": 307,
+        "example_folders_with_large_source_files": 175,
         "example_folders_with_short_readme": 0,
-        "example_folders_with_too_many_files": 40,
+        "example_folders_with_too_many_files": 39,
         "inspected": 80,
         "inspection_errors": [],
         "not_recently_pushed": 0,
         "query_errors": [],
         "run_limit_reached": 0,
         "search_results": 350,
-        "unique_repositories": 296,
+        "unique_repositories": 295,
         "without_documented_examples": 39,
-        "without_level_relevance": 34,
+        "without_level_relevance": 35,
         "without_license": 0,
         "without_source_overview": 4
       },
@@ -123,8 +124,8 @@
     },
     {
       "diagnostics": {
-        "already_selected_examples": 7,
-        "example_folders_missing_readme": 417,
+        "already_selected_examples": 8,
+        "example_folders_missing_readme": 423,
         "example_folders_with_large_source_files": 117,
         "example_folders_with_short_readme": 0,
         "example_folders_with_too_many_files": 30,
@@ -138,7 +139,7 @@
         "without_documented_examples": 33,
         "without_level_relevance": 35,
         "without_license": 1,
-        "without_source_overview": 7
+        "without_source_overview": 2
       },
       "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
       "name": "L4 - Retrieval and agent patterns",
@@ -147,31 +148,32 @@
           {
             "code_files": [
               {
-                "path": "llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples/volcengine_mysql_vector_store_demo.py",
-                "url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples/volcengine_mysql_vector_store_demo.py"
+                "path": "certifications/google/lessons/25-mcp-tool-contracts/code/main.py",
+                "url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/google/lessons/25-mcp-tool-contracts/code/main.py"
               }
             ],
             "matched_concepts": [
-              "vector"
+              "mcp",
+              "tool"
             ],
             "matched_languages": [
               "python"
             ],
-            "path": "llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples",
+            "path": "certifications/google/lessons/25-mcp-tool-contracts/code",
             "readme_path": null,
             "readme_url": null,
-            "source_overview": "Initialize VolcengineMySQLVectorStore with local connection params. Uses the same instance as the user's other demos, but this function can be adapted easily to different hosts/credentials.",
-            "source_overview_file": "llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples/volcengine_mysql_vector_store_demo.py",
-            "source_overview_url": "https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples/volcengine_mysql_vector_store_demo.py",
+            "source_overview": "Validate an MCP server tool catalog for Google Cloud agents. Companion validator for certifications/google/lessons/25-mcp-tool-contracts/docs/en.md.",
+            "source_overview_file": "certifications/google/lessons/25-mcp-tool-contracts/code/main.py",
+            "source_overview_url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/google/lessons/25-mcp-tool-contracts/code/main.py",
             "test_files": [],
-            "title": "Llama Index Vector Stores Volcenginemysql",
-            "url": "https://github.com/run-llama/llama_index/tree/main/llama-index-integrations/vector_stores/llama-index-vector-stores-volcenginemysql/examples"
+            "title": "Code",
+            "url": "https://github.com/rohitg00/ai-engineering-from-scratch/tree/main/certifications/google/lessons/25-mcp-tool-contracts/code"
           }
         ],
         "repository": {
           "default_branch": "main",
-          "description": "LlamaIndex is the document processing platform for AI",
-          "full_name": "run-llama/llama_index",
+          "description": "Learn AI Engineering! Learn it. Build it. Ship it for others.",
+          "full_name": "rohitg00/ai-engineering-from-scratch",
           "language": "Python",
           "license": {
             "key": "mit",
@@ -180,10 +182,10 @@
             "spdx_id": "MIT",
             "url": "https://api.github.com/licenses/mit"
           },
-          "stargazers_count": 53222,
-          "url": "https://github.com/run-llama/llama_index"
+          "stargazers_count": 83092,
+          "url": "https://github.com/rohitg00/ai-engineering-from-scratch"
         },
-        "score": 5.668,
+        "score": 5.87,
         "star_delta": 0
       },
       "status": "selected"

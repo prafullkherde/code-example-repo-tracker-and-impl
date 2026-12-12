@@ -1,0 +1,220 @@
+{
+  "generated_at": "2026-12-12T17:14:02.678750Z",
+  "implementation_queue": [
+    {
+      "example": {
+        "code_files": [
+          {
+            "path": "certifications/google/lessons/25-mcp-tool-contracts/code/main.py",
+            "url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/google/lessons/25-mcp-tool-contracts/code/main.py"
+          }
+        ],
+        "matched_concepts": [
+          "mcp",
+          "tool"
+        ],
+        "matched_languages": [
+          "python"
+        ],
+        "path": "certifications/google/lessons/25-mcp-tool-contracts/code",
+        "readme_path": null,
+        "readme_url": null,
+        "source_overview": "Validate an MCP server tool catalog for Google Cloud agents. Companion validator for certifications/google/lessons/25-mcp-tool-contracts/docs/en.md.",
+        "source_overview_file": "certifications/google/lessons/25-mcp-tool-contracts/code/main.py",
+        "source_overview_url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/google/lessons/25-mcp-tool-contracts/code/main.py",
+        "test_files": [],
+        "title": "Code",
+        "url": "https://github.com/rohitg00/ai-engineering-from-scratch/tree/main/certifications/google/lessons/25-mcp-tool-contracts/code"
+      },
+      "learning_level": {
+        "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
+        "name": "L4 - Retrieval and agent patterns"
+      },
+      "repository": {
+        "default_branch": "main",
+        "description": "Learn AI Engineering! Learn it. Build it. Ship it for others.",
+        "full_name": "rohitg00/ai-engineering-from-scratch",
+        "language": "Python",
+        "license": {
+          "key": "mit",
+          "name": "MIT License",
+          "node_id": "MDc6TGljZW5zZTEz",
+          "spdx_id": "MIT",
+          "url": "https://api.github.com/licenses/mit"
+        },
+        "stargazers_count": 83092,
+        "url": "https://github.com/rohitg00/ai-engineering-from-scratch"
+      }
+    }
+  ],
+  "learning_levels": [
+    {
+      "diagnostics": {
+        "already_selected_examples": 0,
+        "example_folders_missing_readme": 885,
+        "example_folders_with_large_source_files": 123,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 122,
+        "inspected": 80,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 0,
+        "search_results": 289,
+        "unique_repositories": 287,
+        "without_documented_examples": 55,
+        "without_level_relevance": 24,
+        "without_license": 6,
+        "without_source_overview": 2
+      },
+      "goal": "Study one small implementation of a foundational concept, such as arrays, functions, loops, parsing, recursion, or variables.",
+      "name": "L1 - Foundational programming concepts",
+      "selection": null,
+      "status": "not_found"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 1,
+        "example_folders_missing_readme": 235,
+        "example_folders_with_large_source_files": 54,
+        "example_folders_with_short_readme": 37,
+        "example_folders_with_too_many_files": 35,
+        "inspected": 80,
+        "inspection_errors": [
+          "ClickHouse/ClickHouse: GitHub truncated the repository tree; skipped for safety"
+        ],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 0,
+        "search_results": 500,
+        "unique_repositories": 457,
+        "without_documented_examples": 45,
+        "without_level_relevance": 29,
+        "without_license": 2,
+        "without_source_overview": 8
+      },
+      "goal": "Find a single focused feature such as one REST endpoint, CRUD operation, CLI command, or SQLite interaction.",
+      "name": "L2 - Small application features",
+      "selection": null,
+      "status": "not_found"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 4,
+        "example_folders_missing_readme": 307,
+        "example_folders_with_large_source_files": 175,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 39,
+        "inspected": 80,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 0,
+        "search_results": 350,
+        "unique_repositories": 295,
+        "without_documented_examples": 39,
+        "without_level_relevance": 35,
+        "without_license": 0,
+        "without_source_overview": 4
+      },
+      "goal": "Read a small implementation of one model interaction, prompt, structured response, or tool call.",
+      "name": "L3 - LLM application basics",
+      "selection": null,
+      "status": "not_found"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 8,
+        "example_folders_missing_readme": 423,
+        "example_folders_with_large_source_files": 117,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 30,
+        "inspected": 80,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 0,
+        "search_results": 300,
+        "unique_repositories": 232,
+        "without_documented_examples": 33,
+        "without_level_relevance": 35,
+        "without_license": 1,
+        "without_source_overview": 2
+      },
+      "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
+      "name": "L4 - Retrieval and agent patterns",
+      "selection": {
+        "examples": [
+          {
+            "code_files": [
+              {
+                "path": "certifications/google/lessons/25-mcp-tool-contracts/code/main.py",
+                "url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/google/lessons/25-mcp-tool-contracts/code/main.py"
+              }
+            ],
+            "matched_concepts": [
+              "mcp",
+              "tool"
+            ],
+            "matched_languages": [
+              "python"
+            ],
+            "path": "certifications/google/lessons/25-mcp-tool-contracts/code",
+            "readme_path": null,
+            "readme_url": null,
+            "source_overview": "Validate an MCP server tool catalog for Google Cloud agents. Companion validator for certifications/google/lessons/25-mcp-tool-contracts/docs/en.md.",
+            "source_overview_file": "certifications/google/lessons/25-mcp-tool-contracts/code/main.py",
+            "source_overview_url": "https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/certifications/google/lessons/25-mcp-tool-contracts/code/main.py",
+            "test_files": [],
+            "title": "Code",
+            "url": "https://github.com/rohitg00/ai-engineering-from-scratch/tree/main/certifications/google/lessons/25-mcp-tool-contracts/code"
+          }
+        ],
+        "repository": {
+          "default_branch": "main",
+          "description": "Learn AI Engineering! Learn it. Build it. Ship it for others.",
+          "full_name": "rohitg00/ai-engineering-from-scratch",
+          "language": "Python",
+          "license": {
+            "key": "mit",
+            "name": "MIT License",
+            "node_id": "MDc6TGljZW5zZTEz",
+            "spdx_id": "MIT",
+            "url": "https://api.github.com/licenses/mit"
+          },
+          "stargazers_count": 83092,
+          "url": "https://github.com/rohitg00/ai-engineering-from-scratch"
+        },
+        "score": 5.87,
+        "star_delta": 0
+      },
+      "status": "selected"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 1,
+        "example_folders_missing_readme": 145,
+        "example_folders_with_large_source_files": 54,
+        "example_folders_with_short_readme": 37,
+        "example_folders_with_too_many_files": 13,
+        "inspected": 80,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 1,
+        "search_results": 221,
+        "unique_repositories": 219,
+        "without_documented_examples": 52,
+        "without_level_relevance": 25,
+        "without_license": 0,
+        "without_source_overview": 2
+      },
+      "goal": "Study a small runnable example in Rust, Go, or Zig, such as an HTTP handler, parser, concurrency primitive, or CLI.",
+      "name": "L5 - Systems languages",
+      "selection": null,
+      "status": "run_limit_reached"
+    }
+  ],
+  "schema_version": 1,
+  "source": "repo-finder"
+}
