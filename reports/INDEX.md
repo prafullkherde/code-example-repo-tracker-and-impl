@@ -27,3 +27,4 @@
 - [2026-12-10T17:11:00.647428Z](20261210T171100647428Z.md): amitshekhariitbhu/build-your-own-x-machine-learning, run-llama/llama_index
 - [2026-12-11T18:35:11.403222Z](20261211T183511403222Z.md): run-llama/llama_index
 - [2026-12-12T17:14:02.678750Z](20261212T171402678750Z.md): rohitg00/ai-engineering-from-scratch
+- [2026-12-13T16:31:51.035927Z](20261213T163151035927Z.md): bojieli/ai-agent-book
