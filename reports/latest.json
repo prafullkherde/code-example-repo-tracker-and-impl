@@ -1,71 +1,14 @@
 {
-  "generated_at": "2026-12-13T16:31:51.035927Z",
-  "implementation_queue": [
-    {
-      "example": {
-        "code_files": [
-          {
-            "path": "chapter9/browser-use-rpa/browser-use/examples/mcp/advanced_client.py",
-            "url": "https://github.com/bojieli/ai-agent-book/blob/main/chapter9/browser-use-rpa/browser-use/examples/mcp/advanced_client.py"
-          },
-          {
-            "path": "chapter9/browser-use-rpa/browser-use/examples/mcp/advanced_server.py",
-            "url": "https://github.com/bojieli/ai-agent-book/blob/main/chapter9/browser-use-rpa/browser-use/examples/mcp/advanced_server.py"
-          },
-          {
-            "path": "chapter9/browser-use-rpa/browser-use/examples/mcp/simple_client.py",
-            "url": "https://github.com/bojieli/ai-agent-book/blob/main/chapter9/browser-use-rpa/browser-use/examples/mcp/simple_client.py"
-          },
-          {
-            "path": "chapter9/browser-use-rpa/browser-use/examples/mcp/simple_server.py",
-            "url": "https://github.com/bojieli/ai-agent-book/blob/main/chapter9/browser-use-rpa/browser-use/examples/mcp/simple_server.py"
-          }
-        ],
-        "matched_concepts": [
-          "mcp"
-        ],
-        "matched_languages": [
-          "python"
-        ],
-        "path": "chapter9/browser-use-rpa/browser-use/examples/mcp",
-        "readme_path": null,
-        "readme_url": null,
-        "source_overview": "Advanced example: Using multiple MCP servers together. This example demonstrates how to: 1.",
-        "source_overview_file": "chapter9/browser-use-rpa/browser-use/examples/mcp/advanced_client.py",
-        "source_overview_url": "https://github.com/bojieli/ai-agent-book/blob/main/chapter9/browser-use-rpa/browser-use/examples/mcp/advanced_client.py",
-        "test_files": [],
-        "title": "Mcp",
-        "url": "https://github.com/bojieli/ai-agent-book/tree/main/chapter9/browser-use-rpa/browser-use/examples/mcp"
-      },
-      "learning_level": {
-        "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
-        "name": "L4 - Retrieval and agent patterns"
-      },
-      "repository": {
-        "default_branch": "main",
-        "description": "\u300a\u6df1\u5165\u7406\u89e3 AI Agent\uff1a\u8bbe\u8ba1\u539f\u7406\u4e0e\u5de5\u7a0b\u5b9e\u8df5\u300b\uff08\u674e\u535a\u6770 \u8457\uff09\u5f00\u6e90\u4e3b\u4ed3\u5e93\uff1a\u5168\u4e66\u6b63\u6587\u3001\u7f16\u8bd1\u7248 PDF \u4e0e\u6309\u7ae0\u914d\u5957\u4ee3\u7801",
-        "full_name": "bojieli/ai-agent-book",
-        "language": "Python",
-        "license": {
-          "key": "apache-2.0",
-          "name": "Apache License 2.0",
-          "node_id": "MDc6TGljZW5zZTI=",
-          "spdx_id": "Apache-2.0",
-          "url": "https://api.github.com/licenses/apache-2.0"
-        },
-        "stargazers_count": 61450,
-        "url": "https://github.com/bojieli/ai-agent-book"
-      }
-    }
-  ],
+  "generated_at": "2026-12-14T17:54:13.731509Z",
+  "implementation_queue": [],
   "learning_levels": [
     {
       "diagnostics": {
         "already_selected_examples": 0,
-        "example_folders_missing_readme": 885,
-        "example_folders_with_large_source_files": 123,
+        "example_folders_missing_readme": 875,
+        "example_folders_with_large_source_files": 122,
         "example_folders_with_short_readme": 0,
-        "example_folders_with_too_many_files": 122,
+        "example_folders_with_too_many_files": 116,
         "inspected": 80,
         "inspection_errors": [],
         "not_recently_pushed": 0,
@@ -73,8 +16,8 @@
         "run_limit_reached": 0,
         "search_results": 289,
         "unique_repositories": 287,
-        "without_documented_examples": 55,
-        "without_level_relevance": 24,
+        "without_documented_examples": 56,
+        "without_level_relevance": 23,
         "without_license": 6,
         "without_source_overview": 2
       },
@@ -112,7 +55,7 @@
     {
       "diagnostics": {
         "already_selected_examples": 4,
-        "example_folders_missing_readme": 386,
+        "example_folders_missing_readme": 579,
         "example_folders_with_large_source_files": 175,
         "example_folders_with_short_readme": 0,
         "example_folders_with_too_many_files": 39,
@@ -135,8 +78,8 @@
     },
     {
       "diagnostics": {
-        "already_selected_examples": 8,
-        "example_folders_missing_readme": 416,
+        "already_selected_examples": 9,
+        "example_folders_missing_readme": 609,
         "example_folders_with_large_source_files": 97,
         "example_folders_with_short_readme": 0,
         "example_folders_with_too_many_files": 30,
@@ -148,7 +91,7 @@
         "query_errors": [],
         "run_limit_reached": 1,
         "search_results": 300,
-        "unique_repositories": 232,
+        "unique_repositories": 233,
         "without_documented_examples": 33,
         "without_level_relevance": 34,
         "without_license": 1,
@@ -156,63 +99,8 @@
       },
       "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
       "name": "L4 - Retrieval and agent patterns",
-      "selection": {
-        "examples": [
-          {
-            "code_files": [
-              {
-                "path": "chapter9/browser-use-rpa/browser-use/examples/mcp/advanced_client.py",
-                "url": "https://github.com/bojieli/ai-agent-book/blob/main/chapter9/browser-use-rpa/browser-use/examples/mcp/advanced_client.py"
-              },
-              {
-                "path": "chapter9/browser-use-rpa/browser-use/examples/mcp/advanced_server.py",
-                "url": "https://github.com/bojieli/ai-agent-book/blob/main/chapter9/browser-use-rpa/browser-use/examples/mcp/advanced_server.py"
-              },
-              {
-                "path": "chapter9/browser-use-rpa/browser-use/examples/mcp/simple_client.py",
-                "url": "https://github.com/bojieli/ai-agent-book/blob/main/chapter9/browser-use-rpa/browser-use/examples/mcp/simple_client.py"
-              },
-              {
-                "path": "chapter9/browser-use-rpa/browser-use/examples/mcp/simple_server.py",
-                "url": "https://github.com/bojieli/ai-agent-book/blob/main/chapter9/browser-use-rpa/browser-use/examples/mcp/simple_server.py"
-              }
-            ],
-            "matched_concepts": [
-              "mcp"
-            ],
-            "matched_languages": [
-              "python"
-            ],
-            "path": "chapter9/browser-use-rpa/browser-use/examples/mcp",
-            "readme_path": null,
-            "readme_url": null,
-            "source_overview": "Advanced example: Using multiple MCP servers together. This example demonstrates how to: 1.",
-            "source_overview_file": "chapter9/browser-use-rpa/browser-use/examples/mcp/advanced_client.py",
-            "source_overview_url": "https://github.com/bojieli/ai-agent-book/blob/main/chapter9/browser-use-rpa/browser-use/examples/mcp/advanced_client.py",
-            "test_files": [],
-            "title": "Mcp",
-            "url": "https://github.com/bojieli/ai-agent-book/tree/main/chapter9/browser-use-rpa/browser-use/examples/mcp"
-          }
-        ],
-        "repository": {
-          "default_branch": "main",
-          "description": "\u300a\u6df1\u5165\u7406\u89e3 AI Agent\uff1a\u8bbe\u8ba1\u539f\u7406\u4e0e\u5de5\u7a0b\u5b9e\u8df5\u300b\uff08\u674e\u535a\u6770 \u8457\uff09\u5f00\u6e90\u4e3b\u4ed3\u5e93\uff1a\u5168\u4e66\u6b63\u6587\u3001\u7f16\u8bd1\u7248 PDF \u4e0e\u6309\u7ae0\u914d\u5957\u4ee3\u7801",
-          "full_name": "bojieli/ai-agent-book",
-          "language": "Python",
-          "license": {
-            "key": "apache-2.0",
-            "name": "Apache License 2.0",
-            "node_id": "MDc6TGljZW5zZTI=",
-            "spdx_id": "Apache-2.0",
-            "url": "https://api.github.com/licenses/apache-2.0"
-          },
-          "stargazers_count": 61450,
-          "url": "https://github.com/bojieli/ai-agent-book"
-        },
-        "score": 5.58,
-        "star_delta": 0
-      },
-      "status": "selected"
+      "selection": null,
+      "status": "run_limit_reached"
     },
     {
       "diagnostics": {
