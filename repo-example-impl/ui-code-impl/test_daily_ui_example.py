@@ -1,0 +1,148 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import daily_ui_example as ui
+
+
+def valid_files():
+    return {
+        "README.md": (
+            "# Angular signals with a deterministic counter\n\n"
+            "## Learning aim\nSignals.\n\n"
+            "## Fundamentals\nDependencies.\n\n"
+            "## How the code works\nA tiny signal.\n\n"
+            "## Requirements\nNode.js 22.\n\n"
+            "## Run the example\n`npm start`\n\n"
+            "## Run the tests\n`npm test`\n\n"
+            "## Expected result\nThe count updates.\n\n"
+            "## Try changing it\nChange the initial count.\n"
+        ),
+        "package.json": json.dumps({
+            "private": True,
+            "scripts": {
+                "start": "tsx src/index.ts",
+                "typecheck": "tsc --noEmit",
+                "test": "jest --runInBand",
+            },
+            "devDependencies": {
+                "jest": "30.0.0",
+                "tsx": "4.20.0",
+                "typescript": "5.8.3",
+            },
+        }),
+        "tsconfig.json": json.dumps({
+            "compilerOptions": {"strict": True, "target": "ES2022", "module": "NodeNext"}
+        }),
+        "src/index.ts": "export const count = 1;\nconsole.log(count);\n",
+        "tests/index.test.ts": (
+            "import { count } from '../src/index';\n"
+            "test('keeps the count deterministic', () => {\n"
+            "  expect(count).toBe(1);\n"
+            "});\n"
+        ),
+    }
+
+
+class UiCatalogTests(unittest.TestCase):
+    def test_catalog_is_complete_and_starts_with_angular(self):
+        lessons = ui.load_catalog(Path(__file__).with_name("syllabus.json"))
+        self.assertGreaterEqual(len(lessons), 18)
+        frameworks = {lesson["framework"] for lesson in lessons}
+        self.assertEqual(frameworks, {"Angular", "React", "Shared"})
+        self.assertEqual(lessons[0]["id"], "angular/ivy-rendering")
+
+    def test_selects_first_unused_topic(self):
+        lessons = [
+            {"id": "angular/one"},
+            {"id": "react/two"},
+        ]
+        self.assertEqual(
+            ui.select_candidate(lessons, {"used_topics": ["angular/one"]})["id"],
+            "react/two",
+        )
+
+    def test_fails_when_all_topics_are_used(self):
+        with self.assertRaisesRegex(RuntimeError, "No unimplemented"):
+            ui.select_candidate([{"id": "angular/one"}], {"used_topics": ["angular/one"]})
+
+
+class UiValidationTests(unittest.TestCase):
+    def test_accepts_safe_pinned_jest_package(self):
+        self.assertEqual(set(ui.validate_generated_files(valid_files())), ui.FILES)
+
+    def test_rejects_unknown_dependency_and_network_source(self):
+        files = valid_files()
+        package = json.loads(files["package.json"])
+        package["dependencies"] = {"left-pad": "1.3.0"}
+        files["package.json"] = json.dumps(package)
+        with self.assertRaisesRegex(ValueError, "disallowed package"):
+            ui.validate_generated_files(files)
+
+        files = valid_files()
+        files["src/index.ts"] = "export async function load() { return fetch('/data'); }\n"
+        with self.assertRaisesRegex(ValueError, "forbidden API"):
+            ui.validate_generated_files(files)
+
+    def test_requires_jest_tests_and_strict_typescript(self):
+        files = valid_files()
+        files["tests/index.test.ts"] = (
+            "import { count } from '../src/index';\n"
+            "test('has a count', () => expect(count).toBe(1));\n"
+        )
+        package = json.loads(files["package.json"])
+        package["devDependencies"].pop("jest")
+        files["package.json"] = json.dumps(package)
+        with self.assertRaisesRegex(ValueError, "must use Jest"):
+            ui.validate_generated_files(files)
+        files = valid_files()
+        config = json.loads(files["tsconfig.json"])
+        config["compilerOptions"]["strict"] = False
+        files["tsconfig.json"] = json.dumps(config)
+        with self.assertRaisesRegex(ValueError, "strict"):
+            ui.validate_generated_files(files)
+
+
+class UiPublishTests(unittest.TestCase):
+    def test_publish_records_topic_and_writes_ui_lesson(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            incoming = root / "incoming"
+            incoming.mkdir()
+            for path, content in valid_files().items():
+                target = incoming / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(content, encoding="utf-8")
+            record = {
+                "schema_version": 1,
+                "language": "TypeScript",
+                "framework": "Angular",
+                "lesson_title": "Angular signals with a deterministic counter",
+                "date": "2026-12-16",
+                "generated_at": "2026-12-16T14:00:00+05:30",
+                "collection": "ui-lessons",
+                "topic": {"id": "angular/signals"},
+                "topic_title": "Signals-based reactivity",
+            }
+            (incoming / "source.json").write_text(json.dumps(record), encoding="utf-8")
+            project = root / "code-examples"
+            project.mkdir()
+            (project / "README.md").write_text("# Code examples\n", encoding="utf-8")
+            state = project / "tracker_state.json"
+            state.write_text(json.dumps({
+                "schema_version": 1,
+                "used_topics": [],
+                "last_successful_run": None,
+            }), encoding="utf-8")
+
+            ui.publish(incoming, project, state)
+
+            saved = json.loads(state.read_text(encoding="utf-8"))
+            self.assertEqual(saved["used_topics"], ["angular/signals"])
+            self.assertTrue(list((project / "ui-lessons").rglob("README.md")))
+            self.assertIn("## UI lessons", (project / "README.md").read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

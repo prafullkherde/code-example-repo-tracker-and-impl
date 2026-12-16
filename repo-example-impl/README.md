@@ -14,6 +14,14 @@ Build Your Own X, tracks completed topics/references, and publishes successful
 lessons within `roadmap-impl/lessons/`. It does not depend on Phase 1 or change
 the existing Step 2 workflow.
 
+The Angular/React syllabus workflow is a separate subproject at
+[`ui-code-impl/`](ui-code-impl/README.md). It tracks focused lessons for
+Angular internals, React rendering, TypeScript, micro-frontends, SSR/SSG,
+state, testing, build tooling, APIs, web standards, and cloud delivery. It
+uses a TypeScript/npm contract and publishes tested lessons under
+`ui-lessons/`; isolated lessons do not replace framework capstones or
+production deployment experience.
+
 The goal is to learn the underlying concept rather than copy a whole upstream
 project: each dated example explains its learning aim and fundamentals, walks
 through a small implementation, provides exact run/test instructions, and

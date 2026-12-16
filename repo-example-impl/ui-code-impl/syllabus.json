@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "lessons": [
+    {
+      "id": "angular/ivy-rendering",
+      "framework": "Angular",
+      "area": "Angular internals",
+      "title": "Ivy rendering and incremental DOM",
+      "sources": [
+        "https://angular.dev/guide/ivy"
+      ],
+      "outcome": "Trace a small component render through Ivy-style instructions without copying framework internals."
+    },
+    {
+      "id": "angular/change-detection",
+      "framework": "Angular",
+      "area": "Angular internals",
+      "title": "Default and OnPush change detection",
+      "sources": [
+        "https://angular.dev/best-practices/skipping-subtrees"
+      ],
+      "outcome": "Compare Default and OnPush update boundaries with deterministic component state."
+    },
+    {
+      "id": "angular/zone-js",
+      "framework": "Angular",
+      "area": "Angular internals",
+      "title": "Zone.js and async change detection",
+      "sources": [
+        "https://angular.dev/guide/zoneless"
+      ],
+      "outcome": "Explain how async task notifications influence rendering and how zoneless change detection changes the contract."
+    },
+    {
+      "id": "angular/signals",
+      "framework": "Angular",
+      "area": "Angular internals",
+      "title": "Signals-based reactivity",
+      "sources": [
+        "https://angular.dev/guide/signals"
+      ],
+      "outcome": "Build a small signal/computed/effect model and identify where dependencies are tracked."
+    },
+    {
+      "id": "shared/typescript-type-safety",
+      "framework": "Shared",
+      "area": "JavaScript and TypeScript",
+      "title": "ES6 and TypeScript type-safe UI contracts",
+      "sources": [
+        "https://www.typescriptlang.org/docs/handbook/2/generics.html",
+        "https://www.typescriptlang.org/docs/handbook/utility-types.html",
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript"
+      ],
+      "outcome": "Use generics, utility types, decorators, and modern JavaScript syntax in a typed UI boundary."
+    },
+    {
+      "id": "angular/module-federation",
+      "framework": "Angular",
+      "area": "Architecture",
+      "title": "Angular micro-frontends with Module Federation",
+      "sources": [
+        "https://webpack.js.org/concepts/module-federation/"
+      ],
+      "outcome": "Model host/remote contracts and shared dependency boundaries for a micro-frontend."
+    },
+    {
+      "id": "react/module-federation",
+      "framework": "React",
+      "area": "Architecture",
+      "title": "React micro-frontends with Module Federation",
+      "sources": [
+        "https://webpack.js.org/concepts/module-federation/"
+      ],
+      "outcome": "Design a React host/remote integration without coupling application state to deployment boundaries."
+    },
+    {
+      "id": "angular/ssr-ssg",
+      "framework": "Angular",
+      "area": "Architecture",
+      "title": "Angular SSR and SSG with Universal or AnalogJS",
+      "sources": [
+        "https://angular.dev/guide/ssr"
+      ],
+      "outcome": "Separate server rendering, hydration, and static generation concerns in an Angular route."
+    },
+    {
+      "id": "react/ssr-ssg",
+      "framework": "React",
+      "area": "Architecture",
+      "title": "React SSR and SSG rendering boundaries",
+      "sources": [
+        "https://react.dev/reference/react-dom/server"
+      ],
+      "outcome": "Compare server-rendered, statically generated, and client-only React output."
+    },
+    {
+      "id": "angular/rxjs-state",
+      "framework": "Angular",
+      "area": "State management",
+      "title": "RxJS streams and reactive state",
+      "sources": [
+        "https://rxjs.dev/guide/overview"
+      ],
+      "outcome": "Compose observable state with cancellation, derived streams, and explicit subscription lifetimes."
+    },
+    {
+      "id": "angular/ngrx-component-store",
+      "framework": "Angular",
+      "area": "State management",
+      "title": "NgRx and Component Store patterns",
+      "sources": [
+        "https://ngrx.io/guide/component-store"
+      ],
+      "outcome": "Choose between event-driven global state and focused local Component Store state."
+    },
+    {
+      "id": "react/reactivity",
+      "framework": "React",
+      "area": "React internals",
+      "title": "React rendering, hooks, and external stores",
+      "sources": [
+        "https://react.dev/learn"
+      ],
+      "outcome": "Explain render purity, hook state, and subscription-safe external state without relying on implementation accidents."
+    },
+    {
+      "id": "shared/testing",
+      "framework": "Shared",
+      "area": "Testing strategy",
+      "title": "Jest and Playwright UI testing strategy",
+      "sources": [
+        "https://jestjs.io/docs/getting-started",
+        "https://playwright.dev/docs/intro"
+      ],
+      "outcome": "Divide unit, component, and browser E2E checks around observable user behavior."
+    },
+    {
+      "id": "shared/build-tools",
+      "framework": "Shared",
+      "area": "Build tools and CLI",
+      "title": "Angular CLI, Schematics, Vite, Webpack, and Nx",
+      "sources": [
+        "https://angular.dev/tools/cli",
+        "https://vite.dev/guide/",
+        "https://nx.dev/getting-started/intro"
+      ],
+      "outcome": "Compare generators, bundlers, caching, and task graphs in a repeatable workspace."
+    },
+    {
+      "id": "shared/api-bff",
+      "framework": "Shared",
+      "area": "API and backend integration",
+      "title": "REST, GraphQL, and Node BFF boundaries",
+      "sources": [
+        "https://graphql.org/learn/"
+      ],
+      "outcome": "Shape typed UI clients and a Backend-for-Frontend boundary without embedding credentials in the browser."
+    },
+    {
+      "id": "shared/web-components",
+      "framework": "Shared",
+      "area": "Web standards",
+      "title": "Web Components, Custom Elements, and Shadow DOM",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/API/Web_components"
+      ],
+      "outcome": "Build a framework-agnostic custom element and define its interoperability contract."
+    },
+    {
+      "id": "react/react-testing",
+      "framework": "React",
+      "area": "Testing strategy",
+      "title": "React component tests with Jest",
+      "sources": [
+        "https://react.dev/reference/react"
+      ],
+      "outcome": "Test a React component through accessible behavior rather than private implementation details."
+    },
+    {
+      "id": "angular/angular-testing",
+      "framework": "Angular",
+      "area": "Testing strategy",
+      "title": "Angular unit and component testing with Jest",
+      "sources": [
+        "https://angular.dev/guide/testing"
+      ],
+      "outcome": "Keep Angular unit tests deterministic while isolating component rendering from browser E2E coverage."
+    },
+    {
+      "id": "shared/cloud-cicd",
+      "framework": "Shared",
+      "area": "Cloud and DevOps",
+      "title": "AWS frontend delivery with CI/CD",
+      "sources": [
+        "https://docs.aws.amazon.com/amplify/latest/userguide/welcome.html",
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteHosting.html",
+        "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+      ],
+      "outcome": "Design an artifact promotion path from CI to S3/CloudFront or Amplify with cache invalidation."
+    }
+  ]
+}

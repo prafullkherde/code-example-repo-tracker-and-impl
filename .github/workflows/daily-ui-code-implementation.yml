@@ -1,0 +1,149 @@
+name: Step 4 - UI Code Implementation
+
+on:
+  schedule:
+    - cron: "15 3 * * 1-6"
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-code-implementation
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(github.event.pull_request.labels.*.name, 'groq-live-test'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Test UI implementation scripts
+        working-directory: repo-example-impl/ui-code-impl
+        run: python -m unittest -v
+
+      - name: Generate one fresh UI lesson
+        run: >-
+          python repo-example-impl/ui-code-impl/daily_ui_example.py
+          generate
+          --output-dir generated-ui-lesson
+          --state repo-example-impl/ui-code-impl/tracker_state.json
+          --catalog repo-example-impl/ui-code-impl/syllabus.json
+        env:
+          GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ui-lesson
+          path: generated-ui-lesson/
+          if-no-files-found: error
+          retention-days: 1
+
+  test:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ui-lesson
+          path: generated-ui-lesson
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Install lesson dependencies without lifecycle scripts
+        working-directory: generated-ui-lesson
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Type-check generated lesson
+        working-directory: generated-ui-lesson
+        run: npm run typecheck
+
+      - name: Test generated lesson
+        working-directory: generated-ui-lesson
+        run: npm test
+
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@v7
+        with:
+          repository: prafullkherde/code-examples
+          ref: main
+          path: code-examples
+          token: ${{ secrets.CODE_EXAMPLES_TOKEN }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: ui-lesson
+          path: generated-ui-lesson
+
+      - name: Initialize UI no-repeat state
+        run: |
+          state_path="code-examples/ui-lessons/tracker_state.json"
+          mkdir -p "$(dirname "$state_path")"
+          if [[ ! -f "$state_path" ]]; then
+            cp repo-example-impl/ui-code-impl/tracker_state.json "$state_path"
+          fi
+
+      - name: Publish tested UI lesson
+        run: >-
+          python repo-example-impl/ui-code-impl/daily_ui_example.py
+          publish
+          --input-dir generated-ui-lesson
+          --project-dir code-examples
+          --state code-examples/ui-lessons/tracker_state.json
+
+      - name: Create UI lesson pull request
+        working-directory: code-examples
+        env:
+          GH_TOKEN: ${{ secrets.CODE_EXAMPLES_TOKEN }}
+        run: |
+          topic_id="$(python -c 'import json; print(json.load(open("../generated-ui-lesson/source.json", encoding="utf-8"))["topic"]["id"])')"
+          title="$(python -c 'import json; print(json.load(open("../generated-ui-lesson/source.json", encoding="utf-8"))["lesson_title"])')"
+          branch="ui-lesson/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git config user.name "prafullkherde"
+          git config user.email "prafullkherde@users.noreply.github.com"
+          git switch -c "$branch"
+          git add README.md ui-lessons
+          git commit -m "docs(ui): add ${topic_id} lesson"
+          gh auth setup-git
+          git push --set-upstream origin "$branch"
+          gh pr create \
+            --repo prafullkherde/code-examples \
+            --base main \
+            --head "$branch" \
+            --title "docs(ui): add ${title}" \
+            --body "This Angular/React lesson was generated, type-checked, and tested by the UI code implementation workflow. Topic: ${topic_id}"

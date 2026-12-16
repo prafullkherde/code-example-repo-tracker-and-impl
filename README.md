@@ -1,6 +1,6 @@
 # Daily Code Example Learning Project
 
-This repository contains three learning-workflow subprojects:
+This repository contains four learning-workflow subprojects:
 
 1. **`repo-finder/`** discovers and ranks small, focused code examples from
    GitHub.
@@ -14,6 +14,11 @@ This repository contains three learning-workflow subprojects:
    [`prafullkherde/code-examples`](https://github.com/prafullkherde/code-examples)
    repository under `roadmap-lessons/`; this repository keeps only the
    no-repeat topic tracker.
+4. **`repo-example-impl/ui-code-impl/`** tracks a focused Angular/React
+   syllabus and generates tested TypeScript lessons for UI architecture,
+   reactivity, state, testing, tooling, APIs, web standards, and delivery.
+   The lessons are published through the independent Step 4 workflow under
+   `ui-lessons/`.
 
 The shared handoff is the root-level **`reports/`** directory. The finder
 publishes human-readable Markdown and a versioned JSON report there. Phase 2
@@ -23,6 +28,8 @@ See [`reports/README.md`](reports/README.md) for the contract and
 including the Groq model, secret requirements, tests, and publishing flow.
 See [`repo-example-impl/roadmap-impl/README.md`](repo-example-impl/roadmap-impl/README.md)
 for the independent roadmap workflow.
+See [`repo-example-impl/ui-code-impl/README.md`](repo-example-impl/ui-code-impl/README.md)
+for the Angular/React syllabus, safety contract, and UI workflow.
 
 ## Requirements
 
@@ -59,6 +66,10 @@ successfully. To start the pipeline manually:
    syllabus topic, tests the lesson, publishes it to
    `prafullkherde/code-examples/roadmap-lessons/`, and updates the no-repeat
    topic tracker here.
+4. To run the Angular/React path, select **Actions → Step 4 - UI Code
+   Implementation → Run workflow**. It chooses one unused UI syllabus topic,
+   runs TypeScript checks and Jest tests without secrets, and opens a PR to
+   `prafullkherde/code-examples/ui-lessons/`.
 
 Step 1 is scheduled daily at 02:30 UTC. Step 2 has no separate schedule: it
 runs only after a successful Step 1 run, so a failed discovery does not start
@@ -106,6 +117,8 @@ and saves finder state in `repo-finder/tracker_state.json`.
 | `repo-example-impl/` | Report consumer, duplicate preflight, Groq-backed generator, publisher, and offline tests |
 | `.github/workflows/daily-roadmap-implementation.yml` | Independent daily/manual Step 3 workflow, testing generated code without secrets before publishing |
 | `repo-example-impl/roadmap-impl/` | Live Java/Python syllabus and project selector, generated lessons, no-repeat tracker, and workflow tests |
-| `prafullkherde/code-examples` | Separate destination repository for Step 2 examples and Roadmap lessons under `roadmap-lessons/` |
+| `.github/workflows/daily-ui-code-implementation.yml` | Daily/manual Step 4 workflow for tested Angular/React TypeScript lessons |
+| `repo-example-impl/ui-code-impl/` | Angular/React syllabus catalog, generator, validator, tests, and no-repeat tracker |
+| `prafullkherde/code-examples` | Separate destination repository for Step 2 examples, Roadmap lessons, and UI lessons under `ui-lessons/` |
 
 Audit status and remediation history are recorded in [AUDIT.md](AUDIT.md).
