@@ -12,7 +12,7 @@ lesson without claiming an unrelated project connection. The model retrieves
 the selected topic and, when relevant, project page, then creates a small
 original lesson rather than copying the upstream project.
 
-The independent **Step 3 - Roadmap Implementation** Action supports manual
+The independent **Step 3 - Generate Roadmap Lessons** Action supports manual
 dispatch and schedules randomized starts between 08:00–09:00 Asia/Kolkata
 Monday through Saturday mornings and 20:00–21:00 Monday through Friday
 evenings. GitHub may delay scheduled events; runs that start outside their

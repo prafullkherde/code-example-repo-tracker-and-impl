@@ -1,8 +1,8 @@
-name: Step 2 - Example Implementation
+name: Step 2 - Generate Repository Examples
 
 on:
   workflow_run:
-    workflows: ["Step 1 - Repo Finder"]
+    workflows: ["Step 1 - Discover Repository Examples"]
     types: [completed]
     branches: [main]
   workflow_dispatch:

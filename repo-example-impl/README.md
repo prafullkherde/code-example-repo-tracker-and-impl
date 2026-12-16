@@ -1,20 +1,20 @@
 # Daily example implementation
 
-This is Phase 2 of the daily code-learning workflow. Phase 1 discovers compact,
+This is Step 2 of the repository-example learning workflow. Step 1 discovers compact,
 licensed examples and publishes a machine-readable handoff at
 [`../reports/latest.json`](../reports/latest.json). Phase 2 reads that report,
 checks the selected source and its tests/documentation, and asks Groq to create
 up to ten original, beginner-friendly Python lessons per finder run in
 [`prafullkherde/code-examples`](https://github.com/prafullkherde/code-examples).
 
-The independent Java/Python syllabus workflow is a separate subproject at
+The independent Java/Python syllabus workflow is Step 3, a separate subproject at
 [`roadmap-impl/`](roadmap-impl/README.md). It reads current topics from
 developer-roadmap and live project references from Project Based Learning and
 Build Your Own X, tracks completed topics/references, and publishes successful
 lessons within `roadmap-impl/lessons/`. It does not depend on Phase 1 or change
 the existing Step 2 workflow.
 
-The Angular/React syllabus workflow is a separate subproject at
+The Angular/React syllabus workflow is Step 4, a separate subproject at
 [`ui-code-impl/`](ui-code-impl/README.md). It tracks focused lessons for
 Angular internals, React rendering, TypeScript, micro-frontends, SSR/SSG,
 state, testing, build tooling, APIs, web standards, and cloud delivery. It
@@ -32,8 +32,8 @@ you can compare the lesson with the original.
 
 ## What runs each day
 
-1. **Step 2 - Example Implementation** starts automatically when **Step 1 -
-   Repo Finder** completes successfully. It can also be started manually from
+1. **Step 2 - Generate Repository Examples** starts automatically when
+   **Step 1 - Discover Repository Examples** completes successfully. It can also be started manually from
    the Actions page; it has no separate schedule.
 2. A read-only preflight checks every selected source against the destination
    repository and chooses the first one not yet implemented. If none are fresh,
@@ -56,6 +56,11 @@ you can compare the lesson with the original.
    time, using a readable slug from the lesson's descriptive README title,
    update its index, and open and merge a pull request attributed to
    `prafullkherde`.
+
+A successful generation and test run is not the same as a published example:
+the `publish` job must run and complete. Step 4 manual runs publish by default;
+test-only runs skip that job intentionally. If publishing is skipped, no
+destination example or tracker-state update is expected.
 
 Each implementation gets an India Standard Time (IST) date-and-minute folder
 and a readable, concept-specific lesson folder. The README keeps consistent navigation
