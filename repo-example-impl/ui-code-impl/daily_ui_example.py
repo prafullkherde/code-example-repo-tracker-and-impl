@@ -350,7 +350,7 @@ def generate(output_dir, state_path, catalog_path):
         "generated_at": generated_at.isoformat(),
         "topic": topic,
         "topic_title": topic["title"],
-        "collection": "examples",
+        "collection": "ui-lessons",
         "directory": (
             "examples/"
             + generated_at.strftime("%Y-%m-%d-%H-%M")
@@ -377,7 +377,7 @@ def publish(input_dir, project_dir, state_path, tracker_only=False):
     record = json.loads((input_dir / "source.json").read_text(encoding="utf-8"))
     topic = record.get("topic")
     if (
-        record.get("collection") != "examples"
+        record.get("collection") != "ui-lessons"
         or record.get("language") != "TypeScript"
         or not isinstance(topic, dict)
         or not isinstance(topic.get("id"), str)
@@ -432,7 +432,7 @@ def publish(input_dir, project_dir, state_path, tracker_only=False):
         )
         if entry not in content:
             lines = content.rstrip().splitlines()
-            heading = "## AI and other examples"
+            heading = "## UI lessons"
             if heading not in lines:
                 folder_index = next(
                     (
@@ -456,7 +456,7 @@ def publish(input_dir, project_dir, state_path, tracker_only=False):
 
 
 def _order_collection_sections(content):
-    desired = ["## Roadmap lessons", "## AI and other examples"]
+    desired = ["## UI lessons", "## Roadmap lessons", "## AI and other examples"]
     lines = content.splitlines()
     headings = {
         heading: index

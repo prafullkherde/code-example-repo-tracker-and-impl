@@ -160,7 +160,7 @@ class UiPublishTests(unittest.TestCase):
                 "lesson_title": "Angular signals with a deterministic counter",
                 "date": "2026-12-16",
                 "generated_at": "2026-12-16T14:00:00+05:30",
-                "collection": "examples",
+                "collection": "ui-lessons",
                 "topic": {"id": "angular/signals"},
                 "topic_title": "Signals-based reactivity",
             }
@@ -185,7 +185,7 @@ class UiPublishTests(unittest.TestCase):
             self.assertTrue(list((project / "examples").glob("2026-12-16-14-00-*/README.md")))
             self.assertFalse((project / "ui-lessons").exists())
             index = (project / "README.md").read_text()
-            self.assertIn("## AI and other examples", index)
+            self.assertIn("## UI lessons", index)
             self.assertLess(
                 index.index("Angular signals with a deterministic counter"),
                 index.index("## Folder structure"),
