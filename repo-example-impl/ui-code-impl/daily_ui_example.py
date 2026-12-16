@@ -27,6 +27,38 @@ FILES = {
     "src/index.ts",
     "tests/index.test.ts",
 }
+MODEL_FILES = {
+    "README.md",
+    "src/index.ts",
+    "tests/index.test.ts",
+}
+JEST_CONFIG = {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+}
+PACKAGE_JSON = {
+    "private": True,
+    "scripts": {
+        "start": "tsx src/index.ts",
+        "typecheck": "tsc --noEmit",
+        "test": "jest --runInBand",
+    },
+    "jest": JEST_CONFIG,
+    "devDependencies": {
+        "@types/jest": "29.5.14",
+        "jest": "29.7.0",
+        "ts-jest": "29.2.5",
+        "tsx": "4.20.0",
+        "typescript": "5.8.3",
+    },
+}
+TSCONFIG = {
+    "compilerOptions": {
+        "strict": True,
+        "target": "ES2022",
+        "module": "CommonJS",
+    }
+}
 ALLOWED_PACKAGES = {
     "@angular/common",
     "@angular/core",
@@ -48,10 +80,6 @@ ALLOWED_PACKAGES = {
     "typescript",
     "vite",
     "webpack",
-}
-JEST_CONFIG = {
-    "preset": "ts-jest",
-    "testEnvironment": "node",
 }
 README_SECTIONS = (
     "learning aim",
@@ -125,8 +153,10 @@ def build_prompt(topic):
         "private ɵ APIs, renderComponent, TestBed, browser globals, jsdom, JSX, "
         "or DOM rendering. A conceptual model is required for renderer, SSR, "
         "federation, and browser topics. "
-        "Return exactly one "
-        "JSON object with exactly the requested files. Do not copy documentation "
+        "Return exactly one JSON object containing only README.md, "
+        "src/index.ts, and tests/index.test.ts. The generator supplies "
+        "package.json and tsconfig.json; do not generate or modify those files. "
+        "Do not copy documentation "
         "or source code. Do not use credentials, network calls, filesystem APIs, "
         "child processes, browser downloads, or arbitrary package dependencies. "
         "Pin every dependency to a concrete version. The README must begin with "
@@ -137,7 +167,7 @@ def build_prompt(topic):
     )
     user = {
         "selected_topic": topic,
-        "required_files": sorted(FILES),
+        "required_files": sorted(MODEL_FILES),
         "package_contract": {
             "scripts": {
                 "start": "tsx src/index.ts",
@@ -225,6 +255,19 @@ def validate_generated_files(generated):
     return files
 
 
+def normalize_model_files(generated):
+    if not isinstance(generated, dict) or set(generated) != MODEL_FILES:
+        raise ValueError(
+            "Generated UI model output must contain exactly: "
+            + ", ".join(sorted(MODEL_FILES))
+        )
+    return {
+        **generated,
+        "package.json": json.dumps(PACKAGE_JSON, indent=2) + "\n",
+        "tsconfig.json": json.dumps(TSCONFIG, indent=2) + "\n",
+    }
+
+
 def request_groq(topic, api_key, validation_feedback=None):
     for attempt in range(2):
         system, user = build_prompt(topic)
@@ -256,10 +299,19 @@ def request_groq(topic, api_key, validation_feedback=None):
             with urllib.request.urlopen(request, timeout=90) as response:
                 payload = json.loads(response.read().decode("utf-8"))
             content = payload["choices"][0]["message"]["content"]
-            return validate_generated_files(json.loads(content))
+            return validate_generated_files(
+                normalize_model_files(json.loads(content))
+            )
         except urllib.error.HTTPError as error:
             if error.code != 429 or attempt:
-                raise RuntimeError(f"UI lesson generation failed with HTTP {error.code}") from error
+                try:
+                    detail = error.read().decode("utf-8", errors="replace")
+                except OSError:
+                    detail = error.reason
+                raise RuntimeError(
+                    f"UI lesson generation failed with HTTP {error.code}: "
+                    f"{detail[:500]}"
+                ) from error
             retry_after = float(error.headers.get("Retry-After", "1"))
             if retry_after > MAX_RETRY_AFTER_SECONDS:
                 raise RuntimeError("UI generation retry delay exceeds the 5-minute retry window") from error

@@ -67,6 +67,11 @@ endpoints. The README explains the corresponding Angular or React production
 concept. Browser-based E2E lessons, real framework bootstrapping, and cloud
 deployment are separate capstone concerns.
 
+The generator owns `package.json` and `tsconfig.json`, including the
+`ts-jest` preset and Jest type definitions. Groq only supplies the README,
+implementation, and test source, so a malformed package response cannot
+reintroduce the previous Jest parser failure.
+
 ## Local checks
 
 ```bash
