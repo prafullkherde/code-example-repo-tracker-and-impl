@@ -85,6 +85,11 @@ class UiValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "forbidden API"):
             ui.validate_generated_files(files)
 
+        files = valid_files()
+        files["src/index.ts"] = "export const render = ɵrenderComponent;\n"
+        with self.assertRaisesRegex(ValueError, "forbidden API"):
+            ui.validate_generated_files(files)
+
     def test_requires_jest_tests_and_strict_typescript(self):
         files = valid_files()
         files["tests/index.test.ts"] = (
