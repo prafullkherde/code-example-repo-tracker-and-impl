@@ -149,9 +149,13 @@ jobs:
           git commit -m "docs(ui): add ${topic_id} lesson"
           gh auth setup-git
           git push --set-upstream origin "$branch"
-          gh pr create \
+          pr_url="$(gh pr create \
             --repo prafullkherde/code-examples \
             --base main \
             --head "$branch" \
             --title "docs(ui): add ${title}" \
-            --body "This Angular/React lesson was generated, type-checked, and tested by the UI code implementation workflow. Topic: ${topic_id}"
+            --body "This Angular/React lesson was generated, type-checked, and tested by the UI code implementation workflow. Topic: ${topic_id}")"
+          gh pr merge "$pr_url" \
+            --repo prafullkherde/code-examples \
+            --squash \
+            --delete-branch
