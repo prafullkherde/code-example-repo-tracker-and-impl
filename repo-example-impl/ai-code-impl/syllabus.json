@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "lessons": [
+    {
+      "id": "ai/ai-assisted-engineering",
+      "area": "development",
+      "title": "AI-assisted engineering across the SDLC",
+      "outcome": "Demonstrate AI-assisted design, coding, debugging, testing, documentation, and review with explicit human approval.",
+      "demo": "A bounded workflow that records inputs, proposed changes, validation results, and approval decisions."
+    },
+    {
+      "id": "ai/prompt-and-context-engineering",
+      "area": "literacy",
+      "title": "Prompt and context engineering",
+      "outcome": "Explain instruction hierarchy, context windows, memory, grounding, and output contracts.",
+      "demo": "A deterministic prompt builder with context budgeting and schema validation."
+    },
+    {
+      "id": "ai/llm-fundamentals",
+      "area": "literacy",
+      "title": "LLM fundamentals",
+      "outcome": "Explain tokens, temperature, sampling, hallucination, latency, and model trade-offs.",
+      "demo": "A token-cost and latency estimation model using fixture data, without calling a model."
+    },
+    {
+      "id": "ai/agentic-workflows",
+      "area": "architecture",
+      "title": "Agentic AI and workflow orchestration",
+      "outcome": "Compare single-agent, multi-agent, ReAct, plan-and-execute, and reflection patterns.",
+      "demo": "A bounded state machine with explicit steps, retries, and termination conditions."
+    },
+    {
+      "id": "ai/rag-and-grounding",
+      "area": "knowledge",
+      "title": "RAG, embeddings, and grounding",
+      "outcome": "Explain chunking, embeddings, semantic search, vector stores, citations, and grounding failures.",
+      "demo": "An in-memory retrieval and citation pipeline over synthetic documents."
+    },
+    {
+      "id": "ai/tool-calling-and-mcp",
+      "area": "integration",
+      "title": "Tool calling and MCP",
+      "outcome": "Design typed tool contracts, permission checks, standardized MCP integration, and safe execution.",
+      "demo": "A tool registry that validates arguments and returns structured results without external side effects."
+    },
+    {
+      "id": "ai/evals-and-reliability",
+      "area": "quality",
+      "title": "AI evaluation and reliability",
+      "outcome": "Build regression datasets, score outputs, define thresholds, and handle retries and fallbacks.",
+      "demo": "A fixture-based evaluator with pass thresholds and a regression report."
+    },
+    {
+      "id": "ai/guardrails-and-safety",
+      "area": "security",
+      "title": "Guardrails and prompt-injection defense",
+      "outcome": "Apply input validation, output constraints, prompt-injection defenses, and policy checks.",
+      "demo": "A policy pipeline that rejects unsafe tool requests and untrusted instructions."
+    },
+    {
+      "id": "ai/ai-driven-architecture",
+      "area": "architecture",
+      "title": "AI-driven application architecture",
+      "outcome": "Design secure, scalable AI integrations with clear boundaries, contracts, fallbacks, and ownership.",
+      "demo": "A reference architecture model with synchronous, asynchronous, and human-approval paths."
+    },
+    {
+      "id": "ai/llmops",
+      "area": "operations",
+      "title": "LLMOps and lifecycle management",
+      "outcome": "Explain deployment, model/version management, monitoring, rollback, and lifecycle controls.",
+      "demo": "A model registry and rollout policy simulator using immutable fixture metadata."
+    },
+    {
+      "id": "ai/governance-and-privacy",
+      "area": "governance",
+      "title": "AI governance, privacy, and accountability",
+      "outcome": "Handle PII minimization, data retention, auditability, compliance, and accountable approvals.",
+      "demo": "A redaction and audit-event pipeline over synthetic records."
+    },
+    {
+      "id": "ai/human-in-the-loop",
+      "area": "operations",
+      "title": "Human-in-the-loop workflows",
+      "outcome": "Design approval, intervention, exception, and escalation paths for consequential actions.",
+      "demo": "A resumable approval state machine with expiry and rejection handling."
+    },
+    {
+      "id": "ai/observability-and-cost",
+      "area": "operations",
+      "title": "AI observability and token economics",
+      "outcome": "Trace requests, token usage, latency, cost, failures, and model-routing decisions.",
+      "demo": "A structured trace aggregator that produces cost and failure summaries."
+    },
+    {
+      "id": "ai/model-optimization",
+      "area": "operations",
+      "title": "Model selection and optimization",
+      "outcome": "Compare model quality, latency, cost, quantization, caching, batching, and routing.",
+      "demo": "A deterministic routing policy that chooses a model from quality and budget constraints."
+    },
+    {
+      "id": "ai/secure-ai-delivery",
+      "area": "delivery",
+      "title": "Secure AI delivery in CI/CD",
+      "outcome": "Gate prompts, dependencies, evals, secrets, artifacts, and deployment approvals in CI/CD.",
+      "demo": "A release gate that combines eval, security, cost, and approval checks."
+    }
+  ]
+}

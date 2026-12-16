@@ -505,13 +505,19 @@ class PublishingTests(unittest.TestCase):
     def test_orders_ui_roadmap_and_daily_sections(self):
         content = (
             "# Code examples\n\n"
-            "## Daily examples\n- daily\n\n"
+            "## AI and other examples\n- daily\n\n"
             "## Folder structure\n```text\nexamples/\n```\n\n"
             "## Roadmap lessons\n- roadmap\n"
         )
         ordered = publish_example._order_collection_sections(content)
-        self.assertLess(ordered.index("## Roadmap lessons"), ordered.index("## Daily examples"))
-        self.assertLess(ordered.index("## Daily examples"), ordered.index("## Folder structure"))
+        self.assertLess(
+            ordered.index("## Roadmap lessons"),
+            ordered.index("## AI and other examples"),
+        )
+        self.assertLess(
+            ordered.index("## AI and other examples"),
+            ordered.index("## Folder structure"),
+        )
 
     def test_publisher_supports_java_roadmap_lessons(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -522,7 +528,7 @@ class PublishingTests(unittest.TestCase):
             destination_repo.mkdir()
             (destination_repo / "README.md").write_text(
                 "# Code examples\n\n"
-                "## Daily examples\n\n"
+                "## AI and other examples\n\n"
                 "## Folder structure\n\n"
                 "```text\n"
                 "examples/\n"
@@ -581,7 +587,7 @@ class PublishingTests(unittest.TestCase):
             (destination_repo).mkdir()
             (destination_repo / "README.md").write_text(
                 "# Code examples\n\n"
-                "## Daily examples\n\n"
+                "## AI and other examples\n\n"
                 "- [Old example](examples/2026-12-02/old/README.md)\n\n"
                 "## Folder structure\n\n"
                 "```text\nexamples/\n"

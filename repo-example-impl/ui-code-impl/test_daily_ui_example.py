@@ -26,8 +26,14 @@ def valid_files():
                 "typecheck": "tsc --noEmit",
                 "test": "jest --runInBand",
             },
+            "jest": {
+                "preset": "ts-jest",
+                "testEnvironment": "node",
+            },
             "devDependencies": {
-                "jest": "30.0.0",
+                "@types/jest": "29.5.14",
+                "jest": "29.7.0",
+                "ts-jest": "29.2.5",
                 "tsx": "4.20.0",
                 "typescript": "5.8.3",
             },
@@ -113,11 +119,14 @@ class UiPublishTests(unittest.TestCase):
     def test_orders_roadmap_before_daily_sections(self):
         content = (
             "# Code examples\n\n"
-            "## Daily examples\n- daily\n\n"
+            "## AI and other examples\n- daily\n\n"
             "## Roadmap lessons\n- roadmap\n\n"
         )
         ordered = ui._order_collection_sections(content)
-        self.assertLess(ordered.index("## Roadmap lessons"), ordered.index("## Daily examples"))
+        self.assertLess(
+            ordered.index("## Roadmap lessons"),
+            ordered.index("## AI and other examples"),
+        )
 
     def test_publish_records_topic_and_writes_daily_example(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -156,7 +165,7 @@ class UiPublishTests(unittest.TestCase):
             self.assertEqual(saved["used_topics"], ["angular/signals"])
             self.assertTrue(list((project / "examples").glob("2026-12-16-14-00-*/README.md")))
             self.assertFalse((project / "ui-lessons").exists())
-            self.assertIn("## Daily examples", (project / "README.md").read_text())
+            self.assertIn("## AI and other examples", (project / "README.md").read_text())
 
 
 if __name__ == "__main__":

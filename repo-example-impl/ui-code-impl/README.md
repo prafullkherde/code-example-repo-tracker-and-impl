@@ -55,8 +55,9 @@ shape as the roadmap workflow:
 3. Validate the package, README, dependency allowlist, and source safety.
 4. Run `npm install --ignore-scripts`, `npm run typecheck`, and `npm test`
    without secrets.
-5. On the default branch, publish the tested lesson to the `examples/` Daily
-   examples collection in `code-examples` and record the topic only after
+5. On the default branch, publish the tested lesson to the `examples/` AI and
+   other examples
+   collection in `code-examples` and record the topic only after
    testing.
 
 The generated package is intentionally constrained: lessons use pure
