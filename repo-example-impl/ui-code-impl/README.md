@@ -55,8 +55,8 @@ shape as the roadmap workflow:
 3. Validate the package, README, dependency allowlist, and source safety.
 4. Run `npm install --ignore-scripts`, `npm run typecheck`, and `npm test`
    without secrets.
-5. On the default branch, publish the tested lesson to the `examples/` AI and
-   other examples collection in `code-examples` and record the topic only
+5. On the default branch, publish the tested lesson to the `examples/` UI
+   lessons collection in `code-examples` and record the topic only
    after testing. Manual runs publish by default; disable `publish` only for
    a test-only run.
 

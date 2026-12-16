@@ -38,6 +38,22 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: actions/checkout@v7
+        with:
+          repository: prafullkherde/code-examples
+          ref: main
+          path: code-examples
+          token: ${{ secrets.CODE_EXAMPLES_TOKEN }}
+          persist-credentials: false
+
+      - name: Initialize destination UI state
+        run: |
+          state_path="code-examples/examples/ui-tracker_state.json"
+          mkdir -p "$(dirname "$state_path")"
+          if [[ ! -f "$state_path" ]]; then
+            cp repo-example-impl/ui-code-impl/tracker_state.json "$state_path"
+          fi
+
       - name: Test UI implementation scripts
         working-directory: repo-example-impl/ui-code-impl
         run: python -m unittest -v
@@ -47,7 +63,7 @@ jobs:
           python repo-example-impl/ui-code-impl/daily_ui_example.py
           generate
           --output-dir generated-ui-lesson
-          --state repo-example-impl/ui-code-impl/tracker_state.json
+          --state code-examples/examples/ui-tracker_state.json
           --catalog repo-example-impl/ui-code-impl/syllabus.json
         env:
           GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
