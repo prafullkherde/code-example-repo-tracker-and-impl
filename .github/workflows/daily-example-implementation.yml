@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: daily-example-implementation
+  group: groq-lesson-generation
   cancel-in-progress: false
 
 jobs:
