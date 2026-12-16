@@ -307,13 +307,14 @@ def publish(input_dir, project_dir, state_path, tracker_only=False):
     generated_at = datetime.fromisoformat(record["generated_at"])
     topic_key = hashlib.sha256(topic["id"].encode("utf-8")).hexdigest()[:8]
     directory = (
-        generated_at.astimezone(LOCAL_TIMEZONE).strftime("%Y-%m-%d-%H-%M")
+        "ui-lessons/"
+        + generated_at.astimezone(LOCAL_TIMEZONE).strftime("%Y-%m-%d-%H-%M")
         + "-"
         + _slug(f"{record['framework']}-{record['topic_title']}")
         + "-"
         + topic_key
     )
-    destination = project_dir / "ui-lessons" / directory
+    destination = project_dir / directory
     if not tracker_only:
         if destination.exists():
             raise ValueError(f"Refusing to overwrite an existing UI lesson: {destination}")
@@ -339,14 +340,52 @@ def publish(input_dir, project_dir, state_path, tracker_only=False):
         entry = (
             f"- [{record['date']} — {record['lesson_title']} "
             f"({record['framework']}: {record['topic_title']})]"
-            f"(ui-lessons/{directory}/README.md)"
+            f"({directory}/README.md)"
         )
         if entry not in content:
             content = content.rstrip() + "\n" + entry + "\n"
-        index_path.write_text(content, encoding="utf-8")
+        index_path.write_text(_order_collection_sections(content), encoding="utf-8")
         print(f"Published {record['framework']} lesson to {destination}")
     else:
         print(f"Recorded UI topic in {state_path}")
+
+
+def _order_collection_sections(content):
+    desired = ["## UI lessons", "## Roadmap lessons", "## Daily examples"]
+    lines = content.splitlines()
+    headings = {
+        heading: index
+        for index, heading in enumerate(lines)
+        if heading in desired
+    }
+    if len(headings) < 2:
+        return content
+    blocks = {}
+    for heading, start in headings.items():
+        end = next(
+            (
+                index for index in range(start + 1, len(lines))
+                if lines[index].startswith("## ")
+            ),
+            len(lines),
+        )
+        blocks[heading] = lines[start:end]
+    remove = {
+        index
+        for heading, start in headings.items()
+        for index in range(start, start + len(blocks[heading]))
+    }
+    remaining = [line for index, line in enumerate(lines) if index not in remove]
+    insert_at = next(
+        (index for index, line in enumerate(remaining) if line.startswith("## ")),
+        len(remaining),
+    )
+    ordered = []
+    for heading in desired:
+        if heading in blocks:
+            ordered.extend(blocks[heading])
+    remaining[insert_at:insert_at] = ordered
+    return "\n".join(remaining).rstrip() + "\n"
 
 
 def main():

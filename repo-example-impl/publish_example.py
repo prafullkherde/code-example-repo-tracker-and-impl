@@ -182,7 +182,48 @@ def update_index(readme_path, record):
     while insert_at < len(lines) and not lines[insert_at].startswith("## "):
         insert_at += 1
     lines.insert(insert_at, link)
-    readme_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    readme_path.write_text(
+        _order_collection_sections("\n".join(lines).rstrip() + "\n"),
+        encoding="utf-8",
+    )
+
+
+def _order_collection_sections(content):
+    desired = ["## UI lessons", "## Roadmap lessons", "## Daily examples"]
+    lines = content.splitlines()
+    headings = {
+        heading: index
+        for index, heading in enumerate(lines)
+        if heading in desired
+    }
+    if len(headings) < 2:
+        return content
+    blocks = {}
+    for heading, start in headings.items():
+        end = next(
+            (
+                index for index in range(start + 1, len(lines))
+                if lines[index].startswith("## ")
+            ),
+            len(lines),
+        )
+        blocks[heading] = lines[start:end]
+    remove = {
+        index
+        for heading, start in headings.items()
+        for index in range(start, start + len(blocks[heading]))
+    }
+    remaining = [line for index, line in enumerate(lines) if index not in remove]
+    insert_at = next(
+        (index for index, line in enumerate(remaining) if line.startswith("## ")),
+        len(remaining),
+    )
+    ordered = []
+    for heading in desired:
+        if heading in blocks:
+            ordered.extend(blocks[heading])
+    remaining[insert_at:insert_at] = ordered
+    return "\n".join(remaining).rstrip() + "\n"
 
 
 def _add_roadmap_folder_structure(content):

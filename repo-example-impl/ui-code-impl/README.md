@@ -22,12 +22,28 @@ framework:
 | Tooling and standards | Angular CLI, Schematics, Webpack/Vite/Nx, Web Components/Shadow DOM | Vite/Webpack/Nx, Web Components/Shadow DOM |
 | Delivery | AWS Amplify, S3, CloudFront, CI/CD | AWS Amplify, S3, CloudFront, CI/CD |
 
+The catalog now includes dedicated entries for Native Federation, Universal/
+AnalogJS SSR boundaries, NGXS, React Server Components, React external-store
+state, TypeScript decorators, Nx monorepos, Node/NestJS BFFs, and Playwright
+component/E2E testing. This is broad syllabus coverage from fundamentals
+through current architecture topics, not proof that every topic has already
+been implemented as a lesson.
+
 The catalog is a learning path, not a production application. A generated
 lesson may use a small framework-free or framework-specific example so that it
 can run in CI. It does not by itself prove mastery of Angular internals,
 React's renderer, browser compatibility, cloud operations, or production
 micro-frontends. Those require progressively larger capstone applications and
 deployment exercises.
+
+## Coverage status
+
+The generator is ready to cover all catalog entries in order, but coverage is
+incremental: one topic is generated per successful run and recorded in
+`tracker_state.json` only after its tests pass. Production capstones are still
+needed for full Angular/React mastery, including a real federated workspace, an
+SSR/SSG deployment, a browser E2E suite, an Nx monorepo, a NestJS BFF, and an
+AWS deployment with cache invalidation.
 
 ## Workflow contract
 

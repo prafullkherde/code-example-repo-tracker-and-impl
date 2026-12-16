@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: roadmap-implementation
+  group: groq-lesson-generation
   cancel-in-progress: false
 
 jobs:

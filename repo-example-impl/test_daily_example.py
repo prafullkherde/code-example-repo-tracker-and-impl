@@ -502,6 +502,17 @@ class ExistingExampleTests(unittest.TestCase):
 
 
 class PublishingTests(unittest.TestCase):
+    def test_orders_ui_roadmap_and_daily_sections(self):
+        content = (
+            "# Code examples\n\n"
+            "## Daily examples\n- daily\n\n"
+            "## Folder structure\n```text\nexamples/\n```\n\n"
+            "## Roadmap lessons\n- roadmap\n"
+        )
+        ordered = publish_example._order_collection_sections(content)
+        self.assertLess(ordered.index("## Roadmap lessons"), ordered.index("## Daily examples"))
+        self.assertLess(ordered.index("## Daily examples"), ordered.index("## Folder structure"))
+
     def test_publisher_supports_java_roadmap_lessons(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

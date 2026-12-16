@@ -105,6 +105,17 @@ class UiValidationTests(unittest.TestCase):
 
 
 class UiPublishTests(unittest.TestCase):
+    def test_orders_ui_before_roadmap_and_daily_sections(self):
+        content = (
+            "# Code examples\n\n"
+            "## Daily examples\n- daily\n\n"
+            "## Roadmap lessons\n- roadmap\n\n"
+            "## UI lessons\n- ui\n"
+        )
+        ordered = ui._order_collection_sections(content)
+        self.assertLess(ordered.index("## UI lessons"), ordered.index("## Roadmap lessons"))
+        self.assertLess(ordered.index("## Roadmap lessons"), ordered.index("## Daily examples"))
+
     def test_publish_records_topic_and_writes_ui_lesson(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -140,7 +151,8 @@ class UiPublishTests(unittest.TestCase):
 
             saved = json.loads(state.read_text(encoding="utf-8"))
             self.assertEqual(saved["used_topics"], ["angular/signals"])
-            self.assertTrue(list((project / "ui-lessons").rglob("README.md")))
+            self.assertTrue(list((project / "ui-lessons").glob("2026-12-16-14-00-*/README.md")))
+            self.assertFalse((project / "ui-lessons" / "ui-lessons").exists())
             self.assertIn("## UI lessons", (project / "README.md").read_text())
 
 

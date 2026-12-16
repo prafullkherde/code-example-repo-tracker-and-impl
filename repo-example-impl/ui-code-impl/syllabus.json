@@ -54,6 +54,16 @@
       "outcome": "Use generics, utility types, decorators, and modern JavaScript syntax in a typed UI boundary."
     },
     {
+      "id": "shared/typescript-decorators",
+      "framework": "Shared",
+      "area": "JavaScript and TypeScript",
+      "title": "TypeScript decorators and metadata boundaries",
+      "sources": [
+        "https://www.typescriptlang.org/docs/handbook/decorators.html"
+      ],
+      "outcome": "Distinguish standard decorators from framework metadata and keep decorated APIs type-safe."
+    },
+    {
       "id": "angular/module-federation",
       "framework": "Angular",
       "area": "Architecture",
@@ -62,6 +72,16 @@
         "https://webpack.js.org/concepts/module-federation/"
       ],
       "outcome": "Model host/remote contracts and shared dependency boundaries for a micro-frontend."
+    },
+    {
+      "id": "angular/native-federation",
+      "framework": "Angular",
+      "area": "Architecture",
+      "title": "Angular Native Federation boundaries",
+      "sources": [
+        "https://www.angulararchitects.io/en/blog/native-federation-with-angular/"
+      ],
+      "outcome": "Compare browser-native module loading with bundler-based federation and define safe remote contracts."
     },
     {
       "id": "react/module-federation",
@@ -82,6 +102,16 @@
         "https://angular.dev/guide/ssr"
       ],
       "outcome": "Separate server rendering, hydration, and static generation concerns in an Angular route."
+    },
+    {
+      "id": "angular/universal-analog",
+      "framework": "Angular",
+      "area": "Architecture",
+      "title": "Angular Universal and AnalogJS rendering pipelines",
+      "sources": [
+        "https://angular.dev/guide/ssr"
+      ],
+      "outcome": "Trace request-time SSR, hydration, and build-time SSG through an Angular deployment pipeline."
     },
     {
       "id": "react/ssr-ssg",
@@ -114,6 +144,16 @@
       "outcome": "Choose between event-driven global state and focused local Component Store state."
     },
     {
+      "id": "angular/ngxs",
+      "framework": "Angular",
+      "area": "State management",
+      "title": "NGXS state and action patterns",
+      "sources": [
+        "https://www.ngxs.io/"
+      ],
+      "outcome": "Compare NGXS state transitions with RxJS and Component Store ownership boundaries."
+    },
+    {
       "id": "react/reactivity",
       "framework": "React",
       "area": "React internals",
@@ -122,6 +162,26 @@
         "https://react.dev/learn"
       ],
       "outcome": "Explain render purity, hook state, and subscription-safe external state without relying on implementation accidents."
+    },
+    {
+      "id": "react/server-components",
+      "framework": "React",
+      "area": "React internals",
+      "title": "React Server Components and client boundaries",
+      "sources": [
+        "https://react.dev/reference/rsc/server-components"
+      ],
+      "outcome": "Identify server/client module boundaries, serialization constraints, and hydration responsibilities."
+    },
+    {
+      "id": "react/state-management",
+      "framework": "React",
+      "area": "State management",
+      "title": "React state ownership and external stores",
+      "sources": [
+        "https://react.dev/reference/react/useSyncExternalStore"
+      ],
+      "outcome": "Choose local, context, reducer, or external-store state based on ownership and subscription needs."
     },
     {
       "id": "shared/testing",
@@ -147,6 +207,16 @@
       "outcome": "Compare generators, bundlers, caching, and task graphs in a repeatable workspace."
     },
     {
+      "id": "shared/nx-monorepo",
+      "framework": "Shared",
+      "area": "Build tools and CLI",
+      "title": "Nx monorepos, project graphs, and task caching",
+      "sources": [
+        "https://nx.dev/getting-started/intro"
+      ],
+      "outcome": "Use project boundaries and task graphs to keep a multi-application UI workspace maintainable."
+    },
+    {
       "id": "shared/api-bff",
       "framework": "Shared",
       "area": "API and backend integration",
@@ -157,6 +227,16 @@
       "outcome": "Shape typed UI clients and a Backend-for-Frontend boundary without embedding credentials in the browser."
     },
     {
+      "id": "shared/node-nest-bff",
+      "framework": "Shared",
+      "area": "API and backend integration",
+      "title": "Node.js and NestJS BFF composition",
+      "sources": [
+        "https://docs.nestjs.com/"
+      ],
+      "outcome": "Compose REST and GraphQL backend responses for a frontend without leaking upstream service details."
+    },
+    {
       "id": "shared/web-components",
       "framework": "Shared",
       "area": "Web standards",
@@ -165,6 +245,17 @@
         "https://developer.mozilla.org/en-US/docs/Web/API/Web_components"
       ],
       "outcome": "Build a framework-agnostic custom element and define its interoperability contract."
+    },
+    {
+      "id": "shared/playwright-e2e",
+      "framework": "Shared",
+      "area": "Testing strategy",
+      "title": "Playwright component and end-to-end testing",
+      "sources": [
+        "https://playwright.dev/docs/test-components",
+        "https://playwright.dev/docs/intro"
+      ],
+      "outcome": "Design deterministic browser tests around accessible user behavior and isolated fixtures."
     },
     {
       "id": "react/react-testing",

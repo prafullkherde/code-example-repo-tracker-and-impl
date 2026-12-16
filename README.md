@@ -2,23 +2,21 @@
 
 This repository contains four learning-workflow subprojects:
 
-1. **`repo-finder/`** discovers and ranks small, focused code examples from
-   GitHub.
-2. **`repo-example-impl/`** reads the latest finder report and creates original,
-   documented, tested Python lessons from its unique candidates in the separate
-   [`prafullkherde/code-examples`](https://github.com/prafullkherde/code-examples)
-   repository.
-3. **`repo-example-impl/roadmap-impl/`** independently selects unused live Java
-   or Python syllabus topics and relevant project references, then creates one
-   tested lesson per successful run. The lesson is published to the separate
-   [`prafullkherde/code-examples`](https://github.com/prafullkherde/code-examples)
-   repository under `roadmap-lessons/`; this repository keeps only the
-   no-repeat topic tracker.
-4. **`repo-example-impl/ui-code-impl/`** tracks a focused Angular/React
+1. **`repo-example-impl/ui-code-impl/`** tracks a focused Angular/React
    syllabus and generates tested TypeScript lessons for UI architecture,
    reactivity, state, testing, tooling, APIs, web standards, and delivery.
-   The lessons are published through the independent Step 4 workflow under
-   `ui-lessons/`.
+   The lessons are published through Step 4 under `ui-lessons/`.
+2. **`repo-example-impl/roadmap-impl/`** independently selects unused Java or
+   Python syllabus topics and relevant project references, then creates one
+   tested lesson per successful run. Roadmap lessons explicitly identify
+   whether they cover Java or Python and are published under
+   `roadmap-lessons/`.
+3. **`repo-finder/`** discovers and ranks small, focused code examples from
+   GitHub.
+4. **`repo-example-impl/`** reads the latest finder report and creates original,
+   documented, tested Python lessons from its unique candidates in the separate
+   [`prafullkherde/code-examples`](https://github.com/prafullkherde/code-examples)
+   repository. These are published last under `examples/` as Daily examples.
 
 The shared handoff is the root-level **`reports/`** directory. The finder
 publishes human-readable Markdown and a versioned JSON report there. Phase 2
@@ -66,10 +64,10 @@ successfully. To start the pipeline manually:
    syllabus topic, tests the lesson, publishes it to
    `prafullkherde/code-examples/roadmap-lessons/`, and updates the no-repeat
    topic tracker here.
-4. To run the Angular/React path, select **Actions → Step 4 - UI Code
-   Implementation → Run workflow**. It chooses one unused UI syllabus topic,
-   runs TypeScript checks and Jest tests without secrets, and opens a PR to
-   `prafullkherde/code-examples/ui-lessons/`.
+4. To test the Angular/React path after merging, select **Actions → Step 4 -
+   UI Code Implementation → Run workflow** and leave `publish` disabled. It
+   generates, type-checks, and tests one lesson without opening a destination
+   PR. Enable `publish` only when you want the tested lesson PR created.
 
 Step 1 is scheduled daily at 02:30 UTC. Step 2 has no separate schedule: it
 runs only after a successful Step 1 run, so a failed discovery does not start
@@ -79,6 +77,10 @@ attempts one fresh syllabus-based implementation per run. Both implementation
 workflows need the configured Groq API key and code-examples token; Step 2 exits
 successfully without generating if the report has no new selected example or
 the source was already implemented.
+
+Step 2, Step 3, and Step 4 share the `groq-lesson-generation` concurrency
+group, so only one Groq-backed lesson generation can run at a time. Step 1
+does not consume Groq and remains independent.
 
 To run the offline tests locally, no keys or extra packages are needed:
 
