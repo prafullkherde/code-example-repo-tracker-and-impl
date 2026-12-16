@@ -124,7 +124,7 @@ jobs:
 
       - name: Initialize UI no-repeat state
         run: |
-          state_path="code-examples/ui-lessons/tracker_state.json"
+          state_path="code-examples/examples/ui-tracker_state.json"
           mkdir -p "$(dirname "$state_path")"
           if [[ ! -f "$state_path" ]]; then
             cp repo-example-impl/ui-code-impl/tracker_state.json "$state_path"
@@ -136,7 +136,7 @@ jobs:
           publish
           --input-dir generated-ui-lesson
           --project-dir code-examples
-          --state code-examples/ui-lessons/tracker_state.json
+          --state code-examples/examples/ui-tracker_state.json
 
       - name: Create UI lesson pull request
         working-directory: code-examples
@@ -149,7 +149,7 @@ jobs:
           git config user.name "prafullkherde"
           git config user.email "prafullkherde@users.noreply.github.com"
           git switch -c "$branch"
-          git add README.md ui-lessons
+          git add README.md examples
           git commit -m "docs(ui): add ${topic_id} lesson"
           gh auth setup-git
           git push --set-upstream origin "$branch"
