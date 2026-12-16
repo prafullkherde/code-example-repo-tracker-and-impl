@@ -75,6 +75,22 @@ class UiCatalogTests(unittest.TestCase):
 
 
 class UiValidationTests(unittest.TestCase):
+    def test_generator_owns_package_and_typescript_configuration(self):
+        model_files = {
+            "README.md": valid_files()["README.md"],
+            "src/index.ts": valid_files()["src/index.ts"],
+            "tests/index.test.ts": valid_files()["tests/index.test.ts"],
+        }
+        generated = ui.normalize_model_files(model_files)
+        self.assertEqual(set(generated), ui.FILES)
+        self.assertEqual(
+            json.loads(generated["package.json"])["jest"],
+            ui.JEST_CONFIG,
+        )
+        self.assertTrue(
+            json.loads(generated["tsconfig.json"])["compilerOptions"]["strict"]
+        )
+
     def test_accepts_safe_pinned_jest_package(self):
         self.assertEqual(set(ui.validate_generated_files(valid_files())), ui.FILES)
 
