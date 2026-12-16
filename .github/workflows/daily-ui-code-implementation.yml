@@ -83,6 +83,10 @@ jobs:
         working-directory: generated-ui-lesson
         run: npm run typecheck
 
+      - name: Smoke-run generated lesson
+        working-directory: generated-ui-lesson
+        run: timeout 30s npm start
+
       - name: Test generated lesson
         working-directory: generated-ui-lesson
         run: npm test
