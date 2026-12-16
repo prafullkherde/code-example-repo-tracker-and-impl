@@ -425,15 +425,30 @@ def publish(input_dir, project_dir, state_path, tracker_only=False):
     if not tracker_only:
         index_path = project_dir / "README.md"
         content = index_path.read_text(encoding="utf-8") if index_path.exists() else "# Code examples\n"
-        if "## AI and other examples" not in content:
-            content = content.rstrip() + "\n\n## AI and other examples\n"
         entry = (
             f"- [{record['date']} — {record['lesson_title']} "
             f"({record['framework']}: {record['topic_title']})]"
             f"({directory}/README.md)"
         )
         if entry not in content:
-            content = content.rstrip() + "\n" + entry + "\n"
+            lines = content.rstrip().splitlines()
+            heading = "## AI and other examples"
+            if heading not in lines:
+                folder_index = next(
+                    (
+                        index
+                        for index, line in enumerate(lines)
+                        if line == "## Folder structure"
+                    ),
+                    len(lines),
+                )
+                lines[folder_index:folder_index] = [heading, ""]
+            heading_index = lines.index(heading)
+            insert_at = heading_index + 1
+            while insert_at < len(lines) and not lines[insert_at].startswith("## "):
+                insert_at += 1
+            lines.insert(insert_at, entry)
+            content = "\n".join(lines) + "\n"
         index_path.write_text(_order_collection_sections(content), encoding="utf-8")
         print(f"Published {record['framework']} lesson to {destination}")
     else:

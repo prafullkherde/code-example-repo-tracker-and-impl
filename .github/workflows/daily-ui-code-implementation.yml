@@ -1,4 +1,4 @@
-name: Step 4 - UI Code Implementation
+name: Step 4 - Generate UI Lessons
 
 on:
   schedule:
@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: "Open the destination PR after tests pass"
+        description: "Publish the tested lesson through a destination PR"
         required: false
         type: boolean
-        default: false
+        default: true
   pull_request:
     types: [labeled]
     branches: [main]

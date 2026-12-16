@@ -1,4 +1,4 @@
-name: Step 1 - Repo Finder
+name: Step 1 - Discover Repository Examples
 
 on:
   schedule:

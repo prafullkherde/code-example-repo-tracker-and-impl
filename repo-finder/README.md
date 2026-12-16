@@ -30,16 +30,16 @@ depend on the existing tracker.
    `../reports/latest.json`, maintains `../reports/INDEX.md`, and tracks which
    example folders have appeared.
 
-The **Step 1 - Repo Finder** GitHub Actions workflow runs daily at 02:30 UTC
+The **Step 1 - Discover Repository Examples** GitHub Actions workflow runs daily at 02:30 UTC
 and can also be started manually. It runs the unit tests before making API calls
 and commits report/state updates to the repository. When it succeeds, it
-automatically starts **Step 2 - Example Implementation**; if it fails,
+automatically starts **Step 2 - Generate Repository Examples**; if it fails,
 implementation is not started.
 
 ## Run and test with GitHub Actions
 
 1. Open the repository on GitHub and select **Actions**.
-2. Select **Step 1 - Repo Finder** from the workflow list.
+2. Select **Step 1 - Discover Repository Examples** from the workflow list.
 3. Select **Run workflow**, choose the `main` branch, and confirm **Run workflow**.
 4. Open the new run. The **Run unit tests** step should pass before the tracker
    makes GitHub API calls. The final step commits the daily report and

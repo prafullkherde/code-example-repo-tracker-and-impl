@@ -56,9 +56,9 @@ shape as the roadmap workflow:
 4. Run `npm install --ignore-scripts`, `npm run typecheck`, and `npm test`
    without secrets.
 5. On the default branch, publish the tested lesson to the `examples/` AI and
-   other examples
-   collection in `code-examples` and record the topic only after
-   testing.
+   other examples collection in `code-examples` and record the topic only
+   after testing. Manual runs publish by default; disable `publish` only for
+   a test-only run.
 
 The generated package is intentionally constrained: lessons use pure
 TypeScript models plus Jest, so they can run reliably in Node without a

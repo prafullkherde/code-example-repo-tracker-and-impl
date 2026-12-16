@@ -167,7 +167,10 @@ class UiPublishTests(unittest.TestCase):
             (incoming / "source.json").write_text(json.dumps(record), encoding="utf-8")
             project = root / "code-examples"
             project.mkdir()
-            (project / "README.md").write_text("# Code examples\n", encoding="utf-8")
+            (project / "README.md").write_text(
+                "# Code examples\n\n## Folder structure\n",
+                encoding="utf-8",
+            )
             state = project / "tracker_state.json"
             state.write_text(json.dumps({
                 "schema_version": 1,
@@ -181,7 +184,12 @@ class UiPublishTests(unittest.TestCase):
             self.assertEqual(saved["used_topics"], ["angular/signals"])
             self.assertTrue(list((project / "examples").glob("2026-12-16-14-00-*/README.md")))
             self.assertFalse((project / "ui-lessons").exists())
-            self.assertIn("## AI and other examples", (project / "README.md").read_text())
+            index = (project / "README.md").read_text()
+            self.assertIn("## AI and other examples", index)
+            self.assertLess(
+                index.index("Angular signals with a deterministic counter"),
+                index.index("## Folder structure"),
+            )
 
 
 if __name__ == "__main__":

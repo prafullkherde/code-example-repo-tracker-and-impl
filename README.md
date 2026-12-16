@@ -55,22 +55,23 @@ The workflows are separate so the discovery report is committed before the
 implementation reads it. Step 2 starts automatically after Step 1 completes
 successfully. To start the pipeline manually:
 
-1. Open this repository on GitHub and select **Actions → Step 1 - Repo Finder →
+1. Open this repository on GitHub and select **Actions → Step 1 - Discover
+   Repository Examples →
    Run workflow**. Choose `main` and start the run. Wait for it to succeed;
    this publishes `reports/latest.json` and triggers Step 2 automatically.
-2. To rerun only implementation, select **Actions → Step 2 - Example
-   Implementation → Run workflow**. It checks whether the selected source is
+2. To rerun only implementation, select **Actions → Step 2 - Generate
+   Repository Examples → Run workflow**. It checks whether the selected source is
    already implemented, then generates and tests one lesson before publishing
    to `prafullkherde/code-examples`.
-3. To run the independent syllabus path, select **Actions → Step 3 - Roadmap
-   Implementation → Run workflow**. It chooses one unused Java or Python
+3. To run the independent syllabus path, select **Actions → Step 3 - Generate
+   Roadmap Lessons → Run workflow**. It chooses one unused Java or Python
    syllabus topic, tests the lesson, publishes it to
    `prafullkherde/code-examples/roadmap-lessons/`, and updates the no-repeat
    topic tracker here.
-4. To test the Angular/React path after merging, select **Actions → Step 4 -
-   UI Code Implementation → Run workflow** and leave `publish` disabled. It
-   generates, type-checks, and tests one lesson without opening a destination
-   PR. Enable `publish` only when you want the tested lesson PR created.
+4. To run the Angular/React path, select **Actions → Step 4 - Generate UI
+   Lessons → Run workflow**. `publish` is enabled by default, so a successful
+   run generates, type-checks, tests, and opens/merges the destination PR.
+   Disable it only for a test-only run.
 
 Step 1 is scheduled daily at 02:30 UTC. Step 2 has no separate schedule: it
 runs only after a successful Step 1 run, so a failed discovery does not start
@@ -117,10 +118,10 @@ and saves finder state in `repo-finder/tracker_state.json`.
 |---|---|
 | `repo-finder/` | Current discovery implementation, its configuration, tests, and state |
 | `reports/` | Markdown and JSON handoff shared by Repo Finder and Step 2 |
-| `.github/workflows/daily-example-repository-tracker.yml` | Scheduled/manual Step 1 discovery workflow |
-| `.github/workflows/daily-example-implementation.yml` | Step 2 workflow, automatically triggered by successful Step 1 runs and also manually dispatchable |
+| `.github/workflows/daily-example-repository-tracker.yml` | Scheduled/manual Step 1 repository-example discovery workflow |
+| `.github/workflows/daily-example-implementation.yml` | Step 2 workflow for generated repository examples |
 | `repo-example-impl/` | Report consumer, duplicate preflight, Groq-backed generator, publisher, and offline tests |
-| `.github/workflows/daily-roadmap-implementation.yml` | Independent daily/manual Step 3 workflow, testing generated code without secrets before publishing |
+| `.github/workflows/daily-roadmap-implementation.yml` | Independent daily/manual Step 3 workflow for generated Java/Python roadmap lessons |
 | `repo-example-impl/roadmap-impl/` | Live Java/Python syllabus and project selector, generated lessons, no-repeat tracker, and workflow tests |
 | `repo-example-impl/ai-code-impl/` | AI literacy, architecture, safety, evaluation, and operations coverage catalog |
 | `.github/workflows/daily-ui-code-implementation.yml` | Daily/manual Step 4 workflow for tested Angular/React TypeScript lessons |
