@@ -162,7 +162,7 @@ def update_index(readme_path, record):
     heading = (
         "## Roadmap lessons"
         if collection == "roadmap-lessons"
-        else "## Daily examples"
+        else "## AI and other examples"
     )
     if heading not in content:
         lines = content.splitlines()
@@ -189,7 +189,7 @@ def update_index(readme_path, record):
 
 
 def _order_collection_sections(content):
-    desired = ["## UI lessons", "## Roadmap lessons", "## Daily examples"]
+    desired = ["## Roadmap lessons", "## AI and other examples"]
     lines = content.splitlines()
     headings = {
         heading: index

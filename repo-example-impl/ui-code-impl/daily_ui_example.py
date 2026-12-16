@@ -49,6 +49,10 @@ ALLOWED_PACKAGES = {
     "vite",
     "webpack",
 }
+JEST_CONFIG = {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+}
 README_SECTIONS = (
     "learning aim",
     "fundamentals",
@@ -140,6 +144,7 @@ def build_prompt(topic):
                 "typecheck": "tsc --noEmit",
                 "test": "jest --runInBand",
             },
+            "jest_config": JEST_CONFIG,
             "allowed_dependencies": sorted(ALLOWED_PACKAGES),
         },
     }
@@ -183,6 +188,8 @@ def validate_generated_files(generated):
     }
     if scripts != expected_scripts:
         raise ValueError("Generated package.json has an invalid script contract")
+    if package.get("jest") != JEST_CONFIG:
+        raise ValueError("Generated package.json must configure Jest with ts-jest")
     dependencies = {}
     for key in ("dependencies", "devDependencies"):
         value = package.get(key, {})
@@ -210,8 +217,11 @@ def validate_generated_files(generated):
     test_source = files["tests/index.test.ts"]
     if "from" not in test_source or not re.search(r"\b(?:test|it)\s*\(", test_source):
         raise ValueError("Generated UI tests must import the implementation and define a test")
-    if "jest" not in dependencies:
-        raise ValueError("Generated UI tests must use Jest")
+    required_test_dependencies = {"@types/jest", "jest", "ts-jest"}
+    if not required_test_dependencies <= set(dependencies):
+        raise ValueError(
+            "Generated UI tests must use Jest with ts-jest and @types/jest"
+        )
     return files
 
 
@@ -363,8 +373,8 @@ def publish(input_dir, project_dir, state_path, tracker_only=False):
     if not tracker_only:
         index_path = project_dir / "README.md"
         content = index_path.read_text(encoding="utf-8") if index_path.exists() else "# Code examples\n"
-        if "## Daily examples" not in content:
-            content = content.rstrip() + "\n\n## Daily examples\n"
+        if "## AI and other examples" not in content:
+            content = content.rstrip() + "\n\n## AI and other examples\n"
         entry = (
             f"- [{record['date']} — {record['lesson_title']} "
             f"({record['framework']}: {record['topic_title']})]"
@@ -379,7 +389,7 @@ def publish(input_dir, project_dir, state_path, tracker_only=False):
 
 
 def _order_collection_sections(content):
-    desired = ["## Roadmap lessons", "## Daily examples"]
+    desired = ["## Roadmap lessons", "## AI and other examples"]
     lines = content.splitlines()
     headings = {
         heading: index

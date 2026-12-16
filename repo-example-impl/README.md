@@ -19,7 +19,7 @@ The Angular/React syllabus workflow is a separate subproject at
 Angular internals, React rendering, TypeScript, micro-frontends, SSR/SSG,
 state, testing, build tooling, APIs, web standards, and cloud delivery. It
 uses a TypeScript/npm contract and publishes tested lessons under
-`ui-lessons/`; isolated lessons do not replace framework capstones or
+`examples/`; isolated lessons do not replace framework capstones or
 production deployment experience.
 
 The goal is to learn the underlying concept rather than copy a whole upstream
