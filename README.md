@@ -5,7 +5,8 @@ This repository contains four learning-workflow subprojects:
 1. **`repo-example-impl/ui-code-impl/`** tracks a focused Angular/React
    syllabus and generates tested TypeScript lessons for UI architecture,
    reactivity, state, testing, tooling, APIs, web standards, and delivery.
-   The lessons are published through Step 4 under `ui-lessons/`.
+   The lessons are published through Step 4 in the `examples/` Daily examples
+   collection.
 2. **`repo-example-impl/roadmap-impl/`** independently selects unused Java or
    Python syllabus topics and relevant project references, then creates one
    tested lesson per successful run. Roadmap lessons explicitly identify
@@ -121,6 +122,6 @@ and saves finder state in `repo-finder/tracker_state.json`.
 | `repo-example-impl/roadmap-impl/` | Live Java/Python syllabus and project selector, generated lessons, no-repeat tracker, and workflow tests |
 | `.github/workflows/daily-ui-code-implementation.yml` | Daily/manual Step 4 workflow for tested Angular/React TypeScript lessons |
 | `repo-example-impl/ui-code-impl/` | Angular/React syllabus catalog, generator, validator, tests, and no-repeat tracker |
-| `prafullkherde/code-examples` | Separate destination repository for Step 2 examples, Roadmap lessons, and UI lessons under `ui-lessons/` |
+| `prafullkherde/code-examples` | Separate destination repository for Daily examples under `examples/` and Roadmap lessons under `roadmap-lessons/` |
 
 Audit status and remediation history are recorded in [AUDIT.md](AUDIT.md).

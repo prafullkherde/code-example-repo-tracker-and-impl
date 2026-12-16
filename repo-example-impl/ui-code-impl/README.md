@@ -40,10 +40,10 @@ deployment exercises.
 
 The generator is ready to cover all catalog entries in order, but coverage is
 incremental: one topic is generated per successful run and recorded in
-`tracker_state.json` only after its tests pass. Production capstones are still
-needed for full Angular/React mastery, including a real federated workspace, an
-SSR/SSG deployment, a browser E2E suite, an Nx monorepo, a NestJS BFF, and an
-AWS deployment with cache invalidation.
+`tracker_state.json` only after its tests pass. Production capstones are still needed for full Angular/React mastery, including
+a real Angular/React application, a federated workspace, an SSR/SSG deployment,
+a browser E2E suite, an Nx monorepo, a NestJS BFF, and an AWS deployment with
+cache invalidation.
 
 ## Workflow contract
 
@@ -55,15 +55,16 @@ shape as the roadmap workflow:
 3. Validate the package, README, dependency allowlist, and source safety.
 4. Run `npm install --ignore-scripts`, `npm run typecheck`, and `npm test`
    without secrets.
-5. On the default branch, publish the tested lesson to
-   `ui-lessons/` in `code-examples` and record the topic only after testing.
+5. On the default branch, publish the tested lesson to the `examples/` Daily
+   examples collection in `code-examples` and record the topic only after
+   testing.
 
-The generated package is intentionally constrained: it may use approved
-Angular, React, RxJS, Jest, Playwright, Vite, Webpack, and TypeScript
-packages, but it may not access credentials, the filesystem, child processes,
-or arbitrary network endpoints. Browser-based E2E lessons should use
-deterministic local fixtures; installing browser binaries is a separate
-capstone concern.
+The generated package is intentionally constrained: lessons use pure
+TypeScript models plus Jest, so they can run reliably in Node without a
+browser, credentials, filesystem, child processes, or arbitrary network
+endpoints. The README explains the corresponding Angular or React production
+concept. Browser-based E2E lessons, real framework bootstrapping, and cloud
+deployment are separate capstone concerns.
 
 ## Local checks
 
