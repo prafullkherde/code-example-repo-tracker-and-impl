@@ -32,6 +32,7 @@ MODEL_FILES = {
     "src/index.ts",
     "tests/index.test.ts",
 }
+CONTRACT_VERSION = 1
 JEST_CONFIG = {
     "preset": "ts-jest",
     "testEnvironment": "node",
@@ -109,6 +110,25 @@ FORBIDDEN_RUNTIME_PACKAGES = {
     "react",
     "react-dom",
 }
+CONTRACT_TESTS = {
+    "angular/change-detection": """import { createChangeDetectionDemo } from "../src/index";
+
+test("OnPush respects input identity while Default detects mutation", () => {
+  const demo = createChangeDetectionDemo();
+  expect(demo.defaultComponent.renderCount).toBe(1);
+  expect(demo.onPushComponent.renderCount).toBe(1);
+
+  demo.defaultComponent.mutateInput();
+  expect(demo.defaultComponent.renderCount).toBe(2);
+
+  demo.onPushComponent.mutateInput();
+  expect(demo.onPushComponent.renderCount).toBe(1);
+
+  demo.onPushComponent.replaceInput();
+  expect(demo.onPushComponent.renderCount).toBe(2);
+});
+""",
+}
 
 
 def parse_tsconfig(text):
@@ -132,6 +152,19 @@ def load_catalog(path):
             raise ValueError(f"Invalid UI syllabus id: {lesson.get('id')!r}")
         if not isinstance(lesson["sources"], list) or not lesson["sources"]:
             raise ValueError(f"UI syllabus lesson has no sources: {lesson['id']}")
+        contract = lesson.get("contract")
+        if contract is not None and (
+            not isinstance(contract, dict)
+            or contract.get("version") != CONTRACT_VERSION
+            or not isinstance(contract.get("categories"), list)
+            or not contract["categories"]
+            or not isinstance(contract.get("required_exports"), list)
+            or not contract["required_exports"]
+            or not isinstance(contract.get("interface"), str)
+            or not isinstance(contract.get("invariants"), list)
+            or not contract["invariants"]
+        ):
+            raise ValueError(f"Invalid UI contract: {lesson['id']}")
     return catalog["lessons"]
 
 
@@ -165,6 +198,14 @@ def build_prompt(topic):
         "Run the tests, Expected result, and Try changing it. The example and "
         "Jest tests must be deterministic and agree with the README."
     )
+    contract = topic.get("contract")
+    if contract:
+        system += (
+            "\nThe following repository-owned behavioral contract is authoritative. "
+            "Do not weaken, reinterpret, or remove it. Implement its required "
+            "exports and every invariant:\n"
+            + json.dumps(contract, ensure_ascii=True)
+        )
     user = {
         "selected_topic": topic,
         "required_files": sorted(MODEL_FILES),
@@ -191,7 +232,7 @@ def _validate_readme(readme):
             raise ValueError(f"UI README is missing the '{section}' section")
 
 
-def validate_generated_files(generated):
+def validate_generated_files(generated, topic=None):
     if not isinstance(generated, dict) or set(generated) != FILES:
         raise ValueError("Generated UI output must contain exactly the required files")
     files = {}
@@ -244,6 +285,15 @@ def validate_generated_files(generated):
     for path in ("src/index.ts", "tests/index.test.ts"):
         if FORBIDDEN_SOURCE.search(files[path]):
             raise ValueError(f"Generated TypeScript file uses a forbidden API: {path}")
+    if topic and topic.get("contract"):
+        for export_name in topic["contract"]["required_exports"]:
+            if not re.search(
+                rf"\bexport\s+(?:async\s+)?function\s+{re.escape(export_name)}\b",
+                files["src/index.ts"],
+            ):
+                raise ValueError(
+                    f"Generated UI lesson is missing contract export: {export_name}"
+                )
     test_source = files["tests/index.test.ts"]
     if "from" not in test_source or not re.search(r"\b(?:test|it)\s*\(", test_source):
         raise ValueError("Generated UI tests must import the implementation and define a test")
@@ -266,6 +316,20 @@ def normalize_model_files(generated):
         "package.json": json.dumps(PACKAGE_JSON, indent=2) + "\n",
         "tsconfig.json": json.dumps(TSCONFIG, indent=2) + "\n",
     }
+
+
+def write_contract_test(input_dir):
+    input_dir = Path(input_dir)
+    record = json.loads((input_dir / "source.json").read_text(encoding="utf-8"))
+    topic_id = record.get("topic", {}).get("id")
+    contract_test = CONTRACT_TESTS.get(
+        topic_id,
+        'test("No repository-owned contract is defined for this topic yet", () => '
+        'expect(true).toBe(true));\n',
+    )
+    path = input_dir / "tests" / "contract.test.ts"
+    path.write_text(contract_test, encoding="utf-8")
+    return path
 
 
 def request_groq(topic, api_key, validation_feedback=None):
@@ -300,7 +364,7 @@ def request_groq(topic, api_key, validation_feedback=None):
                 payload = json.loads(response.read().decode("utf-8"))
             content = payload["choices"][0]["message"]["content"]
             return validate_generated_files(
-                normalize_model_files(json.loads(content))
+                normalize_model_files(json.loads(content)), topic
             )
         except urllib.error.HTTPError as error:
             if error.code != 429 or attempt:
@@ -505,11 +569,15 @@ def main():
     publish_parser.add_argument("--project-dir", required=True)
     publish_parser.add_argument("--state", required=True)
     publish_parser.add_argument("--tracker-only", action="store_true")
+    contract_parser = commands.add_parser("write-contract-test")
+    contract_parser.add_argument("--input-dir", required=True)
     args = parser.parse_args()
     if args.command == "generate":
         generate(args.output_dir, args.state, args.catalog)
-    else:
+    elif args.command == "publish":
         publish(args.input_dir, args.project_dir, args.state, args.tracker_only)
+    else:
+        write_contract_test(args.input_dir)
 
 
 if __name__ == "__main__":

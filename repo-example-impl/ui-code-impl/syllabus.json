@@ -19,7 +19,19 @@
       "sources": [
         "https://angular.dev/best-practices/skipping-subtrees"
       ],
-      "outcome": "Compare Default and OnPush update boundaries with deterministic component state."
+      "outcome": "Compare Default and OnPush update boundaries with deterministic component state.",
+      "contract": {
+        "version": 1,
+        "categories": ["state-transition", "reference-identity", "determinism"],
+        "required_exports": ["createChangeDetectionDemo"],
+        "interface": "createChangeDetectionDemo() returns { defaultComponent, onPushComponent }, each with renderCount, mutateInput(), and replaceInput().",
+        "invariants": [
+          "Each component starts with renderCount equal to 1.",
+          "mutateInput() increments the Default component renderCount.",
+          "mutateInput() does not increment the OnPush component renderCount.",
+          "replaceInput() increments the OnPush component renderCount."
+        ]
+      }
     },
     {
       "id": "angular/zone-js",
