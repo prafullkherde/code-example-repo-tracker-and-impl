@@ -83,6 +83,27 @@ class UiCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "No unimplemented"):
             ui.select_candidate([{"id": "angular/one"}], {"used_topics": ["angular/one"]})
 
+    def test_loads_recent_validation_feedback_without_trusting_extra_fields(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            report_dir = Path(temporary) / "run-1"
+            report_dir.mkdir()
+            (report_dir / "validation-failure-report.json").write_text(
+                json.dumps({
+                    "topic_id": "angular/signals",
+                    "failure_stage": "typecheck",
+                    "first_failure": "TypeScript failed",
+                    "outcomes": {"typecheck": "failure"},
+                    "secret": "must not be forwarded",
+                }),
+                encoding="utf-8",
+            )
+
+            feedback = ui.load_validation_feedback(temporary)
+
+            self.assertIn("angular/signals", feedback)
+            self.assertIn("typecheck", feedback)
+            self.assertNotIn("must not be forwarded", feedback)
+
 
 class UiValidationTests(unittest.TestCase):
     def test_generator_owns_package_and_typescript_configuration(self):
