@@ -126,17 +126,17 @@ jobs:
         working-directory: generated-ui-lesson
         run: set -o pipefail; npm test -- --runTestsByPath tests/contract.test.ts 2>&1 | tee ../validation-logs/contract.log
 
+      - name: Test generated lesson
+        id: generated_tests
+        continue-on-error: true
+        working-directory: generated-ui-lesson
+        run: set -o pipefail; npm test -- --testPathIgnorePatterns=contract.test.ts 2>&1 | tee ../validation-logs/generated-tests.log
+
       - name: Smoke-run generated lesson
         id: smoke
         continue-on-error: true
         working-directory: generated-ui-lesson
         run: set -o pipefail; timeout 30s npm start 2>&1 | tee ../validation-logs/smoke.log
-
-      - name: Test generated lesson
-        id: generated_tests
-        continue-on-error: true
-        working-directory: generated-ui-lesson
-        run: set -o pipefail; npm test 2>&1 | tee ../validation-logs/generated-tests.log
 
       - name: Write validation failure report
         if: always()
