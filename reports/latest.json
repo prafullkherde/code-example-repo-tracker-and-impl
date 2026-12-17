@@ -1,12 +1,57 @@
 {
-  "generated_at": "2026-12-16T13:41:29.576496Z",
-  "implementation_queue": [],
+  "generated_at": "2026-12-17T08:45:49.415798Z",
+  "implementation_queue": [
+    {
+      "example": {
+        "code_files": [
+          {
+            "path": "examples/FunctionKeyStartEditing/src/java/example/MainPanel.java",
+            "url": "https://github.com/aterai/java-swing-tips/blob/main/examples/FunctionKeyStartEditing/src/java/example/MainPanel.java"
+          }
+        ],
+        "matched_concepts": [
+          "function"
+        ],
+        "matched_languages": [
+          "java"
+        ],
+        "path": "examples/FunctionKeyStartEditing/src/java/example",
+        "readme_path": null,
+        "readme_url": null,
+        "source_overview": "return super.processKeyBinding(ks, e, condition, pressed);",
+        "source_overview_file": "examples/FunctionKeyStartEditing/src/java/example/MainPanel.java",
+        "source_overview_url": "https://github.com/aterai/java-swing-tips/blob/main/examples/FunctionKeyStartEditing/src/java/example/MainPanel.java",
+        "test_files": [],
+        "title": "Java",
+        "url": "https://github.com/aterai/java-swing-tips/tree/main/examples/FunctionKeyStartEditing/src/java/example"
+      },
+      "learning_level": {
+        "goal": "Study one small implementation of a foundational concept, such as arrays, functions, loops, parsing, recursion, or variables.",
+        "name": "L1 - Foundational programming concepts"
+      },
+      "repository": {
+        "default_branch": "main",
+        "description": "Java Swing example.",
+        "full_name": "aterai/java-swing-tips",
+        "language": "Java",
+        "license": {
+          "key": "mit",
+          "name": "MIT License",
+          "node_id": "MDc6TGljZW5zZTEz",
+          "spdx_id": "MIT",
+          "url": "https://api.github.com/licenses/mit"
+        },
+        "stargazers_count": 623,
+        "url": "https://github.com/aterai/java-swing-tips"
+      }
+    }
+  ],
   "learning_levels": [
     {
       "diagnostics": {
         "already_selected_examples": 0,
-        "example_folders_missing_readme": 873,
-        "example_folders_with_large_source_files": 122,
+        "example_folders_missing_readme": 3198,
+        "example_folders_with_large_source_files": 218,
         "example_folders_with_short_readme": 0,
         "example_folders_with_too_many_files": 116,
         "inspected": 80,
@@ -14,17 +59,60 @@
         "not_recently_pushed": 0,
         "query_errors": [],
         "run_limit_reached": 0,
-        "search_results": 294,
-        "unique_repositories": 292,
+        "search_results": 297,
+        "unique_repositories": 295,
         "without_documented_examples": 56,
-        "without_level_relevance": 23,
+        "without_level_relevance": 22,
         "without_license": 6,
         "without_source_overview": 2
       },
       "goal": "Study one small implementation of a foundational concept, such as arrays, functions, loops, parsing, recursion, or variables.",
       "name": "L1 - Foundational programming concepts",
-      "selection": null,
-      "status": "not_found"
+      "selection": {
+        "examples": [
+          {
+            "code_files": [
+              {
+                "path": "examples/FunctionKeyStartEditing/src/java/example/MainPanel.java",
+                "url": "https://github.com/aterai/java-swing-tips/blob/main/examples/FunctionKeyStartEditing/src/java/example/MainPanel.java"
+              }
+            ],
+            "matched_concepts": [
+              "function"
+            ],
+            "matched_languages": [
+              "java"
+            ],
+            "path": "examples/FunctionKeyStartEditing/src/java/example",
+            "readme_path": null,
+            "readme_url": null,
+            "source_overview": "return super.processKeyBinding(ks, e, condition, pressed);",
+            "source_overview_file": "examples/FunctionKeyStartEditing/src/java/example/MainPanel.java",
+            "source_overview_url": "https://github.com/aterai/java-swing-tips/blob/main/examples/FunctionKeyStartEditing/src/java/example/MainPanel.java",
+            "test_files": [],
+            "title": "Java",
+            "url": "https://github.com/aterai/java-swing-tips/tree/main/examples/FunctionKeyStartEditing/src/java/example"
+          }
+        ],
+        "repository": {
+          "default_branch": "main",
+          "description": "Java Swing example.",
+          "full_name": "aterai/java-swing-tips",
+          "language": "Java",
+          "license": {
+            "key": "mit",
+            "name": "MIT License",
+            "node_id": "MDc6TGljZW5zZTEz",
+            "spdx_id": "MIT",
+            "url": "https://api.github.com/licenses/mit"
+          },
+          "stargazers_count": 623,
+          "url": "https://github.com/aterai/java-swing-tips"
+        },
+        "score": 3.742,
+        "star_delta": 0
+      },
+      "status": "selected"
     },
     {
       "diagnostics": {
@@ -95,7 +183,7 @@
         "without_documented_examples": 34,
         "without_level_relevance": 33,
         "without_license": 1,
-        "without_source_overview": 6
+        "without_source_overview": 5
       },
       "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
       "name": "L4 - Retrieval and agent patterns",
