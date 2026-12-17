@@ -87,25 +87,146 @@ jobs:
           name: ui-lesson
           path: generated-ui-lesson
 
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Prepare validation logs
+        run: mkdir -p validation-logs
+
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
 
       - name: Install lesson dependencies without lifecycle scripts
+        id: install
+        continue-on-error: true
         working-directory: generated-ui-lesson
-        run: npm install --ignore-scripts --no-audit --no-fund
+        run: set -o pipefail; npm install --ignore-scripts --no-audit --no-fund 2>&1 | tee ../validation-logs/install.log
 
       - name: Type-check generated lesson
+        id: typecheck
+        continue-on-error: true
         working-directory: generated-ui-lesson
-        run: npm run typecheck
+        run: set -o pipefail; npm run typecheck 2>&1 | tee ../validation-logs/typecheck.log
+
+      - name: Add repository-owned contract test
+        id: contract_setup
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python repo-example-impl/ui-code-impl/daily_ui_example.py \
+            write-contract-test \
+            --input-dir generated-ui-lesson \
+            2>&1 | tee validation-logs/contract-setup.log
+
+      - name: Run repository-owned contract test
+        id: contract
+        continue-on-error: true
+        working-directory: generated-ui-lesson
+        run: set -o pipefail; npm test -- --runTestsByPath tests/contract.test.ts 2>&1 | tee ../validation-logs/contract.log
 
       - name: Smoke-run generated lesson
+        id: smoke
+        continue-on-error: true
         working-directory: generated-ui-lesson
-        run: timeout 30s npm start
+        run: set -o pipefail; timeout 30s npm start 2>&1 | tee ../validation-logs/smoke.log
 
       - name: Test generated lesson
+        id: generated_tests
+        continue-on-error: true
         working-directory: generated-ui-lesson
-        run: npm test
+        run: set -o pipefail; npm test 2>&1 | tee ../validation-logs/generated-tests.log
+
+      - name: Write validation failure report
+        if: always()
+        env:
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          TYPECHECK_OUTCOME: ${{ steps.typecheck.outcome }}
+          CONTRACT_SETUP_OUTCOME: ${{ steps.contract_setup.outcome }}
+          CONTRACT_OUTCOME: ${{ steps.contract.outcome }}
+          SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
+          GENERATED_TESTS_OUTCOME: ${{ steps.generated_tests.outcome }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          outcomes = {
+              "install": os.environ["INSTALL_OUTCOME"],
+              "typecheck": os.environ["TYPECHECK_OUTCOME"],
+              "contract_setup": os.environ["CONTRACT_SETUP_OUTCOME"],
+              "contract": os.environ["CONTRACT_OUTCOME"],
+              "smoke": os.environ["SMOKE_OUTCOME"],
+              "generated_tests": os.environ["GENERATED_TESTS_OUTCOME"],
+          }
+          source = json.loads(Path("generated-ui-lesson/source.json").read_text())
+          failures = [name for name, result in outcomes.items() if result != "success"]
+          first_failure = ""
+          for name in failures:
+              log = Path("validation-logs") / f"{name}.log"
+              if log.exists():
+                  first_failure = next(
+                      (line.strip() for line in log.read_text(errors="replace").splitlines()
+                       if "error" in line.lower() or "failed" in line.lower()
+                       or "expected" in line.lower()),
+                      "",
+                  )[:500]
+                  if first_failure:
+                      break
+          report = {
+              "workflow_run_id": os.environ["GITHUB_RUN_ID"],
+              "commit_sha": os.environ["GITHUB_SHA"],
+              "topic_id": source["topic"]["id"],
+              "contract_version": source["topic"].get("contract", {}).get("version"),
+              "failure_stage": failures[0] if failures else None,
+              "first_failure": first_failure,
+              "retry_result": "not-needed" if not failures else "not-attempted",
+              "timestamp": source["generated_at"],
+              "artifact_url": (
+                  f"https://github.com/{os.environ['GITHUB_REPOSITORY']}"
+                  f"/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+              ),
+          }
+          Path("validation-failure-report.json").write_text(
+              json.dumps({**report, "outcomes": outcomes}, indent=2) + "\n"
+          )
+          Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(
+              "## UI lesson validation\n\n"
+              + "\n".join(f"- **{name}**: {result}" for name, result in outcomes.items())
+              + (f"\n\nFirst failure: `{first_failure}`\n" if first_failure else ""),
+          )
+          PY
+
+      - name: Upload lesson validation artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-lesson-validation
+          path: |
+            generated-ui-lesson/
+            validation-logs/
+            validation-failure-report.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Fail if any validation stage failed
+        if: always()
+        env:
+          OUTCOMES: >-
+            ${{ steps.install.outcome }}
+            ${{ steps.typecheck.outcome }}
+            ${{ steps.contract_setup.outcome }}
+            ${{ steps.contract.outcome }}
+            ${{ steps.smoke.outcome }}
+            ${{ steps.generated_tests.outcome }}
+        run: |
+          if [[ "$OUTCOMES" != *"failure"* && "$OUTCOMES" != *"cancelled"* ]]; then
+            exit 0
+          fi
+          echo "One or more UI lesson validation stages failed." >&2
+          exit 1
 
   publish:
     needs: test

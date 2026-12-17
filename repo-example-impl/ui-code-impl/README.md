@@ -53,9 +53,15 @@ shape as the roadmap workflow:
 1. Select the first unused safe syllabus topic.
 2. Ask the configured model for exactly one original TypeScript lesson.
 3. Validate the package, README, dependency allowlist, and source safety.
-4. Run `npm install --ignore-scripts`, `npm run typecheck`, and `npm test`
-   without secrets.
-5. On the default branch, publish the tested lesson to the `examples/` UI
+4. Run `npm install --ignore-scripts` and `npm run typecheck` without secrets.
+5. Run repository-owned behavioral contract tests before the model-authored
+   Jest tests. Contract tests are authoritative for topics that define a
+   contract; generated tests remain explanatory coverage.
+6. On a validation failure, retain the generated lesson and concise failure
+   report as workflow artifacts. The generator makes at most one corrective
+   model request for structural or contract-shape validation; generated code
+   is never executed while the API secret is available.
+7. On the default branch, publish the tested lesson to the `examples/` UI
    lessons collection in `code-examples` and record the topic only
    after testing. Manual runs publish by default; disable `publish` only for
    a test-only run.
@@ -71,6 +77,12 @@ The generator owns `package.json` and `tsconfig.json`, including the
 `ts-jest` preset and Jest type definitions. Groq only supplies the README,
 implementation, and test source, so a malformed package response cannot
 reintroduce the previous Jest parser failure.
+
+The syllabus can define a focused, repository-owned behavioral contract.
+The initial Angular change-detection contract checks initial rendering,
+Default-strategy mutation, and OnPush reference identity. This is intentionally
+not a full Angular conformance suite; production framework behavior belongs in
+separate capstone projects.
 
 ## Local checks
 

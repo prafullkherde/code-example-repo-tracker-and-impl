@@ -59,6 +59,16 @@ class UiCatalogTests(unittest.TestCase):
         self.assertEqual(frameworks, {"Angular", "React", "Shared"})
         self.assertEqual(lessons[0]["id"], "angular/ivy-rendering")
 
+    def test_change_detection_has_authoritative_contract(self):
+        lessons = ui.load_catalog(Path(__file__).with_name("syllabus.json"))
+        topic = next(item for item in lessons if item["id"] == "angular/change-detection")
+        self.assertEqual(topic["contract"]["version"], 1)
+        self.assertIn("reference-identity", topic["contract"]["categories"])
+        self.assertEqual(
+            topic["contract"]["required_exports"],
+            ["createChangeDetectionDemo"],
+        )
+
     def test_selects_first_unused_topic(self):
         lessons = [
             {"id": "angular/one"},
@@ -129,6 +139,12 @@ class UiValidationTests(unittest.TestCase):
         files["tsconfig.json"] = json.dumps(config)
         with self.assertRaisesRegex(ValueError, "strict"):
             ui.validate_generated_files(files)
+
+    def test_contract_requires_its_export(self):
+        lessons = ui.load_catalog(Path(__file__).with_name("syllabus.json"))
+        topic = next(item for item in lessons if item["id"] == "angular/change-detection")
+        with self.assertRaisesRegex(ValueError, "missing contract export"):
+            ui.validate_generated_files(valid_files(), topic)
 
 
 class UiPublishTests(unittest.TestCase):
