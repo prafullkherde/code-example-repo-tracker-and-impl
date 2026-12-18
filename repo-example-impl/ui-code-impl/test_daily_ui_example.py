@@ -1,6 +1,8 @@
 import json
 import tempfile
 import unittest
+import urllib.error
+from unittest import mock
 from pathlib import Path
 
 import daily_ui_example as ui
@@ -137,6 +139,66 @@ class UiValidationTests(unittest.TestCase):
         files["src/index.ts"] = "export async function load() { return fetch('/data'); }\n"
         with self.assertRaisesRegex(ValueError, "forbidden API"):
             ui.validate_generated_files(files)
+
+    def test_forbidden_api_error_includes_line_and_token(self):
+        files = valid_files()
+        files["src/index.ts"] = "const value = 1;\nexport const result = fetch('/data');\n"
+        with self.assertRaisesRegex(ValueError, r"src/index\.ts:2 \('fetch\('"):
+            ui.validate_generated_files(files)
+
+    def test_retries_json_generation_failures_with_feedback(self):
+        responses = [
+            urllib.error.HTTPError(
+                ui.GROQ_API,
+                400,
+                "Bad Request",
+                {},
+                mock.Mock(
+                    read=lambda: (
+                        b'{"error":{"code":"json_validate_failed",'
+                        b'"failed_generation":"partial"}}'
+                    )
+                ),
+            ),
+            {
+                "choices": [{
+                    "message": {
+                        "content": json.dumps({
+                            "README.md": valid_files()["README.md"],
+                            "src/index.ts": valid_files()["src/index.ts"],
+                            "tests/index.test.ts": valid_files()["tests/index.test.ts"],
+                        })
+                    }
+                }]
+            },
+        ]
+
+        class FakeResponse:
+            def __init__(self, payload):
+                self.payload = payload
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+            def read(self):
+                return json.dumps(self.payload).encode()
+
+        def open_url(request, timeout):
+            response = responses.pop(0)
+            if isinstance(response, Exception):
+                raise response
+            return FakeResponse(response)
+
+        with mock.patch.object(
+            ui.urllib.request, "urlopen", side_effect=open_url
+        ):
+            generated = ui.request_groq({"id": "angular/signals"}, "key")
+
+        self.assertEqual(set(generated), ui.FILES)
+        self.assertEqual(responses, [])
 
         files = valid_files()
         files["src/index.ts"] = "export const render = ɵrenderComponent;\n"
