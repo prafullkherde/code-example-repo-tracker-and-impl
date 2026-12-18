@@ -1,0 +1,132 @@
+{
+  "generated_at": "2026-12-18T08:40:29.543523Z",
+  "implementation_queue": [],
+  "learning_levels": [
+    {
+      "diagnostics": {
+        "already_selected_examples": 0,
+        "example_folders_missing_readme": 3198,
+        "example_folders_with_large_source_files": 218,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 116,
+        "inspected": 80,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 0,
+        "search_results": 298,
+        "unique_repositories": 296,
+        "without_documented_examples": 56,
+        "without_level_relevance": 22,
+        "without_license": 6,
+        "without_source_overview": 4
+      },
+      "goal": "Study one small implementation of a foundational concept, such as arrays, functions, loops, parsing, recursion, or variables.",
+      "name": "L1 - Foundational programming concepts",
+      "selection": null,
+      "status": "not_found"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 1,
+        "example_folders_missing_readme": 235,
+        "example_folders_with_large_source_files": 54,
+        "example_folders_with_short_readme": 37,
+        "example_folders_with_too_many_files": 35,
+        "inspected": 80,
+        "inspection_errors": [
+          "ClickHouse/ClickHouse: GitHub truncated the repository tree; skipped for safety"
+        ],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 0,
+        "search_results": 500,
+        "unique_repositories": 457,
+        "without_documented_examples": 45,
+        "without_level_relevance": 29,
+        "without_license": 2,
+        "without_source_overview": 8
+      },
+      "goal": "Find a single focused feature such as one REST endpoint, CRUD operation, CLI command, or SQLite interaction.",
+      "name": "L2 - Small application features",
+      "selection": null,
+      "status": "not_found"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 4,
+        "example_folders_missing_readme": 579,
+        "example_folders_with_large_source_files": 179,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 38,
+        "inspected": 80,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 0,
+        "search_results": 350,
+        "unique_repositories": 295,
+        "without_documented_examples": 39,
+        "without_level_relevance": 35,
+        "without_license": 0,
+        "without_source_overview": 6
+      },
+      "goal": "Read a small implementation of one model interaction, prompt, structured response, or tool call.",
+      "name": "L3 - LLM application basics",
+      "selection": null,
+      "status": "not_found"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 9,
+        "example_folders_missing_readme": 601,
+        "example_folders_with_large_source_files": 98,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 30,
+        "inspected": 80,
+        "inspection_errors": [
+          "sickn33/agentic-awesome-skills: GitHub truncated the repository tree; skipped for safety"
+        ],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 1,
+        "search_results": 300,
+        "unique_repositories": 233,
+        "without_documented_examples": 33,
+        "without_level_relevance": 34,
+        "without_license": 1,
+        "without_source_overview": 6
+      },
+      "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
+      "name": "L4 - Retrieval and agent patterns",
+      "selection": null,
+      "status": "run_limit_reached"
+    },
+    {
+      "diagnostics": {
+        "already_selected_examples": 0,
+        "example_folders_missing_readme": 0,
+        "example_folders_with_large_source_files": 0,
+        "example_folders_with_short_readme": 0,
+        "example_folders_with_too_many_files": 0,
+        "inspected": 0,
+        "inspection_errors": [],
+        "not_recently_pushed": 0,
+        "query_errors": [],
+        "run_limit_reached": 1,
+        "search_results": 0,
+        "unique_repositories": 0,
+        "without_documented_examples": 0,
+        "without_level_relevance": 0,
+        "without_license": 0,
+        "without_source_overview": 0
+      },
+      "goal": "Study a small runnable example in Rust, Go, or Zig, such as an HTTP handler, parser, concurrency primitive, or CLI.",
+      "name": "L5 - Systems languages",
+      "selection": null,
+      "status": "run_limit_reached"
+    }
+  ],
+  "schema_version": 1,
+  "source": "repo-finder"
+}
