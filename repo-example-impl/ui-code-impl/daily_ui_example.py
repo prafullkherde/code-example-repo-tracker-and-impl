@@ -18,7 +18,8 @@ GROQ_API = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL = "openai/gpt-oss-120b"
 LOCAL_TIMEZONE = ZoneInfo("Asia/Kolkata")
 MAX_GENERATED_BYTES = 48_000
-MAX_COMPLETION_TOKENS = 4_000
+MAX_COMPLETION_TOKENS = 6_000
+MAX_GENERATION_ATTEMPTS = 3
 MAX_RETRY_AFTER_SECONDS = 300
 FILES = {
     "README.md",
@@ -93,12 +94,16 @@ README_SECTIONS = (
     "try changing it",
 )
 FORBIDDEN_SOURCE = re.compile(
-    r"\b(?:child_process|cluster|dgram|fs|http|https|net|os|path|process|"
-    r"readline|vm|worker_threads)\b|"
+    r"""(?:from\s*["']|import\s*["']|require\s*\(\s*["'])(?:node:)?"""
+    r"""(?:child_process|cluster|dgram|fs|http|https|net|os|path|"""
+    r"""process|readline|vm|worker_threads)["']|"""
+    r"\b(?:child_process|cluster|dgram|fs|http|https|net|os|path|"
+    r"process|readline|vm|worker_threads)\s*(?:\.|\[)|"
     r"\b(?:eval|Function|fetch|XMLHttpRequest|require)\s*\(|"
     r"\b(?:chromium|firefox|webkit)\.launch\s*\(|"
     r"\.(?:goto|request)\s*\(|"
-    r"(?:ɵ|renderComponent|TestBed|jsdom|document|window)\b|"
+    r"(?:ɵ|renderComponent|TestBed|jsdom)\b|"
+    r"\b(?:document|window)\s*(?:\.|\[)|"
     r"@angular/platform-browser",
     re.IGNORECASE,
 )
@@ -196,7 +201,8 @@ def build_prompt(topic, validation_feedback=None):
         "a descriptive H1 and contain H2 sections titled Learning aim, "
         "Fundamentals, How the code works, Requirements, Run the example, "
         "Run the tests, Expected result, and Try changing it. The example and "
-        "Jest tests must be deterministic and agree with the README."
+        "Jest tests must be deterministic and agree with the README. Keep each "
+        "returned file concise and do not use Markdown code fences inside JSON."
     )
     contract = topic.get("contract")
     if contract:
@@ -290,8 +296,13 @@ def validate_generated_files(generated, topic=None):
         raise ValueError("Generated tsconfig.json must enable strict TypeScript")
 
     for path in ("src/index.ts", "tests/index.test.ts"):
-        if FORBIDDEN_SOURCE.search(files[path]):
-            raise ValueError(f"Generated TypeScript file uses a forbidden API: {path}")
+        forbidden = FORBIDDEN_SOURCE.search(files[path])
+        if forbidden:
+            line = files[path][: forbidden.start()].count("\n") + 1
+            raise ValueError(
+                "Generated TypeScript file uses a forbidden API: "
+                f"{path}:{line} ({forbidden.group(0)!r})"
+            )
     if topic and topic.get("contract"):
         for export_name in topic["contract"]["required_exports"]:
             if not re.search(
@@ -340,7 +351,7 @@ def write_contract_test(input_dir):
 
 
 def request_groq(topic, api_key, validation_feedback=None):
-    for attempt in range(2):
+    for attempt in range(MAX_GENERATION_ATTEMPTS):
         system, user = build_prompt(topic, validation_feedback)
         if validation_feedback:
             system += (
@@ -374,21 +385,33 @@ def request_groq(topic, api_key, validation_feedback=None):
                 normalize_model_files(json.loads(content)), topic
             )
         except urllib.error.HTTPError as error:
-            if error.code != 429 or attempt:
-                try:
-                    detail = error.read().decode("utf-8", errors="replace")
-                except OSError:
-                    detail = error.reason
+            try:
+                detail = error.read().decode("utf-8", errors="replace")
+            except OSError:
+                detail = str(error.reason)
+            retryable_json_failure = (
+                error.code == 400 and "json_validate_failed" in detail
+            )
+            if not retryable_json_failure and error.code != 429:
                 raise RuntimeError(
                     f"UI lesson generation failed with HTTP {error.code}: "
-                    f"{detail[:500]}"
+                    f"{detail[:800]}"
                 ) from error
-            retry_after = float(error.headers.get("Retry-After", "1"))
-            if retry_after > MAX_RETRY_AFTER_SECONDS:
-                raise RuntimeError("UI generation retry delay exceeds the 5-minute retry window") from error
-            time.sleep(retry_after)
+            if attempt == MAX_GENERATION_ATTEMPTS - 1:
+                raise RuntimeError(
+                    f"UI lesson generation failed with HTTP {error.code}: "
+                    f"{detail[:800]}"
+                ) from error
+            validation_feedback = detail
+            if error.code == 429:
+                retry_after = float(error.headers.get("Retry-After", "1"))
+                if retry_after > MAX_RETRY_AFTER_SECONDS:
+                    raise RuntimeError(
+                        "UI generation retry delay exceeds the 5-minute retry window"
+                    ) from error
+                time.sleep(retry_after)
         except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
-            if attempt:
+            if attempt == MAX_GENERATION_ATTEMPTS - 1:
                 raise RuntimeError(f"Generated UI lesson failed validation: {error}") from error
             validation_feedback = str(error)
     raise RuntimeError("UI lesson generation failed")

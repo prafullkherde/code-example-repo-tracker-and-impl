@@ -58,16 +58,116 @@ jobs:
         working-directory: repo-example-impl/ui-code-impl
         run: python -m unittest -v
 
+      - name: Prepare generation context
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          state = json.loads(Path("code-examples/examples/ui-tracker_state.json").read_text())
+          catalog = json.loads(Path("repo-example-impl/ui-code-impl/syllabus.json").read_text())
+          used = set(state.get("used_topics", []))
+          topic = next((lesson for lesson in catalog["lessons"] if lesson["id"] not in used), None)
+          if topic is None:
+              raise RuntimeError("No unimplemented UI syllabus topic remains.")
+          Path("generation-context.json").write_text(
+              json.dumps({"topic_id": topic["id"], "topic_title": topic["title"]}, indent=2) + "\n"
+          )
+          PY
+
       - name: Generate one fresh UI lesson
+        id: generate_lesson
+        continue-on-error: true
         run: >-
+          set -o pipefail;
           python repo-example-impl/ui-code-impl/daily_ui_example.py
           generate
           --output-dir generated-ui-lesson
           --state code-examples/examples/ui-tracker_state.json
           --feedback-dir code-examples/validation/ui-lessons
           --catalog repo-example-impl/ui-code-impl/syllabus.json
+          2>&1 | tee generation.log
         env:
           GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
+
+      - name: Write generation evidence
+        if: always()
+        env:
+          GENERATE_OUTCOME: ${{ steps.generate_lesson.outcome }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          context = {}
+          context_path = Path("generation-context.json")
+          if context_path.exists():
+              context = json.loads(context_path.read_text())
+          log_path = Path("generation.log")
+          lines = log_path.read_text(errors="replace").splitlines() if log_path.exists() else []
+          failures = [
+              line.strip() for line in lines
+              if re.search(r"(error|exception|failed|forbidden|traceback|HTTP \d{3})", line, re.I)
+              and not line.strip().startswith("##[")
+          ]
+          first_failure = (failures[-1] if failures else "Generation failed without a diagnostic line")[:800]
+          report = {
+              "workflow_run_id": os.environ["GITHUB_RUN_ID"],
+              "commit_sha": os.environ["GITHUB_SHA"],
+              "topic_id": context.get("topic_id"),
+              "topic_title": context.get("topic_title"),
+              "failure_stage": "generation" if os.environ["GENERATE_OUTCOME"] != "success" else None,
+              "first_failure": first_failure if os.environ["GENERATE_OUTCOME"] != "success" else "",
+              "retry_result": (
+                  "attempted-up-to-3" if os.environ["GENERATE_OUTCOME"] != "success"
+                  else "not-needed"
+              ),
+              "timestamp": context.get("generated_at"),
+              "artifact_url": (
+                  f"https://github.com/{os.environ['GITHUB_REPOSITORY']}"
+                  f"/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+              ),
+              "outcomes": {"generation": os.environ["GENERATE_OUTCOME"]},
+          }
+          if os.environ["GENERATE_OUTCOME"] != "success":
+              Path("generation-failure-report.json").write_text(
+                  json.dumps(report, indent=2) + "\n"
+              )
+          Path("generation-report.json").write_text(json.dumps(report, indent=2) + "\n")
+          Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(
+              "## UI lesson generation\n\n"
+              f"- **outcome**: {os.environ['GENERATE_OUTCOME']}\n"
+              f"- **topic**: {context.get('topic_id', 'unknown')}\n"
+              f"- **diagnostic**: {first_failure}\n"
+          )
+          PY
+
+      - name: Upload generation evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-generation-evidence
+          path: |
+            generation-context.json
+            generation.log
+            generation-report.json
+            generation-failure-report.json
+            generated-ui-lesson/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Fail generation job when generation failed
+        if: always()
+        env:
+          GENERATE_OUTCOME: ${{ steps.generate_lesson.outcome }}
+        run: |
+          if [[ "$GENERATE_OUTCOME" == "success" ]]; then
+            exit 0
+          fi
+          echo "UI lesson generation failed; evidence was uploaded for the learning loop." >&2
+          exit 1
 
       - uses: actions/upload-artifact@v7
         with:
@@ -162,29 +262,31 @@ jobs:
               "smoke": os.environ["SMOKE_OUTCOME"],
               "generated_tests": os.environ["GENERATED_TESTS_OUTCOME"],
           }
-          source = json.loads(Path("generated-ui-lesson/source.json").read_text())
+          source_path = Path("generated-ui-lesson/source.json")
+          context_path = Path("generation-context.json")
+          source = json.loads(source_path.read_text()) if source_path.exists() else {}
+          context = json.loads(context_path.read_text()) if context_path.exists() else {}
           failures = [name for name, result in outcomes.items() if result != "success"]
           first_failure = ""
           for name in failures:
               log = Path("validation-logs") / f"{name}.log"
               if log.exists():
-                  first_failure = next(
-                      (line.strip() for line in log.read_text(errors="replace").splitlines()
-                       if "error" in line.lower() or "failed" in line.lower()
-                       or "expected" in line.lower()),
-                      "",
-                  )[:500]
+                  diagnostics = [
+                      line.strip() for line in log.read_text(errors="replace").splitlines()
+                      if any(word in line.lower() for word in ("error", "failed", "expected", "exception"))
+                  ]
+                  first_failure = (diagnostics[-1] if diagnostics else "")[:800]
                   if first_failure:
                       break
           report = {
               "workflow_run_id": os.environ["GITHUB_RUN_ID"],
               "commit_sha": os.environ["GITHUB_SHA"],
-              "topic_id": source["topic"]["id"],
-              "contract_version": source["topic"].get("contract", {}).get("version"),
+              "topic_id": source.get("topic", {}).get("id", context.get("topic_id")),
+              "contract_version": source.get("topic", {}).get("contract", {}).get("version"),
               "failure_stage": failures[0] if failures else None,
               "first_failure": first_failure,
               "retry_result": "not-needed" if not failures else "not-attempted",
-              "timestamp": source["generated_at"],
+              "timestamp": source.get("generated_at"),
               "artifact_url": (
                   f"https://github.com/{os.environ['GITHUB_REPOSITORY']}"
                   f"/actions/runs/{os.environ['GITHUB_RUN_ID']}"
@@ -209,7 +311,7 @@ jobs:
             generated-ui-lesson/
             validation-logs/
             validation-failure-report.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
 
       - name: Fail if any validation stage failed
@@ -228,6 +330,75 @@ jobs:
           fi
           echo "One or more UI lesson validation stages failed." >&2
           exit 1
+
+  record-generation-failure:
+    needs: generate
+    if: always() && needs.generate.result == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: ui-generation-evidence
+          path: generation-evidence
+
+      - uses: actions/checkout@v7
+        with:
+          repository: prafullkherde/code-examples
+          ref: main
+          path: code-examples
+          token: ${{ secrets.CODE_EXAMPLES_TOKEN }}
+          persist-credentials: false
+
+      - name: Publish generation failure evidence through a PR
+        working-directory: code-examples
+        env:
+          GH_TOKEN: ${{ secrets.CODE_EXAMPLES_TOKEN }}
+        run: |
+          evidence_dir="validation/ui-lessons/run-${GITHUB_RUN_ID}"
+          mkdir -p "$evidence_dir/logs"
+          if [[ -f ../generation-evidence/generation-failure-report.json ]]; then
+            cp ../generation-evidence/generation-failure-report.json \
+              "$evidence_dir/validation-failure-report.json"
+          else
+            cat > "$evidence_dir/validation-failure-report.json" <<EOF
+          {
+            "workflow_run_id": "${GITHUB_RUN_ID}",
+            "commit_sha": "${GITHUB_SHA}",
+            "failure_stage": "generation-evidence",
+            "first_failure": "Generation evidence artifact was unavailable.",
+            "retry_result": "unknown",
+            "artifact_url": "https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}",
+            "outcomes": {"generation": "failure"}
+          }
+          EOF
+          fi
+          if [[ -f ../generation-evidence/generation.log ]]; then
+            cp ../generation-evidence/generation.log "$evidence_dir/logs/generation.log"
+          fi
+          printf '%s\n' \
+            "# UI lesson generation evidence" \
+            "" \
+            "This report records a failed generation attempt so future runs can learn from the diagnostic." \
+            > "$evidence_dir/README.md"
+          branch="ui-generation-failure/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git config user.name "prafullkherde"
+          git config user.email "prafullkherde@users.noreply.github.com"
+          git switch -c "$branch"
+          git add "$evidence_dir"
+          git commit -m "chore(ui): record generation failure ${GITHUB_RUN_ID}"
+          gh auth setup-git
+          git push --set-upstream origin "$branch"
+          pr_url="$(gh pr create \
+            --repo prafullkherde/code-examples \
+            --base main \
+            --head "$branch" \
+            --title "chore(ui): record generation failure ${GITHUB_RUN_ID}" \
+            --body "Preserve Step 4 generation diagnostics for the next UI lesson generation cycle.")"
+          gh pr merge "$pr_url" --repo prafullkherde/code-examples --squash --delete-branch
 
   publish:
     needs: [generate, test]
