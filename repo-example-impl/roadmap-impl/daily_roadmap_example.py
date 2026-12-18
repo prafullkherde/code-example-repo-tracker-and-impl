@@ -31,6 +31,7 @@ BYOX_README = (
     "https://raw.githubusercontent.com/"
     "codecrafters-io/build-your-own-x/master/README.md"
 )
+CURATED_SYLLABUS = Path(__file__).with_name("framework_syllabus.json")
 GROQ_API = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL = "openai/gpt-oss-120b"
 MAX_SOURCE_BYTES = 512_000
@@ -229,6 +230,30 @@ def _catalog_links(readme, source):
     return list(unique.values())
 
 
+def load_curated_topics():
+    try:
+        catalog = json.loads(CURATED_SYLLABUS.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise RuntimeError(f"Unable to load curated framework syllabus: {error}") from error
+    topics = {"Java": [], "Python": []}
+    for item in catalog.get("topics", []):
+        if (
+            isinstance(item, dict)
+            and item.get("language") in topics
+            and isinstance(item.get("id"), str)
+            and isinstance(item.get("title"), str)
+            and isinstance(item.get("url"), str)
+            and _usable_project_url(item["url"])
+            and _safe_learning_title(item["title"])
+        ):
+            topics[item["language"]].append({
+                "id": item["id"],
+                "title": item["title"],
+                "url": item["url"],
+            })
+    return topics
+
+
 def load_live_catalogs():
     topics = {"Java": [], "Python": []}
     for language in topics:
@@ -261,6 +286,12 @@ def load_live_catalogs():
                     ),
                 })
 
+    curated = load_curated_topics()
+    for language in topics:
+        topics[language].extend(curated[language])
+        unique = {item["id"]: item for item in topics[language]}
+        topics[language] = list(unique.values())
+
     catalogs = []
     for source, url in (
         ("project-based-learning", PBL_README),
@@ -268,7 +299,9 @@ def load_live_catalogs():
     ):
         catalogs.extend(_catalog_links(fetch_text(url), source))
     for language in topics:
-        topics[language].sort(key=lambda topic: topic["id"])
+        topics[language].sort(
+            key=lambda topic: (topic["id"].startswith("curated/"), topic["id"])
+        )
     return topics, catalogs
 
 

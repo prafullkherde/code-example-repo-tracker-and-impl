@@ -66,6 +66,76 @@
       "outcome": "Use generics, utility types, decorators, and modern JavaScript syntax in a typed UI boundary."
     },
     {
+      "id": "shared/javascript-language",
+      "framework": "Shared",
+      "area": "Web foundations",
+      "title": "JavaScript values, functions, modules, and asynchronous control flow",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules",
+        "https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Asynchronous"
+      ],
+      "outcome": "Model the language primitives and event-loop boundaries that UI frameworks build on."
+    },
+    {
+      "id": "shared/html-semantics",
+      "framework": "Shared",
+      "area": "Web foundations",
+      "title": "HTML semantics, forms, and accessible document structure",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Glossary/Semantics",
+        "https://developer.mozilla.org/en-US/docs/Learn/Forms",
+        "https://www.w3.org/WAI/fundamentals/accessibility-intro/"
+      ],
+      "outcome": "Choose semantic elements and form relationships that preserve meaning, keyboard access, and assistive-technology behavior."
+    },
+    {
+      "id": "shared/css-layout",
+      "framework": "Shared",
+      "area": "Web foundations",
+      "title": "CSS cascade, box model, Flexbox, and Grid layout",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Learn/CSS/Building_blocks/Cascade_and_inheritance",
+        "https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Flexbox",
+        "https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Grids"
+      ],
+      "outcome": "Explain how cascade and layout constraints turn a component structure into a responsive visual result."
+    },
+    {
+      "id": "shared/browser-platform",
+      "framework": "Shared",
+      "area": "Web foundations",
+      "title": "Browser events, rendering, storage, and fetch boundaries",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget",
+        "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage",
+        "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API"
+      ],
+      "outcome": "Separate browser-provided capabilities from framework code and define safe, testable platform boundaries."
+    },
+    {
+      "id": "shared/web-accessibility",
+      "framework": "Shared",
+      "area": "Web standards",
+      "title": "Web accessibility and WCAG-informed UI contracts",
+      "sources": [
+        "https://www.w3.org/WAI/standards-guidelines/wcag/",
+        "https://developer.mozilla.org/en-US/docs/Web/Accessibility"
+      ],
+      "outcome": "Turn keyboard, name, role, state, contrast, and focus requirements into observable UI behavior."
+    },
+    {
+      "id": "shared/web-performance",
+      "framework": "Shared",
+      "area": "Web standards",
+      "title": "Web performance budgets and Core Web Vitals",
+      "sources": [
+        "https://web.dev/articles/vitals",
+        "https://developer.mozilla.org/en-US/docs/Web/Performance"
+      ],
+      "outcome": "Relate loading, responsiveness, and layout stability to measurable budgets and implementation choices."
+    },
+    {
       "id": "shared/typescript-decorators",
       "framework": "Shared",
       "area": "JavaScript and TypeScript",

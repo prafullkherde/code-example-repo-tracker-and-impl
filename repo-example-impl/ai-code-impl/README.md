@@ -22,6 +22,12 @@ optimization, and secure delivery. Each lesson should use synthetic or
 fixture-based data unless a separate capstone explicitly requires an external
 service.
 
+The catalog also covers the practical AI foundation beneath those patterns:
+NumPy array reasoning, pandas preparation, scikit-learn pipelines, PyTorch
+tensors and training boundaries, Transformer tokenization/inference, and
+dataset lineage. Each entry carries official documentation links so the
+problem and solution can be checked quickly from the generated lesson.
+
 ## Boundaries
 
 These examples can demonstrate architecture and implementation literacy, but

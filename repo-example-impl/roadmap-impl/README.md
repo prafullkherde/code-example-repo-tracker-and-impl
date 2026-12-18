@@ -27,6 +27,14 @@ repository. Folder timestamps use India Standard Time (IST, Asia/Kolkata).
 A used syllabus topic is never selected again; a corresponding topic in a
 different language may be generated as its own lesson. Project-reference
 history also prevents repeats.
+
+In addition to the live developer-roadmap catalog, the workflow includes a
+reviewed [`framework_syllabus.json`](framework_syllabus.json) catalog. It
+ensures the learning path explicitly reaches Spring Boot, Spring MVC, Spring
+Data, Maven, Gradle, NumPy, pandas, scikit-learn, FastAPI, Django, and pytest.
+These topics still use the same safe standard-library lesson boundary: the
+lesson explains the framework or library contract and links to its official
+documentation, while generated code remains deterministic and dependency-free.
 When the required syllabus source, model, or tests fail, the workflow fails
 without publishing or recording a lesson. If no unused safe syllabus topics
 remain, the run also fails explicitly rather than claiming success. Unreadable

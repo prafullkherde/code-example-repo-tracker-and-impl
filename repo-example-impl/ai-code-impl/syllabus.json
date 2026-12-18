@@ -23,6 +23,71 @@
       "demo": "A token-cost and latency estimation model using fixture data, without calling a model."
     },
     {
+      "id": "ai/numpy-foundations",
+      "area": "foundations",
+      "title": "NumPy arrays for AI data and numerical reasoning",
+      "sources": [
+        "https://numpy.org/doc/stable/user/quickstart.html",
+        "https://numpy.org/doc/stable/user/basics.broadcasting.html"
+      ],
+      "outcome": "Explain shapes, dtypes, vectorized operations, and broadcasting as the foundation for model data.",
+      "demo": "A fixture-based tensor-shape and batch transformation model without model inference."
+    },
+    {
+      "id": "ai/pandas-data-preparation",
+      "area": "foundations",
+      "title": "pandas data preparation for AI workflows",
+      "sources": [
+        "https://pandas.pydata.org/docs/getting_started/intro_tutorials/"
+      ],
+      "outcome": "Transform tabular records, handle missing values, and preserve provenance before an AI pipeline consumes data.",
+      "demo": "A deterministic data-quality report over synthetic records."
+    },
+    {
+      "id": "ai/scikit-learn-basics",
+      "area": "machine-learning",
+      "title": "scikit-learn estimators, pipelines, and evaluation",
+      "sources": [
+        "https://scikit-learn.org/stable/getting_started.html",
+        "https://scikit-learn.org/stable/modules/compose.html"
+      ],
+      "outcome": "Separate preprocessing, fitting, prediction, and evaluation while preventing leakage between training and test data.",
+      "demo": "A fixture-based estimator pipeline with explicit split and metric records."
+    },
+    {
+      "id": "ai/pytorch-tensors",
+      "area": "machine-learning",
+      "title": "PyTorch tensors, modules, and training boundaries",
+      "sources": [
+        "https://pytorch.org/tutorials/beginner/basics/intro.html",
+        "https://pytorch.org/docs/stable/tensors.html"
+      ],
+      "outcome": "Map tensor data, model parameters, loss calculation, and optimization into a testable training loop.",
+      "demo": "A deterministic training-loop state model using fixture metrics instead of GPU execution."
+    },
+    {
+      "id": "ai/transformers-inference",
+      "area": "machine-learning",
+      "title": "Transformer inference and model-tokenizer boundaries",
+      "sources": [
+        "https://huggingface.co/docs/transformers/index",
+        "https://huggingface.co/docs/transformers/main_classes/tokenizer"
+      ],
+      "outcome": "Explain tokenization, model inputs, generated outputs, and model-version provenance without assuming a specific provider.",
+      "demo": "A fixture-based tokenizer and generation-record contract."
+    },
+    {
+      "id": "ai/ml-data-contracts",
+      "area": "quality",
+      "title": "Data contracts and dataset lineage for AI systems",
+      "sources": [
+        "https://mlflow.org/docs/latest/ml/tracking/",
+        "https://www.tensorflow.org/datasets/overview"
+      ],
+      "outcome": "Record schema, provenance, version, quality checks, and intended use before data enters training or retrieval.",
+      "demo": "A dataset manifest validator with lineage and quality findings."
+    },
+    {
       "id": "ai/agentic-workflows",
       "area": "architecture",
       "title": "Agentic AI and workflow orchestration",
