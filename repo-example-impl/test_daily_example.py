@@ -110,11 +110,19 @@ class GeneratedOutputTests(unittest.TestCase):
             "README.md": "\n".join(
                 ["# Integer addition with input validation"]
                 + [f"## {section}" for section in (
-                    "Learning aim", "Fundamentals", "How the code works",
+                    "Problem to solve", "Learning aim", "Fundamentals",
+                    "Mental model", "How the code works", "Code map",
+                    "Evidence and sources", "Video storyboard",
                     "Folder structure", "Requirements", "Run the example",
                     "Run the tests", "Expected result", "Try changing it",
                 )]
-            ) + "\nRun with: python src/example.py\nRun tests with: python -m unittest discover -s tests -v\n",
+            ) + "\nA user needs reliable totals.\ninput -> validation -> total\n"
+            "[src/example.py](src/example.py) [tests/test_example.py](tests/test_example.py)\n"
+            "## Evidence and sources\nThe repository source supports the problem.\n"
+            "## Video storyboard\n### Scene 1\nNarration; visual; code moment.\n"
+            "### Scene 2\nNarration; visual; code moment.\n"
+            "### Scene 3\nNarration; visual; code moment.\n"
+            "Run with: python src/example.py\nRun tests with: python -m unittest discover -s tests -v\n",
             "src/example.py": "def add(a, b):\n    return a + b\n",
             "tests/__init__.py": '"""Generated example tests."""\n',
             "tests/test_example.py": (

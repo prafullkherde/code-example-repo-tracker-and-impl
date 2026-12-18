@@ -14,8 +14,15 @@ def valid_python_files():
     return {
         "README.md": (
             "# Python arrays in a tiny task queue\n\n"
+            "## Problem to solve\nA queue needs predictable access.\n"
             "## Learning aim\nArrays.\n## Fundamentals\nIndexes.\n"
+            "## Mental model\ninput -> concept -> result\n"
             "## How the code works\nA list.\n## Requirements\nPython 3.12.\n"
+            "## Code map\n[src/example.py](src/example.py) [tests/test_example.py](tests/test_example.py)\n"
+            "## Evidence and sources\nThe syllabus source supports the concept.\n"
+            "## Video storyboard\n### Scene 1\nNarration; visual; code moment.\n"
+            "### Scene 2\nNarration; visual; code moment.\n"
+            "### Scene 3\nNarration; visual; code moment.\n"
             "## Run the example\n`python src/example.py`\n"
             "## Run the tests\n`python -m unittest discover -s tests -v`\n"
             "## Expected result\nA result.\n## Try changing it\nChange a value.\n"
@@ -34,8 +41,15 @@ def valid_java_files():
     return {
         "README.md": (
             "# Java arrays in a tiny task queue\n\n"
+            "## Problem to solve\nA queue needs predictable access.\n"
             "## Learning aim\nArrays.\n## Fundamentals\nIndexes.\n"
+            "## Mental model\ninput -> concept -> result\n"
             "## How the code works\nA list.\n## Requirements\nJava 21.\n"
+            "## Code map\n[src/Main.java](src/Main.java) [tests/ExampleTest.java](tests/ExampleTest.java)\n"
+            "## Evidence and sources\nThe syllabus source supports the concept.\n"
+            "## Video storyboard\n### Scene 1\nNarration; visual; code moment.\n"
+            "### Scene 2\nNarration; visual; code moment.\n"
+            "### Scene 3\nNarration; visual; code moment.\n"
             "## Run the example\n`java -cp build Main`\n"
             "## Run the tests\n`javac -d build src/Main.java tests/ExampleTest.java`\n"
             "## Expected result\nA result.\n## Try changing it\nChange a value.\n"

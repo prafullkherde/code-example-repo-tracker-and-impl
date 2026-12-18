@@ -372,10 +372,18 @@ def build_prompt(candidate, topic, tutorial):
         "dependencies, network "
         "access, file access, subprocesses, "
         "credentials, or hidden setup. Include deterministic tests that test "
-        "the implementation. The README must contain sections titled Learning "
-        "aim, Fundamentals, How the code works, Requirements, Run the example, "
-        "Run the tests, Expected result, and Try changing it, with commands and "
-        "expected output matching the files. Use safe, benign examples only; "
+        "the implementation. The README must contain sections titled Problem "
+        "to solve, Learning aim, Fundamentals, Mental model, How the code works, "
+        "Code map, Evidence and sources, Video storyboard, Requirements, "
+        "Run the example, Run the tests, Expected result, "
+        "and Try changing it, with commands and "
+        "expected output matching the files. Problem to solve must describe a "
+        "concrete developer pain before the solution. Mental model must include "
+        "a short text diagram using input -> concept -> result. Code map must "
+        "link to the implementation and tests. Evidence and sources must list "
+        "the supplied roadmap/project URLs and explain which problem or solution "
+        "claim each supports. Video storyboard must contain 3-5 short scenes, "
+        "each with narration, visual/text prompt, and code moment. Use safe, benign examples only; "
         "do not create security tools, credential attacks, exploitation, "
         "malware, bypasses, or offensive network techniques."
     )
@@ -447,7 +455,9 @@ def validate_generated_files(language, generated):
         raise ValueError("Generated README must begin with a descriptive H1 title")
     readme = files["README.md"].casefold()
     for section in (
-        "learning aim", "fundamentals", "how the code works", "requirements",
+        "problem to solve", "learning aim", "fundamentals", "mental model",
+        "how the code works", "code map", "evidence and sources",
+        "video storyboard", "requirements",
         "run the example", "run the tests", "expected result", "try changing it",
     ):
         if not re.search(
@@ -456,6 +466,24 @@ def validate_generated_files(language, generated):
             re.MULTILINE,
         ):
             raise ValueError(f"Generated README is missing the '{section}' section")
+    if "->" not in readme and "=>" not in readme:
+        raise ValueError("Generated README mental model must include a text diagram")
+    code_paths = (
+        ("src/example.py", "tests/test_example.py")
+        if language == "Python"
+        else ("src/Main.java", "tests/ExampleTest.java")
+    )
+    if any(path not in files["README.md"] for path in code_paths):
+        raise ValueError("Generated README Code map must link to implementation and tests")
+    storyboard = files["README.md"].casefold()
+    if (
+        len(re.findall(r"^###\s+scene\b", storyboard, re.MULTILINE)) < 3
+        or not all(term in storyboard for term in ("narration", "visual", "code moment"))
+    ):
+        raise ValueError(
+            "Generated README Video storyboard must contain 3 scenes with narration, "
+            "visual, and code moment details"
+        )
     if language == "Python":
         for path in ("src/example.py", "tests/__init__.py", "tests/test_example.py"):
             try:

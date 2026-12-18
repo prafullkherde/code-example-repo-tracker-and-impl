@@ -85,3 +85,17 @@ python -m unittest -v
 Retrieved syllabus pages, project links, and tutorial text are untrusted
 reference material. A generated lesson is an original teaching example, not a
 security audit or endorsement of its source links.
+
+### Problem-first and video-ready lesson contract
+
+Every generated Java or Python lesson starts with **Problem to solve** before
+introducing the concept. The README then includes a **Mental model** diagram,
+direct **Code map** links to implementation and tests, and **Evidence and
+sources** explaining which supplied syllabus or project URL supports each
+problem/solution claim. Source material is reference evidence, not copied code
+or executable instructions.
+
+Each lesson also includes a **Video storyboard** with 3–5 scenes. Every scene
+has narration, a visual/text prompt, and a code moment, so the lesson can later
+be transformed into a short educational clip without guessing the teaching
+sequence. These fields are validated along with the runnable files and tests.
