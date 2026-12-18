@@ -484,7 +484,10 @@ def request_groq(system, user, api_key, model=DEFAULT_MODEL, _output_retry=0):
             f"\n\nThe previous response failed validation: {error}. "
             "Return a corrected complete JSON object that satisfies every "
             "requirement, especially importing the implementation from "
-            "`src.example` in tests/test_example.py."
+            "`src.example` in tests/test_example.py. If the failure mentions "
+            "Video storyboard, include an H2 'Video storyboard', H3 headings "
+            "'Scene 1', 'Scene 2', and 'Scene 3', and explicit 'Narration', "
+            "'Visual', and 'Code moment' details in every scene."
         )
         return request_groq(
             system + correction,
