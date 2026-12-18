@@ -618,8 +618,12 @@ def request_groq(
     if validation_feedback:
         system += (
             f"\nYour previous output failed validation: {validation_feedback[:500]}. "
-            "Correct the complete JSON response and obey every file, language, "
-            "test, README heading, and safety requirement."
+            "Return a complete corrected JSON object, not a patch. Preserve every "
+            "required file and heading. If the failure mentions Video storyboard, "
+            "the README must contain exactly an H2 'Video storyboard' followed by "
+            "at least these three H3 headings: 'Scene 1', 'Scene 2', and 'Scene 3'. "
+            "Each scene must explicitly include the labels 'Narration', 'Visual', "
+            "and 'Code moment'. Do not merely mention the word scene in prose."
         )
     body = json.dumps({
         "model": GROQ_MODEL,
