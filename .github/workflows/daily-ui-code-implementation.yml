@@ -269,13 +269,17 @@ jobs:
           failures = [name for name, result in outcomes.items() if result != "success"]
           first_failure = ""
           for name in failures:
-              log = Path("validation-logs") / f"{name}.log"
+              log_name = {
+                  "contract_setup": "contract-setup.log",
+                  "generated_tests": "generated-tests.log",
+              }.get(name, f"{name}.log")
+              log = Path("validation-logs") / log_name
               if log.exists():
                   diagnostics = [
                       line.strip() for line in log.read_text(errors="replace").splitlines()
                       if any(word in line.lower() for word in ("error", "failed", "expected", "exception"))
                   ]
-                  first_failure = (diagnostics[-1] if diagnostics else "")[:800]
+                  first_failure = (diagnostics[0] if diagnostics else "")[:800]
                   if first_failure:
                       break
           report = {
