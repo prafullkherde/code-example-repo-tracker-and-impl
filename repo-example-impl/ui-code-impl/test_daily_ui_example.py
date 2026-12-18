@@ -146,6 +146,15 @@ class UiValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"src/index\.ts:2 \('fetch\('"):
             ui.validate_generated_files(files)
 
+    def test_allows_typescript_function_keyword(self):
+        files = valid_files()
+        files["src/index.ts"] = (
+            "export function createLesson(value: number): number {\n"
+            "  return value + 1;\n"
+            "}\n"
+        )
+        ui.validate_generated_files(files)
+
     def test_retries_json_generation_failures_with_feedback(self):
         responses = [
             urllib.error.HTTPError(
