@@ -285,11 +285,18 @@ def build_prompt(candidate, source_files, target_day):
         "mock network calls and test only supported input schemes. "
         "Start the README with an H1 title that clearly names the specific "
         "concept taught; do not use a generic title such as 'Learning aim' or "
-        "'Example'. Include sections titled Learning aim, Fundamentals, "
-        "How the code works, Folder structure, Requirements, Run the example, "
+        "'Example'. Include sections titled Problem to solve, Learning aim, "
+        "Fundamentals, Mental model, How the code works, Code map, "
+        "Evidence and sources, Video storyboard, Folder structure, Requirements, "
         "Run the tests, Expected result, and Try changing it. Give accurate "
         "commands for this folder; state clearly if no API key or network is "
-        "needed. Include upstream repository and selected-folder links, and "
+        "needed. Problem to solve must state a concrete developer pain before "
+        "the solution. Mental model must include a short text diagram using "
+        "input -> concept -> result. Code map must link to src/example.py and "
+        "tests/test_example.py. Evidence and sources must cite the supplied repository "
+        "and selected-folder URLs and explain what each supports. Video storyboard "
+        "must contain 3-5 short scenes with narration, visual/text prompt, and code "
+        "moment. Include upstream repository and selected-folder links, and "
         "make the Learning aim and Fundamentals specific to the selected "
         "example and learning goal: name the exact concept and explain how "
         "the implementation demonstrates it. Keep the section headings "
@@ -507,12 +514,28 @@ def validate_generated_files(generated):
     readme = files["README.md"].lower()
     lesson_title(files["README.md"])
     for section in (
-        "learning aim", "fundamentals", "how the code works", "folder structure",
+        "problem to solve", "learning aim", "fundamentals", "mental model",
+        "how the code works", "code map", "evidence and sources",
+        "video storyboard", "folder structure",
         "requirements", "run the example", "run the tests", "expected result",
         "try changing it",
     ):
         if section not in readme:
             raise ValueError(f"Generated README is missing the '{section}' section")
+    if (
+        "->" not in readme
+        or "src/example.py" not in readme
+        or "tests/test_example.py" not in readme
+    ):
+        raise ValueError("Generated README must include a diagram and Code map links")
+    if (
+        len(re.findall(r"^###\s+scene\b", readme, re.MULTILINE)) < 3
+        or not all(term in readme for term in ("narration", "visual", "code moment"))
+    ):
+        raise ValueError(
+            "Generated README Video storyboard must contain 3 scenes with narration, "
+            "visual, and code moment details"
+        )
     test_tree = ast.parse(files["tests/test_example.py"], filename="tests/test_example.py")
     imports_example = any(
         isinstance(node, ast.ImportFrom)

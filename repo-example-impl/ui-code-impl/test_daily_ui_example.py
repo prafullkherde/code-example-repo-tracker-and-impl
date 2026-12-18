@@ -12,9 +12,16 @@ def valid_files():
     return {
         "README.md": (
             "# Angular signals with a deterministic counter\n\n"
+            "## Problem to solve\nA UI needs consistent updates.\n\n"
             "## Learning aim\nSignals.\n\n"
             "## Fundamentals\nDependencies.\n\n"
+            "## Mental model\ninput -> signal -> rendered result\n\n"
             "## How the code works\nA tiny signal.\n\n"
+            "## Code map\n[src/index.ts](src/index.ts) [tests/index.test.ts](tests/index.test.ts)\n\n"
+            "## Evidence and sources\nThe syllabus source supports the concept.\n\n"
+            "## Video storyboard\n### Scene 1\nNarration; visual; code moment.\n"
+            "### Scene 2\nNarration; visual; code moment.\n"
+            "### Scene 3\nNarration; visual; code moment.\n\n"
             "## Requirements\nNode.js 22.\n\n"
             "## Run the example\n`npm start`\n\n"
             "## Run the tests\n`npm test`\n\n"

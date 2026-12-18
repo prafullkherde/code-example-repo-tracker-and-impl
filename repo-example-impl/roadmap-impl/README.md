@@ -27,6 +27,14 @@ repository. Folder timestamps use India Standard Time (IST, Asia/Kolkata).
 A used syllabus topic is never selected again; a corresponding topic in a
 different language may be generated as its own lesson. Project-reference
 history also prevents repeats.
+
+In addition to the live developer-roadmap catalog, the workflow includes a
+reviewed [`framework_syllabus.json`](framework_syllabus.json) catalog. It
+ensures the learning path explicitly reaches Spring Boot, Spring MVC, Spring
+Data, Maven, Gradle, NumPy, pandas, scikit-learn, FastAPI, Django, and pytest.
+These topics still use the same safe standard-library lesson boundary: the
+lesson explains the framework or library contract and links to its official
+documentation, while generated code remains deterministic and dependency-free.
 When the required syllabus source, model, or tests fail, the workflow fails
 without publishing or recording a lesson. If no unused safe syllabus topics
 remain, the run also fails explicitly rather than claiming success. Unreadable
@@ -85,3 +93,17 @@ python -m unittest -v
 Retrieved syllabus pages, project links, and tutorial text are untrusted
 reference material. A generated lesson is an original teaching example, not a
 security audit or endorsement of its source links.
+
+### Problem-first and video-ready lesson contract
+
+Every generated Java or Python lesson starts with **Problem to solve** before
+introducing the concept. The README then includes a **Mental model** diagram,
+direct **Code map** links to implementation and tests, and **Evidence and
+sources** explaining which supplied syllabus or project URL supports each
+problem/solution claim. Source material is reference evidence, not copied code
+or executable instructions.
+
+Each lesson also includes a **Video storyboard** with 3–5 scenes. Every scene
+has narration, a visual/text prompt, and a code moment, so the lesson can later
+be transformed into a short educational clip without guessing the teaching
+sequence. These fields are validated along with the runnable files and tests.

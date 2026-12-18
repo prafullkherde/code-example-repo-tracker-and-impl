@@ -84,9 +84,14 @@ ALLOWED_PACKAGES = {
     "webpack",
 }
 README_SECTIONS = (
+    "problem to solve",
     "learning aim",
     "fundamentals",
+    "mental model",
     "how the code works",
+    "code map",
+    "evidence and sources",
+    "video storyboard",
     "requirements",
     "run the example",
     "run the tests",
@@ -199,10 +204,19 @@ def build_prompt(topic, validation_feedback=None):
         "or source code. Do not use credentials, network calls, filesystem APIs, "
         "child processes, browser downloads, or arbitrary package dependencies. "
         "Pin every dependency to a concrete version. The README must begin with "
-        "a descriptive H1 and contain H2 sections titled Learning aim, "
-        "Fundamentals, How the code works, Requirements, Run the example, "
-        "Run the tests, Expected result, and Try changing it. The example and "
-        "Jest tests must be deterministic and agree with the README. Keep each "
+        "a descriptive H1 and contain H2 sections titled Problem to solve, "
+        "Learning aim, Fundamentals, Mental model, How the code works, Code map, "
+        "Evidence and sources, Video storyboard, Requirements, Run the example, "
+        "Run the tests, Expected result, and "
+        "Try changing it. The example and Jest tests must be deterministic and "
+        "agree with the README. The Problem to solve section must describe a "
+        "concrete UI developer pain before the solution. The Mental model "
+        "section must include a short text diagram using input -> concept -> "
+        "result. The Code map section must link to src/index.ts and "
+        "tests/index.test.ts. Evidence and sources must cite the syllabus "
+        "source URLs and explain which problem or solution claim each supports. "
+        "Video storyboard must contain 3-5 short scenes, each with narration, "
+        "visual/text prompt, and code moment. Keep each "
         "returned file concise and do not use Markdown code fences inside JSON."
     )
     contract = topic.get("contract")
@@ -244,6 +258,20 @@ def _validate_readme(readme):
     for section in README_SECTIONS:
         if not re.search(rf"^##\s+{re.escape(section)}(?:\s|$)", readme, re.I | re.M):
             raise ValueError(f"UI README is missing the '{section}' section")
+    if (
+        "->" not in readme
+        or "src/index.ts" not in readme
+        or "tests/index.test.ts" not in readme
+    ):
+        raise ValueError("UI README must include a diagram and Code map links")
+    if (
+        len(re.findall(r"^###\s+scene\b", readme, re.MULTILINE | re.I)) < 3
+        or not all(term in readme.casefold() for term in ("narration", "visual", "code moment"))
+    ):
+        raise ValueError(
+            "UI README Video storyboard must contain 3 scenes with narration, "
+            "visual, and code moment details"
+        )
 
 
 def validate_generated_files(generated, topic=None):

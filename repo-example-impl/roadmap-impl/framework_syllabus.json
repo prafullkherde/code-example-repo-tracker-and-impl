@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "topics": [
+    {
+      "id": "curated/java/spring-boot",
+      "language": "Java",
+      "title": "Spring Boot application fundamentals",
+      "url": "https://docs.spring.io/spring-boot/reference/index.html"
+    },
+    {
+      "id": "curated/java/spring-web",
+      "language": "Java",
+      "title": "Spring MVC request and response boundaries",
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc.html"
+    },
+    {
+      "id": "curated/java/spring-data",
+      "language": "Java",
+      "title": "Spring Data repository boundaries",
+      "url": "https://docs.spring.io/spring-data/commons/reference/"
+    },
+    {
+      "id": "curated/java/maven",
+      "language": "Java",
+      "title": "Maven dependency and build lifecycle",
+      "url": "https://maven.apache.org/guides/getting-started/"
+    },
+    {
+      "id": "curated/java/gradle",
+      "language": "Java",
+      "title": "Gradle task graphs and dependency management",
+      "url": "https://docs.gradle.org/current/userguide/userguide.html"
+    },
+    {
+      "id": "curated/python/numpy",
+      "language": "Python",
+      "title": "NumPy arrays and vectorized computation",
+      "url": "https://numpy.org/doc/stable/user/quickstart.html"
+    },
+    {
+      "id": "curated/python/pandas",
+      "language": "Python",
+      "title": "pandas tabular data transformations",
+      "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/"
+    },
+    {
+      "id": "curated/python/scikit-learn",
+      "language": "Python",
+      "title": "scikit-learn estimator and pipeline fundamentals",
+      "url": "https://scikit-learn.org/stable/getting_started.html"
+    },
+    {
+      "id": "curated/python/fastapi",
+      "language": "Python",
+      "title": "FastAPI typed API boundaries",
+      "url": "https://fastapi.tiangolo.com/tutorial/"
+    },
+    {
+      "id": "curated/python/django",
+      "language": "Python",
+      "title": "Django request and model fundamentals",
+      "url": "https://docs.djangoproject.com/en/stable/intro/"
+    },
+    {
+      "id": "curated/python/pytest",
+      "language": "Python",
+      "title": "pytest fixtures and test isolation",
+      "url": "https://docs.pytest.org/en/stable/getting-started.html"
+    }
+  ]
+}

@@ -102,3 +102,18 @@ python daily_ui_example.py generate \
 The generator does not publish on its own. The workflow tests its artifact in
 a separate job without secrets, then calls `publish` only after those checks
 pass.
+
+### Problem-first and video-ready lesson contract
+
+Every UI lesson starts with **Problem to solve** before introducing the
+Angular, React, or TypeScript concept. The README includes a **Mental model**
+diagram, direct **Code map** links to `src/index.ts` and
+`tests/index.test.ts`, and **Evidence and sources** explaining which syllabus
+URL supports each problem or solution claim. Source material remains reference
+evidence; generated code stays original and pure TypeScript.
+
+Each lesson also includes a **Video storyboard** with 3–5 scenes. Every scene
+has narration, a visual/text prompt, and a code moment, making the README
+sufficient input for a future short educational video-script or clip
+generator. These fields are validated before the lesson can be tested or
+published.
