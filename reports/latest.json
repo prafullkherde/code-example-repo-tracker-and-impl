@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T08:40:29.543523Z",
+  "generated_at": "2026-12-19T08:24:02.006337Z",
   "implementation_queue": [],
   "learning_levels": [
     {
@@ -30,7 +30,7 @@
       "diagnostics": {
         "already_selected_examples": 1,
         "example_folders_missing_readme": 235,
-        "example_folders_with_large_source_files": 54,
+        "example_folders_with_large_source_files": 55,
         "example_folders_with_short_readme": 37,
         "example_folders_with_too_many_files": 35,
         "inspected": 80,
@@ -79,7 +79,7 @@
     {
       "diagnostics": {
         "already_selected_examples": 9,
-        "example_folders_missing_readme": 601,
+        "example_folders_missing_readme": 602,
         "example_folders_with_large_source_files": 98,
         "example_folders_with_short_readme": 0,
         "example_folders_with_too_many_files": 30,
@@ -91,9 +91,9 @@
         "query_errors": [],
         "run_limit_reached": 1,
         "search_results": 300,
-        "unique_repositories": 233,
-        "without_documented_examples": 33,
-        "without_level_relevance": 34,
+        "unique_repositories": 234,
+        "without_documented_examples": 34,
+        "without_level_relevance": 33,
         "without_license": 1,
         "without_source_overview": 6
       },
