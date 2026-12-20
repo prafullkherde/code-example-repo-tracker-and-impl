@@ -404,11 +404,84 @@ jobs:
             --body "Preserve Step 4 generation diagnostics for the next UI lesson generation cycle.")"
           gh pr merge "$pr_url" --repo prafullkherde/code-examples --squash --delete-branch
 
+  record-validation-failure:
+    needs: [generate, test]
+    if: >-
+      always() &&
+      needs.generate.result == 'success' &&
+      (needs.test.result == 'failure' || needs.test.result == 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: ui-lesson-validation
+          path: validation-evidence
+
+      - uses: actions/checkout@v7
+        with:
+          repository: prafullkherde/code-examples
+          ref: main
+          path: code-examples
+          token: ${{ secrets.CODE_EXAMPLES_TOKEN }}
+          persist-credentials: false
+
+      - name: Publish validation failure evidence through a PR
+        working-directory: code-examples
+        env:
+          GH_TOKEN: ${{ secrets.CODE_EXAMPLES_TOKEN }}
+        run: |
+          evidence_dir="validation/ui-lessons/run-${GITHUB_RUN_ID}"
+          mkdir -p "$evidence_dir/logs"
+          if [[ -f ../validation-evidence/validation-failure-report.json ]]; then
+            cp ../validation-evidence/validation-failure-report.json \
+              "$evidence_dir/validation-failure-report.json"
+          else
+            cat > "$evidence_dir/validation-failure-report.json" <<EOF
+          {
+            "workflow_run_id": "${GITHUB_RUN_ID}",
+            "commit_sha": "${GITHUB_SHA}",
+            "failure_stage": "validation-evidence",
+            "first_failure": "Validation evidence artifact was unavailable.",
+            "retry_result": "unknown",
+            "artifact_url": "https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}",
+            "outcomes": {"validation": "${{ needs.test.result }}"}
+          }
+          EOF
+          fi
+          if [[ -d ../validation-evidence/validation-logs ]]; then
+            cp -R ../validation-evidence/validation-logs/. "$evidence_dir/logs/"
+          fi
+          printf '%s\n' \
+            "# UI lesson validation evidence" \
+            "" \
+            "This report records a failed validation attempt so future runs can learn from the diagnostic without publishing the lesson." \
+            > "$evidence_dir/README.md"
+          branch="ui-validation-failure/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git config user.name "prafullkherde"
+          git config user.email "prafullkherde@users.noreply.github.com"
+          git switch -c "$branch"
+          git add "$evidence_dir"
+          git commit -m "chore(ui): record validation failure ${GITHUB_RUN_ID}"
+          gh auth setup-git
+          git push --set-upstream origin "$branch"
+          pr_url="$(gh pr create \
+            --repo prafullkherde/code-examples \
+            --base main \
+            --head "$branch" \
+            --title "chore(ui): record validation failure ${GITHUB_RUN_ID}" \
+            --body "Preserve Step 4 validation diagnostics for the next UI lesson generation cycle without publishing the failed lesson.")"
+          gh pr merge "$pr_url" --repo prafullkherde/code-examples --squash --delete-branch
+
   publish:
     needs: [generate, test]
     if: >-
       always() &&
       needs.generate.result == 'success' &&
+      needs.test.result == 'success' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name != 'workflow_dispatch' || inputs.publish)
     runs-on: ubuntu-latest
@@ -479,8 +552,8 @@ jobs:
           # UI lesson validation evidence
 
           This evidence was captured by workflow run ${GITHUB_RUN_ID}. The lesson
-          was published for review even when validation failed so the implementation
-          and its diagnostics remain available for the next generation cycle.
+          passed validation before publication; the diagnostics remain available for
+          the next generation cycle.
           EOF
 
       - name: Create UI lesson pull request
