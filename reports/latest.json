@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T08:24:02.006337Z",
+  "generated_at": "2026-12-20T08:39:25.997678Z",
   "implementation_queue": [],
   "learning_levels": [
     {
@@ -29,7 +29,7 @@
     {
       "diagnostics": {
         "already_selected_examples": 1,
-        "example_folders_missing_readme": 235,
+        "example_folders_missing_readme": 238,
         "example_folders_with_large_source_files": 55,
         "example_folders_with_short_readme": 37,
         "example_folders_with_too_many_files": 35,
@@ -55,10 +55,10 @@
     {
       "diagnostics": {
         "already_selected_examples": 4,
-        "example_folders_missing_readme": 579,
+        "example_folders_missing_readme": 578,
         "example_folders_with_large_source_files": 179,
         "example_folders_with_short_readme": 0,
-        "example_folders_with_too_many_files": 38,
+        "example_folders_with_too_many_files": 39,
         "inspected": 80,
         "inspection_errors": [],
         "not_recently_pushed": 0,
@@ -79,10 +79,10 @@
     {
       "diagnostics": {
         "already_selected_examples": 9,
-        "example_folders_missing_readme": 602,
+        "example_folders_missing_readme": 603,
         "example_folders_with_large_source_files": 98,
         "example_folders_with_short_readme": 0,
-        "example_folders_with_too_many_files": 30,
+        "example_folders_with_too_many_files": 31,
         "inspected": 80,
         "inspection_errors": [
           "sickn33/agentic-awesome-skills: GitHub truncated the repository tree; skipped for safety"
@@ -92,8 +92,8 @@
         "run_limit_reached": 1,
         "search_results": 300,
         "unique_repositories": 234,
-        "without_documented_examples": 34,
-        "without_level_relevance": 33,
+        "without_documented_examples": 35,
+        "without_level_relevance": 32,
         "without_license": 1,
         "without_source_overview": 6
       },
