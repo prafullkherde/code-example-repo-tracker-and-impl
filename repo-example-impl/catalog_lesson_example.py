@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 GROQ_API = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL = "openai/gpt-oss-120b"
 MAX_ERROR_BYTES = 8_192
+MAX_COMPLETION_TOKENS = 4_000
 LOCAL_TIMEZONE = ZoneInfo("Asia/Kolkata")
 FORBIDDEN_IMPORTS = {
     "ctypes", "importlib", "multiprocessing", "os", "pathlib", "pickle",
@@ -65,9 +66,9 @@ def request_groq(topic, collection, correction=""):
         "requirements": [
             "Create a small original Python 3.12, standard-library-only lesson.",
             "Use fixture data; do not use network, filesystem, subprocesses, secrets, or model calls.",
-            "Return JSON with readme, implementation, tests, and case_study strings.",
-            "The implementation must expose a focused public function and the tests must use unittest.",
-            "The README must include Problem to solve, Mental model, Code map, Run, Validation, Trade-offs, and Limitations.",
+            "Return one compact JSON object with exactly these keys: readme, implementation, tests, case_study. Values must be only the file contents, never a filename prefix or Markdown code fence.",
+            "The implementation must expose a focused public function, include a small if __name__ == '__main__' demonstration, and the tests must use unittest.",
+            "The README must use exact H2 headings: Problem to solve, Mental model, Code map, Run, Validation, Trade-offs, Limitations, and Video storyboard. Video storyboard must have exact H3 headings Scene 1, Scene 2, Scene 3, each with Narration, Visual, and Code moment.",
             "The case study must include Problem, Context, Decision, Implementation, Validation, Trade-offs, and Limitations.",
             "The README must include an H2 Video storyboard with H3 Scene 1, Scene 2, and Scene 3; every scene needs Narration, Visual, and Code moment.",
             "The tests must import the implementation from src.example and define unittest.TestCase methods.",
@@ -85,7 +86,7 @@ def request_groq(topic, collection, correction=""):
             {"role": "system", "content": "You create safe, runnable educational code."},
             {"role": "user", "content": json.dumps(prompt)},
         ],
-        "max_tokens": 3000,
+        "max_completion_tokens": MAX_COMPLETION_TOKENS,
     }).encode()
     request = urllib.request.Request(
         GROQ_API,
@@ -105,6 +106,14 @@ def request_groq(topic, collection, correction=""):
             return json.loads(content)
         except urllib.error.HTTPError as error:
             detail = error.read(MAX_ERROR_BYTES).decode("utf-8", errors="replace")
+            try:
+                error_payload = json.loads(detail)
+                error_code = error_payload.get("error", {}).get("code")
+            except (json.JSONDecodeError, AttributeError):
+                error_code = None
+            if error_code == "json_validate_failed" and attempt < 2:
+                time.sleep(2)
+                continue
             if attempt == 2:
                 raise RuntimeError(
                     f"Groq API returned HTTP {error.code}: {detail[:MAX_ERROR_BYTES]}"
@@ -155,6 +164,8 @@ def validate_generated(generated):
         raise ValueError("Generated tests must use unittest")
     if "from src.example import" not in generated["tests"]:
         raise ValueError("Generated tests must import the implementation from src.example")
+    if "__name__" not in generated["implementation"] or "__main__" not in generated["implementation"]:
+        raise ValueError("Generated implementation must include a __main__ demonstration")
     readme = generated["readme"].lower()
     for section in (
         "problem to solve", "mental model", "code map", "run",
@@ -165,6 +176,10 @@ def validate_generated(generated):
     for scene in ("scene 1", "scene 2", "scene 3"):
         if scene not in readme:
             raise ValueError("Generated README Video storyboard must contain 3 scenes")
+    if re.search(r"(?m)^(?:src/example\.py|tests/test_example\.py)\s*$", generated["implementation"]):
+        raise ValueError("Generated implementation must contain only Python source, without a filename prefix")
+    if "```" in generated["implementation"] or "```" in generated["tests"]:
+        raise ValueError("Generated Python files must not contain Markdown code fences")
     case_study = generated["case_study"].lower()
     for section in ("problem", "context", "decision", "implementation", "validation", "trade-offs", "limitations"):
         if section not in case_study:
