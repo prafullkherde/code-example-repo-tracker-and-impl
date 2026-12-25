@@ -51,14 +51,14 @@ for the Angular/React syllabus, safety contract, and UI workflow.
 
 ## Run the workflow pipeline
 
-The workflows are separate so the discovery report is committed before the
-implementation reads it. Step 2 starts automatically after Step 1 completes
-successfully. To start the pipeline manually:
+The workflows are separate so discovery and implementation remain independently
+observable. Step 2 runs once daily from the latest successful report. To start
+the pipeline manually:
 
 1. Open this repository on GitHub and select **Actions → Step 1 - Discover
    Repository Examples →
-   Run workflow**. Choose `main` and start the run. Wait for it to succeed;
-   this publishes `reports/latest.json` and triggers Step 2 automatically.
+   Run workflow**. Choose `main` and start the run; this publishes
+   `reports/latest.json`.
 2. To rerun only implementation, select **Actions → Step 2 - Generate
    Repository Examples → Run workflow**. It checks whether the selected source is
    already implemented, then generates and tests one lesson before publishing
@@ -72,17 +72,17 @@ successfully. To start the pipeline manually:
    Lessons → Run workflow**. `publish` is enabled by default, so a successful
    run generates, type-checks, tests, and opens/merges the destination PR.
    Disable it only for a test-only run.
+5. Steps 5–7 generate one AI, architecture, and platform lesson per day. Each
+   uses the same bounded generation, secret-free test, and destination PR gate.
 
-Step 1 is scheduled daily at 02:30 UTC. Step 2 has no separate schedule: it
-runs only after a successful Step 1 run, so a failed discovery does not start
-implementation using an older report. Step 3 runs daily at 08:00 and 20:00
-Asia/Kolkata time (02:30 and 14:30 UTC); it does not depend on Step 1 and
-attempts one fresh syllabus-based implementation per run. Both implementation
-workflows need the configured Groq API key and code-examples token; Step 2 exits
-successfully without generating if the report has no new selected example or
-the source was already implemented.
+Step 1 is scheduled weekly on Sunday at 02:30 UTC. Steps 2–7 each run once
+daily: Step 3 at 02:30 UTC, Step 4 at 03:15 UTC, Step 2 at 03:30 UTC, Step 5
+at 03:45 UTC, Step 6 at 04:00 UTC, and Step 7 at 04:15 UTC. All
+implementation workflows need the configured Groq API key and code-examples
+token. A completed catalog does not claim success: it fails explicitly when
+no unused topic remains.
 
-Step 2, Step 3, and Step 4 share the `groq-lesson-generation` concurrency
+Steps 2–7 share the `groq-lesson-generation` concurrency
 group, so only one Groq-backed lesson generation can run at a time. Step 1
 does not consume Groq and remains independent.
 
@@ -126,6 +126,10 @@ and saves finder state in `repo-finder/tracker_state.json`.
 | `repo-example-impl/ai-code-impl/` | AI literacy, architecture, safety, evaluation, and operations coverage catalog |
 | `.github/workflows/daily-ui-code-implementation.yml` | Daily/manual Step 4 workflow for tested Angular/React TypeScript lessons |
 | `repo-example-impl/ui-code-impl/` | Angular/React syllabus catalog, generator, validator, tests, and no-repeat tracker |
+| `.github/workflows/daily-ai-lesson-implementation.yml` | Daily/manual Step 5 workflow for AI lessons |
+| `.github/workflows/daily-architecture-lesson-implementation.yml` | Daily/manual Step 6 workflow for architecture lessons |
+| `.github/workflows/daily-platform-lesson-implementation.yml` | Daily/manual Step 7 workflow for Docker/Kubernetes platform lessons |
+| `repo-example-impl/catalog_lesson_example.py` | Shared safe Python generator for AI, architecture, and platform catalogs |
 | `prafullkherde/code-examples` | Separate destination repository for AI and other examples under `examples/` and server-code lessons under `roadmap-lessons/` |
 
 Audit status and remediation history are recorded in [AUDIT.md](AUDIT.md).

@@ -2,8 +2,7 @@ name: Step 3 - Generate Server Code Lessons
 
 on:
   schedule:
-    - cron: "30 2 * * 1-6"
-    - cron: "30 14 * * 1-5"
+    - cron: "30 2 * * *"
   workflow_dispatch:
   pull_request:
     types: [labeled]

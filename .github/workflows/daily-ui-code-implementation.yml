@@ -2,7 +2,7 @@ name: Step 4 - Generate UI Lessons
 
 on:
   schedule:
-    - cron: "15 3 * * 1-6"
+    - cron: "15 3 * * *"
   workflow_dispatch:
     inputs:
       publish:
