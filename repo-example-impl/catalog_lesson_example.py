@@ -126,7 +126,10 @@ def request_groq(topic, collection, correction=""):
 
 
 def validate_python(source):
-    tree = ast.parse(source)
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as error:
+        raise ValueError(f"Generated Python has invalid syntax: {error}") from error
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             names = [alias.name.split(".")[0] for alias in node.names]
