@@ -67,7 +67,6 @@ jobs:
           repository: prafullkherde/code-examples
           ref: main
           token: ${{ secrets.CODE_EXAMPLES_TOKEN }}
-          token: ${{ secrets.CODE_EXAMPLES_TOKEN }}
           path: code-examples
           persist-credentials: false
       - uses: actions/setup-python@v7
