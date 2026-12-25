@@ -23,10 +23,19 @@ ALLOWED_FILES_BY_LANGUAGE = {
         "tests/ExampleTest.java",
         "source.json",
     },
+    "TypeScript": {
+        "README.md",
+        "package.json",
+        "src/index.ts",
+        "tests/index.test.ts",
+        "case-study.md",
+        "source.json",
+    },
 }
 ALLOWED_FILES = ALLOWED_FILES_BY_LANGUAGE["Python"]
 DESTINATION_PATTERN = re.compile(
-    r"(?:examples|roadmap-lessons)/"
+    r"(?:examples|ui-lessons|ai-lessons|architecture-lessons|roadmap-lessons)/"
+    r"(?:[a-z0-9]+/)?"
     r"\d{4}-\d{2}-\d{2}-(?:[01]\d|2[0-3])-[0-5]\d/"
     r"[a-z0-9]+(?:-[a-z0-9]+)*"
 )
@@ -56,13 +65,16 @@ def publish(input_dir, repository_dir):
     collection = record.get("collection", "examples")
     if not isinstance(collection, str) or collection not in {
         "examples",
+        "ui-lessons",
+        "ai-lessons",
+        "architecture-lessons",
         "roadmap-lessons",
     }:
         raise ValueError("Generated source metadata has an unsupported collection")
     directory = record.get("directory")
     if not isinstance(directory, str) or not DESTINATION_PATTERN.fullmatch(directory):
         raise ValueError(
-            "Generated destination must be a dated examples/ or roadmap-lessons/ path"
+            "Generated destination must be a dated examples or lesson collection path"
         )
     if not directory.startswith(f"{collection}/"):
         raise ValueError("Generated destination does not match its collection")
@@ -70,7 +82,12 @@ def publish(input_dir, repository_dir):
         target_day = date.fromisoformat(record["date"])
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError("Generated metadata must contain a valid ISO date") from error
-    directory_date = directory.split("/", 2)[1][:10]
+    directory_parts = directory.split("/")
+    date_part = next(
+        (part for part in directory_parts if re.fullmatch(r"\d{4}-\d{2}-\d{2}-\d{2}-\d{2}", part)),
+        None,
+    )
+    directory_date = date_part[:10] if date_part else ""
     if directory_date != target_day.isoformat():
         raise ValueError("Generated destination date does not match its metadata")
     source_dir = input_dir
@@ -159,11 +176,12 @@ def update_index(readme_path, record):
     )
     if collection == "roadmap-lessons":
         content = _add_roadmap_folder_structure(content)
-    heading = (
-        "## Roadmap lessons"
-        if collection == "roadmap-lessons"
-        else "## AI and other examples"
-    )
+    heading = {
+        "roadmap-lessons": "## Roadmap lessons",
+        "ui-lessons": "## UI lessons",
+        "ai-lessons": "## AI lessons",
+        "architecture-lessons": "## Architecture lessons",
+    }.get(collection, "## AI and other examples")
     if heading not in content:
         lines = content.splitlines()
         folder_heading = "## Folder structure"
@@ -189,7 +207,13 @@ def update_index(readme_path, record):
 
 
 def _order_collection_sections(content):
-    desired = ["## Roadmap lessons", "## AI and other examples"]
+    desired = [
+        "## UI lessons",
+        "## AI lessons",
+        "## Architecture lessons",
+        "## Roadmap lessons",
+        "## AI and other examples",
+    ]
     lines = content.splitlines()
     headings = {
         heading: index
