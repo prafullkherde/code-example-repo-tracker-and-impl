@@ -32,6 +32,7 @@ ALLOWED_FILES_BY_LANGUAGE = {
         "source.json",
     },
 }
+TRACK_COLLECTIONS = {"ai-lessons", "architecture-lessons", "platform-lessons"}
 ALLOWED_FILES = ALLOWED_FILES_BY_LANGUAGE["Python"]
 DESTINATION_PATTERN = re.compile(
     r"(?:examples|ui-lessons|ai-lessons|architecture-lessons|roadmap-lessons)/"
@@ -78,6 +79,8 @@ def publish(input_dir, repository_dir):
         )
     if not directory.startswith(f"{collection}/"):
         raise ValueError("Generated destination does not match its collection")
+    if collection in TRACK_COLLECTIONS and language == "Python":
+        allowed_files = ALLOWED_FILES | {"case-study.md"}
     try:
         target_day = date.fromisoformat(record["date"])
     except (KeyError, TypeError, ValueError) as error:

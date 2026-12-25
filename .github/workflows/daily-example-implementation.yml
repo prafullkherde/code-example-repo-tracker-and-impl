@@ -1,10 +1,8 @@
 name: Step 2 - Generate Repository Examples
 
 on:
-  workflow_run:
-    workflows: ["Step 1 - Discover Repository Examples"]
-    types: [completed]
-    branches: [main]
+  schedule:
+    - cron: "30 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,7 +14,7 @@ concurrency:
 
 jobs:
   check:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

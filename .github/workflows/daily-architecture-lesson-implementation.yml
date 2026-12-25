@@ -1,0 +1,106 @@
+name: Step 6 - Generate Architecture Lessons
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: groq-lesson-generation
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Generate one architecture lesson
+        run: |
+          python repo-example-impl/catalog_lesson_example.py generate \
+            --collection architecture-lessons \
+            --syllabus repo-example-impl/architecture-code-impl/syllabus.json \
+            --state repo-example-impl/architecture-code-impl/tracker_state.json \
+            --output-dir generated-architecture-lesson
+        env:
+          GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: architecture-lesson
+          path: generated-architecture-lesson/
+          if-no-files-found: error
+          retention-days: 1
+
+  test:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: architecture-lesson
+          path: generated-architecture-lesson
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Test generated lesson without secrets
+        working-directory: generated-architecture-lesson
+        run: python -m unittest discover -s tests -v && python src/example.py
+
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: prafullkherde/code-examples
+          ref: main
+          path: code-examples
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: architecture-lesson
+          path: generated-architecture-lesson
+      - name: Initialize state
+        run: |
+          mkdir -p code-examples/architecture-lessons
+          test -f code-examples/architecture-lessons/tracker_state.json || \
+            printf '{\n  "schema_version": 1,\n  "used_topics": []\n}\n' > code-examples/architecture-lessons/tracker_state.json
+      - name: Record topic state
+        run: |
+          python repo-example-impl/catalog_lesson_example.py publish \
+            --collection architecture-lessons \
+            --syllabus repo-example-impl/architecture-code-impl/syllabus.json \
+            --state code-examples/architecture-lessons/tracker_state.json \
+            --input-dir generated-architecture-lesson
+      - name: Publish tested lesson
+        run: python repo-example-impl/publish_example.py --input-dir generated-architecture-lesson --repository-dir code-examples
+      - name: Create and merge destination PR
+        working-directory: code-examples
+        env:
+          GH_TOKEN: ${{ secrets.CODE_EXAMPLES_TOKEN }}
+        run: |
+          branch="architecture-lesson/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          title="docs(examples): add architecture lesson"
+          git config user.name "prafullkherde"
+          git config user.email "prafullkherde@users.noreply.github.com"
+          git switch -c "$branch"
+          git add README.md architecture-lessons
+          git commit -m "$title"
+          gh auth setup-git
+          url="$(gh pr create --repo prafullkherde/code-examples --base main --head "$branch" --title "$title" --body "Generated architecture lesson passed secret-free tests.")"
+          gh pr merge "$url" --repo prafullkherde/code-examples --squash --delete-branch

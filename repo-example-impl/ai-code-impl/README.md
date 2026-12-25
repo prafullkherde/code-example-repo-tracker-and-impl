@@ -9,9 +9,10 @@ experience.
 ## What is already in place
 
 The existing daily examples already demonstrate tool calling, vector search,
-MCP validation, and multi-source MCP clients. The tracker also has bounded
-Groq-backed generation, artifact validation, secret-free tests, pull-request
-publishing, concurrency control, and no-repeat state.
+MCP validation, and multi-source MCP clients. Step 5 now adds one catalog
+lesson per day with bounded Groq-backed generation, artifact validation,
+secret-free tests, pull-request publishing, concurrency control, and
+no-repeat state.
 
 ## What this catalog adds
 
@@ -33,7 +34,6 @@ problem and solution can be checked quickly from the generated lesson.
 These examples can demonstrate architecture and implementation literacy, but
 they must not claim customer production deployments, model quality guarantees,
 regulated-data compliance, or live cloud operations without separately
-verified evidence. Do not add a fourth independent Groq workflow: the existing
-Step 2, Step 3, and Step 4 jobs already share the `groq-lesson-generation`
-concurrency group. AI examples should use the existing bounded generation and
-PR-only publishing path, or be added manually through a reviewed PR.
+verified evidence. The AI workflow shares the
+`groq-lesson-generation` concurrency group with the other implementation
+tracks and uses the same bounded generation and PR-only publishing path.

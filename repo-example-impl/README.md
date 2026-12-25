@@ -45,9 +45,9 @@ you can compare the lesson with the original.
 
 ## What runs each day
 
-1. **Step 2 - Generate Repository Examples** starts automatically when
-   **Step 1 - Discover Repository Examples** completes successfully. It can also be started manually from
-   the Actions page; it has no separate schedule.
+1. **Step 2 - Generate Repository Examples** runs once daily at 09:00 IST
+   (03:30 UTC) from the latest successful discovery report. It can also be
+   started manually from the Actions page.
 2. A read-only preflight checks every selected source against the destination
    repository and chooses the first one not yet implemented. If none are fresh,
    it exits successfully with a warning listing completed sources or finder
@@ -165,7 +165,11 @@ separate job before providing the destination token to the publishing job.
 | `daily_example.py` | Validates Phase 1 data, generates the preflight-selected source, and writes the timestamped lesson |
 | `publish_example.py` | Validates artifact paths, refuses overwrites, copies approved files, and updates the destination index |
 | `test_daily_example.py` | Offline tests for handoff parsing, safe paths, output validation, and publishing |
-| `.github/workflows/daily-example-implementation.yml` | Step 2 workflow: triggered by successful Step 1 runs or manual dispatch; preflight → generate → secret-free test → cross-repository publish |
+| `.github/workflows/daily-example-implementation.yml` | Step 2 workflow: daily/manual preflight → generate → secret-free test → cross-repository publish |
+| `.github/workflows/daily-ai-lesson-implementation.yml` | Daily Step 5 AI syllabus generation and publication |
+| `.github/workflows/daily-architecture-lesson-implementation.yml` | Daily Step 6 architecture syllabus generation and publication |
+| `.github/workflows/daily-platform-lesson-implementation.yml` | Daily Step 7 Docker/Kubernetes syllabus generation and publication |
+| `catalog_lesson_example.py` | Shared safe generator for AI, architecture, and platform tracks |
 | `../reports/latest.json` | Versioned JSON contract produced by Phase 1 |
 | `prafullkherde/code-examples/ui-lessons/` | Dated UI lessons grouped by Angular, React, Next.js, or shared |
 | `prafullkherde/code-examples/ai-lessons/` | Dated AI application and operations lessons |
