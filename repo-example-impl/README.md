@@ -19,8 +19,18 @@ The Angular/React syllabus workflow is Step 4, a separate subproject at
 Angular internals, React rendering, TypeScript, micro-frontends, SSR/SSG,
 state, testing, build tooling, APIs, web standards, and cloud delivery. It
 uses a TypeScript/npm contract and publishes tested lessons under
-`examples/`; isolated lessons do not replace framework capstones or
+`ui-lessons/<track>/`; isolated lessons do not replace framework capstones or
 production deployment experience.
+
+The next tracks are intentionally separate:
+
+- [`ai-code-impl/`](ai-code-impl/TRACK.md) publishes AI application lessons to
+  `ai-lessons/`, including dedicated RAG and MCP coverage.
+- [`architecture-code-impl/`](architecture-code-impl/README.md) publishes
+  system and solution architecture lessons to `architecture-lessons/`.
+
+Each new lesson also carries a case study and an explicit status:
+`conceptual`, `runnable`, `production-inspired`, or `capstone`.
 
 The goal is to learn the underlying concept rather than copy a whole upstream
 project: each dated example explains its learning aim and fundamentals, walks
@@ -154,4 +164,6 @@ separate job before providing the destination token to the publishing job.
 | `test_daily_example.py` | Offline tests for handoff parsing, safe paths, output validation, and publishing |
 | `.github/workflows/daily-example-implementation.yml` | Step 2 workflow: triggered by successful Step 1 runs or manual dispatch; preflight → generate → secret-free test → cross-repository publish |
 | `../reports/latest.json` | Versioned JSON contract produced by Phase 1 |
-| `prafullkherde/code-examples/examples/` | Dated, independently authored lessons |
+| `prafullkherde/code-examples/ui-lessons/` | Dated UI lessons grouped by Angular, React, Next.js, or shared |
+| `prafullkherde/code-examples/ai-lessons/` | Dated AI application and operations lessons |
+| `prafullkherde/code-examples/architecture-lessons/` | Dated system and solution architecture lessons |

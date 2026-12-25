@@ -268,6 +268,12 @@ class UiPublishTests(unittest.TestCase):
                 target = incoming / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(content, encoding="utf-8")
+            (incoming / "case-study.md").write_text(
+                "# Case study\n\n## Problem\n\n## Context\n\n## Decision\n\n"
+                "## Implementation\n\n## Validation\n\n## Trade-offs\n\n"
+                "## Limitations\n",
+                encoding="utf-8",
+            )
             record = {
                 "schema_version": 1,
                 "language": "TypeScript",
@@ -297,8 +303,8 @@ class UiPublishTests(unittest.TestCase):
 
             saved = json.loads(state.read_text(encoding="utf-8"))
             self.assertEqual(saved["used_topics"], ["angular/signals"])
-            self.assertTrue(list((project / "examples").glob("2026-12-16-14-00-*/README.md")))
-            self.assertFalse((project / "ui-lessons").exists())
+            self.assertTrue(list((project / "ui-lessons/angular").glob("2026-12-16-14-00/*/README.md")))
+            self.assertTrue(list((project / "ui-lessons/angular").glob("2026-12-16-14-00/*/case-study.md")))
             index = (project / "README.md").read_text()
             self.assertIn("## UI lessons", index)
             self.assertLess(

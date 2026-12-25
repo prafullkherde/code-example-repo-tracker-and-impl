@@ -28,6 +28,7 @@ FILES = {
     "src/index.ts",
     "tests/index.test.ts",
 }
+PUBLISHED_FILES = FILES | {"case-study.md"}
 MODEL_FILES = {
     "README.md",
     "src/index.ts",
@@ -477,6 +478,33 @@ def load_validation_feedback(feedback_dir, limit=5):
     return json.dumps(evidence, ensure_ascii=True) if evidence else ""
 
 
+def build_case_study(topic, title):
+    outcome = topic.get("outcome", "Explore one focused UI engineering concept.")
+    return (
+        f"# Case study: {title}\n\n"
+        "## Problem\n\n"
+        f"UI teams need a small, observable way to understand {topic['title']} "
+        "before adopting the pattern in a larger application.\n\n"
+        "## Context\n\n"
+        f"This lesson uses a deterministic TypeScript model. Its intended outcome is: "
+        f"{outcome}\n\n"
+        "## Decision\n\n"
+        "Use a framework-free model with explicit inputs, outputs, and tests so the "
+        "concept can be inspected without browser, network, or provider state.\n\n"
+        "## Implementation\n\n"
+        "See the linked README code map, implementation source, and focused tests.\n\n"
+        "## Validation\n\n"
+        "The lesson is type-checked, tested, and smoke-run by the publishing workflow "
+        "before it is recorded as covered.\n\n"
+        "## Trade-offs\n\n"
+        "The small model improves determinism and reviewability, but omits framework "
+        "runtime behavior and browser integration.\n\n"
+        "## Limitations\n\n"
+        "This is a conceptual or production-inspired learning example, not evidence "
+        "of a production deployment or complete framework mastery.\n"
+    )
+
+
 def generate(output_dir, state_path, catalog_path, feedback_dir=None):
     api_key = os.environ.get("GROQ_API_KEY_FOR_CODE_EXAMPLES")
     if not api_key:
@@ -506,11 +534,16 @@ def generate(output_dir, state_path, catalog_path, feedback_dir=None):
         "topic_title": topic["title"],
         "collection": "ui-lessons",
         "directory": (
-            "examples/"
+            "ui-lessons/"
+            + _slug(topic["framework"])
+            + "/"
             + generated_at.strftime("%Y-%m-%d-%H-%M")
             + "/"
             + _slug(f"{topic['framework']}-{title}")
         ),
+        "track": _slug(topic["framework"]),
+        "status": "conceptual",
+        "case_study": "case-study.md",
     }
     output_dir = Path(output_dir)
     if output_dir.exists():
@@ -519,6 +552,10 @@ def generate(output_dir, state_path, catalog_path, feedback_dir=None):
         path = output_dir / relative_path
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content.rstrip() + "\n", encoding="utf-8")
+    (output_dir / "case-study.md").write_text(
+        build_case_study(topic, title),
+        encoding="utf-8",
+    )
     (output_dir / "source.json").write_text(
         json.dumps(record, indent=2, ensure_ascii=True) + "\n", encoding="utf-8"
     )
@@ -542,7 +579,7 @@ def publish(input_dir, project_dir, state_path, tracker_only=False):
         for path in input_dir.rglob("*")
         if path.is_file()
     }
-    expected = FILES | {"source.json"}
+    expected = PUBLISHED_FILES | {"source.json"}
     if actual != expected or any(path.is_symlink() for path in input_dir.rglob("*")):
         raise ValueError("Generated UI lesson contains unexpected files or symlinks")
     validate_generated_files({
@@ -552,9 +589,11 @@ def publish(input_dir, project_dir, state_path, tracker_only=False):
     generated_at = datetime.fromisoformat(record["generated_at"])
     topic_key = hashlib.sha256(topic["id"].encode("utf-8")).hexdigest()[:8]
     directory = (
-        "examples/"
+        "ui-lessons/"
+        + _slug(record["framework"])
+        + "/"
         + generated_at.astimezone(LOCAL_TIMEZONE).strftime("%Y-%m-%d-%H-%M")
-        + "-"
+        + "/"
         + _slug(f"{record['framework']}-{record['topic_title']}")
         + "-"
         + topic_key
@@ -564,7 +603,7 @@ def publish(input_dir, project_dir, state_path, tracker_only=False):
         if destination.exists():
             raise ValueError(f"Refusing to overwrite an existing UI lesson: {destination}")
         destination.mkdir(parents=True)
-        for path in FILES | {"source.json"}:
+        for path in PUBLISHED_FILES | {"source.json"}:
             target = destination / path
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(input_dir / path, target)
@@ -610,7 +649,13 @@ def publish(input_dir, project_dir, state_path, tracker_only=False):
 
 
 def _order_collection_sections(content):
-    desired = ["## UI lessons", "## Roadmap lessons", "## AI and other examples"]
+    desired = [
+        "## UI lessons",
+        "## AI lessons",
+        "## Architecture lessons",
+        "## Roadmap lessons",
+        "## AI and other examples",
+    ]
     lines = content.splitlines()
     headings = {
         heading: index

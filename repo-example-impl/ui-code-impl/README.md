@@ -61,10 +61,12 @@ shape as the roadmap workflow:
    report as workflow artifacts. The generator makes at most one corrective
    model request for structural or contract-shape validation; generated code
    is never executed while the API secret is available.
-7. On the default branch, publish the tested lesson to the `examples/` UI
-   lessons collection in `code-examples` and record the topic only
+7. On the default branch, publish the tested lesson to the
+   `ui-lessons/<track>/` collection in `code-examples` and record the topic only
    after testing. Manual runs publish by default; disable `publish` only for
    a test-only run.
+8. Add a generated `case-study.md` containing Problem, Context, Decision,
+   Implementation, Validation, Trade-offs, and Limitations.
 
 The generated package is intentionally constrained: lessons use pure
 TypeScript models plus Jest, so they can run reliably in Node without a

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "lessons": [
+    {
+      "id": "architecture/system-context",
+      "area": "architecture",
+      "title": "System context and C4 boundaries",
+      "outcome": "Describe actors, systems, containers, and ownership boundaries without hiding dependencies.",
+      "demo": "A deterministic context and container model with validated relationships."
+    },
+    {
+      "id": "architecture/bounded-contexts",
+      "area": "architecture",
+      "title": "Bounded contexts and ownership",
+      "outcome": "Separate domain ownership and integration contracts to reduce accidental coupling.",
+      "demo": "A context map that rejects ambiguous ownership and undeclared dependencies."
+    },
+    {
+      "id": "architecture/api-contracts",
+      "area": "architecture",
+      "title": "API contracts and compatibility",
+      "outcome": "Define request, response, error, and compatibility rules at a service boundary.",
+      "demo": "A contract validator with backward-compatible and breaking-change cases."
+    },
+    {
+      "id": "architecture/adrs",
+      "area": "architecture",
+      "title": "Architecture decision records",
+      "outcome": "Record context, options, decision, consequences, and follow-up evidence.",
+      "demo": "An ADR validator that detects missing decision evidence."
+    },
+    {
+      "id": "architecture/failure-modes",
+      "area": "reliability",
+      "title": "Failure modes and graceful degradation",
+      "outcome": "Model failure paths, timeouts, retries, fallbacks, and user-visible degradation.",
+      "demo": "A bounded failure policy evaluated against fixture scenarios."
+    },
+    {
+      "id": "architecture/observability",
+      "area": "operations",
+      "title": "Observability and correlation",
+      "outcome": "Connect logs, metrics, traces, correlation IDs, and evidence to an operational question.",
+      "demo": "A structured event aggregator that validates trace continuity."
+    },
+    {
+      "id": "architecture/security-boundaries",
+      "area": "security",
+      "title": "Security and trust boundaries",
+      "outcome": "Identify assets, trust boundaries, authentication, authorization, and data exposure.",
+      "demo": "A threat-boundary model that flags untrusted flows."
+    },
+    {
+      "id": "architecture/scalability",
+      "area": "architecture",
+      "title": "Scalability and capacity assumptions",
+      "outcome": "Make throughput, latency, load, and bottleneck assumptions explicit.",
+      "demo": "A fixture-based capacity model with an explainable bottleneck report."
+    },
+    {
+      "id": "architecture/migration",
+      "area": "modernization",
+      "title": "Migration and strangler strategies",
+      "outcome": "Sequence migration slices while preserving rollback and verification points.",
+      "demo": "A migration plan validator with dependency and rollback checks."
+    },
+    {
+      "id": "architecture/verification-matrices",
+      "area": "governance",
+      "title": "Verification matrices and acceptance evidence",
+      "outcome": "Map requirements to checks, artifacts, owners, and release decisions.",
+      "demo": "A matrix evaluator that reports uncovered requirements and failed gates."
+    }
+  ]
+}
