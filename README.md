@@ -7,9 +7,9 @@ This repository contains four learning-workflow subprojects:
    reactivity, state, testing, tooling, APIs, web standards, and delivery.
    The lessons are published through Step 4 in the `examples/` AI and other examples
    collection.
-2. **`repo-example-impl/roadmap-impl/`** independently selects unused Java or
+2. **`repo-example-impl/server-code-impl/`** independently selects unused Java or
    Python syllabus topics and relevant project references, then creates one
-   tested lesson per successful run. Roadmap lessons explicitly identify
+   tested lesson per successful run. Server-code lessons explicitly identify
    whether they cover Java or Python and are published under
    `roadmap-lessons/`.
 3. **`repo-finder/`** discovers and ranks small, focused code examples from
@@ -27,8 +27,8 @@ consumes `reports/latest.json` without scraping Markdown.
 See [`reports/README.md`](reports/README.md) for the contract and
 [`repo-example-impl/README.md`](repo-example-impl/README.md) for Phase 2,
 including the Groq model, secret requirements, tests, and publishing flow.
-See [`repo-example-impl/roadmap-impl/README.md`](repo-example-impl/roadmap-impl/README.md)
-for the independent roadmap workflow.
+See [`repo-example-impl/server-code-impl/README.md`](repo-example-impl/server-code-impl/README.md)
+for the independent server-code workflow.
 See [`repo-example-impl/ui-code-impl/README.md`](repo-example-impl/ui-code-impl/README.md)
 for the Angular/React syllabus, safety contract, and UI workflow.
 
@@ -64,7 +64,7 @@ successfully. To start the pipeline manually:
    already implemented, then generates and tests one lesson before publishing
    to `prafullkherde/code-examples`.
 3. To run the independent syllabus path, select **Actions → Step 3 - Generate
-   Roadmap Lessons → Run workflow**. It chooses one unused Java or Python
+   Server Code Lessons → Run workflow**. It chooses one unused Java or Python
    syllabus topic, tests the lesson, publishes it to
    `prafullkherde/code-examples/roadmap-lessons/`, and updates the no-repeat
    topic tracker here.
@@ -121,11 +121,11 @@ and saves finder state in `repo-finder/tracker_state.json`.
 | `.github/workflows/daily-example-repository-tracker.yml` | Scheduled/manual Step 1 repository-example discovery workflow |
 | `.github/workflows/daily-example-implementation.yml` | Step 2 workflow for generated repository examples |
 | `repo-example-impl/` | Report consumer, duplicate preflight, Groq-backed generator, publisher, and offline tests |
-| `.github/workflows/daily-roadmap-implementation.yml` | Independent daily/manual Step 3 workflow for generated Java/Python roadmap lessons |
-| `repo-example-impl/roadmap-impl/` | Live Java/Python syllabus and project selector, generated lessons, no-repeat tracker, and workflow tests |
+| `.github/workflows/daily-server-code-implementation.yml` | Independent daily/manual Step 3 workflow for generated Java/Python server code lessons |
+| `repo-example-impl/server-code-impl/` | Live Java/Python syllabus and project selector, generated lessons, no-repeat tracker, and workflow tests |
 | `repo-example-impl/ai-code-impl/` | AI literacy, architecture, safety, evaluation, and operations coverage catalog |
 | `.github/workflows/daily-ui-code-implementation.yml` | Daily/manual Step 4 workflow for tested Angular/React TypeScript lessons |
 | `repo-example-impl/ui-code-impl/` | Angular/React syllabus catalog, generator, validator, tests, and no-repeat tracker |
-| `prafullkherde/code-examples` | Separate destination repository for AI and other examples under `examples/` and Roadmap lessons under `roadmap-lessons/` |
+| `prafullkherde/code-examples` | Separate destination repository for AI and other examples under `examples/` and server-code lessons under `roadmap-lessons/` |
 
 Audit status and remediation history are recorded in [AUDIT.md](AUDIT.md).

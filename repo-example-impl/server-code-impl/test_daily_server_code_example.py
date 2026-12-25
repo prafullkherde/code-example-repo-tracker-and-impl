@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
-import daily_roadmap_example as roadmap
+import daily_server_code_example as roadmap
 
 
 def valid_python_files():
@@ -451,7 +451,7 @@ class GeneratedLessonTests(unittest.TestCase):
                 },
             }
             (incoming / "source.json").write_text(json.dumps(record), encoding="utf-8")
-            project = root / "roadmap-impl"
+            project = root / "server-code-impl"
             project.mkdir()
             state_path = project / "tracker_state.json"
             state_path.write_text(json.dumps({
@@ -488,7 +488,7 @@ class GeneratedLessonTests(unittest.TestCase):
                 "project": None,
             }
             (incoming / "source.json").write_text(json.dumps(record), encoding="utf-8")
-            project = root / "roadmap-impl"
+            project = root / "server-code-impl"
             project.mkdir()
             state_path = project / "tracker_state.json"
             state_path.write_text(json.dumps({
@@ -523,7 +523,7 @@ class GeneratedLessonTests(unittest.TestCase):
                 "project": None,
             }
             (incoming / "source.json").write_text(json.dumps(record), encoding="utf-8")
-            project = root / "roadmap-impl"
+            project = root / "server-code-impl"
             project.mkdir()
             state_path = project / "tracker_state.json"
             state_path.write_text(json.dumps({

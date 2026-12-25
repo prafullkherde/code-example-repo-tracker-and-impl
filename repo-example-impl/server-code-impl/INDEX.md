@@ -1,4 +1,4 @@
-# Roadmap implementation lessons
+# Server code implementation lessons
 
 One independently generated and tested lesson is added per successful run.
 
