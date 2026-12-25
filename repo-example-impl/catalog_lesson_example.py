@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 
 GROQ_API = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL = "openai/gpt-oss-120b"
+MAX_ERROR_BYTES = 8_192
 LOCAL_TIMEZONE = ZoneInfo("Asia/Kolkata")
 FORBIDDEN_IMPORTS = {
     "ctypes", "importlib", "multiprocessing", "os", "pathlib", "pickle",
@@ -54,7 +55,7 @@ def choose_topic(topics, state):
     raise RuntimeError("No unused syllabus topics remain")
 
 
-def request_groq(topic, collection):
+def request_groq(topic, collection, correction=""):
     api_key = os.environ.get("GROQ_API_KEY_FOR_CODE_EXAMPLES")
     if not api_key:
         raise RuntimeError("GROQ_API_KEY_FOR_CODE_EXAMPLES is required")
@@ -68,12 +69,18 @@ def request_groq(topic, collection):
             "The implementation must expose a focused public function and the tests must use unittest.",
             "The README must include Problem to solve, Mental model, Code map, Run, Validation, Trade-offs, and Limitations.",
             "The case study must include Problem, Context, Decision, Implementation, Validation, Trade-offs, and Limitations.",
+            "The README must include an H2 Video storyboard with H3 Scene 1, Scene 2, and Scene 3; every scene needs Narration, Visual, and Code moment.",
+            "The tests must import the implementation from src.example and define unittest.TestCase methods.",
         ],
     }
+    if correction:
+        prompt["requirements"].append(
+            f"Correct the previous validation failure exactly: {correction}"
+        )
     body = json.dumps({
         "model": GROQ_MODEL,
-        "temperature": 0.2,
         "response_format": {"type": "json_object"},
+        "reasoning_effort": "low",
         "messages": [
             {"role": "system", "content": "You create safe, runnable educational code."},
             {"role": "user", "content": json.dumps(prompt)},
@@ -86,6 +93,7 @@ def request_groq(topic, collection):
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
+            "User-Agent": "daily-code-example-implementation",
         },
         method="POST",
     )
@@ -95,7 +103,19 @@ def request_groq(topic, collection):
                 result = json.loads(response.read().decode("utf-8"))
             content = result["choices"][0]["message"]["content"]
             return json.loads(content)
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, KeyError, json.JSONDecodeError) as error:
+        except urllib.error.HTTPError as error:
+            detail = error.read(MAX_ERROR_BYTES).decode("utf-8", errors="replace")
+            if attempt == 2:
+                raise RuntimeError(
+                    f"Groq API returned HTTP {error.code}: {detail[:MAX_ERROR_BYTES]}"
+                ) from error
+            if error.code not in {429, 500, 502, 503, 504}:
+                raise RuntimeError(
+                    f"Groq API returned HTTP {error.code}: {detail[:MAX_ERROR_BYTES]}"
+                ) from error
+            retry_after = min(int(error.headers.get("Retry-After", "2")), 60)
+            time.sleep(retry_after)
+        except (urllib.error.URLError, TimeoutError, KeyError, json.JSONDecodeError) as error:
             if attempt == 2:
                 raise RuntimeError(f"Groq generation failed: {error}") from error
             retry_after = 2
@@ -130,6 +150,22 @@ def validate_generated(generated):
     validate_python(generated["tests"])
     if "import unittest" not in generated["tests"]:
         raise ValueError("Generated tests must use unittest")
+    if "from src.example import" not in generated["tests"]:
+        raise ValueError("Generated tests must import the implementation from src.example")
+    readme = generated["readme"].lower()
+    for section in (
+        "problem to solve", "mental model", "code map", "run",
+        "validation", "trade-offs", "limitations", "video storyboard",
+    ):
+        if section not in readme:
+            raise ValueError(f"Generated README is missing the '{section}' section")
+    for scene in ("scene 1", "scene 2", "scene 3"):
+        if scene not in readme:
+            raise ValueError("Generated README Video storyboard must contain 3 scenes")
+    case_study = generated["case_study"].lower()
+    for section in ("problem", "context", "decision", "implementation", "validation", "trade-offs", "limitations"):
+        if section not in case_study:
+            raise ValueError(f"Generated case study is missing the '{section}' section")
     for key in required:
         if not generated[key].strip():
             raise ValueError(f"Generated {key} is empty")
@@ -176,8 +212,16 @@ def generate(args):
     topics = load_topics(args.syllabus)
     state = load_state(args.state)
     topic = choose_topic(topics, state)
-    generated = request_groq(topic, args.collection)
-    validate_generated(generated)
+    correction = ""
+    for attempt in range(2):
+        generated = request_groq(topic, args.collection, correction)
+        try:
+            validate_generated(generated)
+            break
+        except ValueError as error:
+            if attempt == 1:
+                raise ValueError(f"Groq output failed validation after retry: {error}") from error
+            correction = str(error)
     write_lesson(args.output_dir, args.collection, topic, generated)
 
 
