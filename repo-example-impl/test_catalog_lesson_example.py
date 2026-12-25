@@ -19,7 +19,12 @@ def valid_lesson():
             "### Scene 2\nNarration Visual Code moment\n"
             "### Scene 3\nNarration Visual Code moment\n"
         ),
-        "implementation": "def solve(value):\n    return value\n",
+        "implementation": (
+            "def solve(value):\n"
+            "    return value\n\n"
+            "if __name__ == '__main__':\n"
+            "    print(solve(1))\n"
+        ),
         "tests": (
             "import unittest\n"
             "from src.example import solve\n\n"
