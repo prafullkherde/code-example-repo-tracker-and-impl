@@ -8,10 +8,10 @@ up to ten original, beginner-friendly Python lessons per finder run in
 [`prafullkherde/code-examples`](https://github.com/prafullkherde/code-examples).
 
 The independent Java/Python syllabus workflow is Step 3, a separate subproject at
-[`roadmap-impl/`](roadmap-impl/README.md). It reads current topics from
+[`server-code-impl/`](server-code-impl/README.md). It reads current topics from
 developer-roadmap and live project references from Project Based Learning and
 Build Your Own X, tracks completed topics/references, and publishes successful
-lessons within `roadmap-impl/lessons/`. It does not depend on Phase 1 or change
+lessons within `server-code-impl/lessons/`. It does not depend on Phase 1 or change
 the existing Step 2 workflow.
 
 The Angular/React syllabus workflow is Step 4, a separate subproject at
@@ -29,7 +29,7 @@ The next tracks are intentionally separate:
 - [`architecture-code-impl/`](architecture-code-impl/README.md) publishes
   system and solution architecture lessons to `architecture-lessons/`.
 - The roadmap track's curated catalog covers Java/Python service-layer
-  frameworks; [`roadmap-impl/PLATFORM_TRACK.md`](roadmap-impl/PLATFORM_TRACK.md)
+  frameworks; [`server-code-impl/PLATFORM_TRACK.md`](server-code-impl/PLATFORM_TRACK.md)
   defines the separate Docker/Kubernetes path and its capstone boundary.
 
 Each new lesson also carries a case study and an explicit status:

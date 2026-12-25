@@ -7,8 +7,8 @@
 - `repo-example-impl/` turns that report into original Python lessons for
   `prafullkherde/code-examples`. Its entry points are `check_existing.py`,
   `daily_example.py`, and `publish_example.py`.
-- `repo-example-impl/roadmap-impl/` independently generates Java or Python
-  syllabus lessons. `daily_roadmap_example.py` selects topics, validates
+- `repo-example-impl/server-code-impl/` independently generates Java or Python
+  syllabus lessons. `daily_server_code_example.py` selects topics, validates
   generated lessons, and updates the no-repeat tracker.
 - `.github/workflows/` contains the three workflow entry points. Step 2 starts
   after a successful Step 1 run; Step 3 is independent.
@@ -24,7 +24,7 @@ Run the matching test suite from its subproject:
 ```bash
 cd repo-finder && python -m unittest -v
 cd repo-example-impl && python -m unittest -v
-cd repo-example-impl/roadmap-impl && python -m unittest -v
+cd repo-example-impl/server-code-impl && python -m unittest -v
 ```
 
 Generated lesson code is untrusted: its tests run in a separate job without

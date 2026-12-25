@@ -1,6 +1,6 @@
 # Java, Python, service, and platform coverage
 
-The roadmap job already covers Java and Python fundamentals and has a curated
+The server-code job already covers Java and Python fundamentals and has a curated
 framework catalog for Spring Boot, Spring MVC, Spring Data, Maven, Gradle,
 NumPy, pandas, scikit-learn, FastAPI, Django, and pytest.
 

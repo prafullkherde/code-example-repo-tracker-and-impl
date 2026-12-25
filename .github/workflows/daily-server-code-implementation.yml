@@ -1,4 +1,4 @@
-name: Step 3 - Generate Roadmap Lessons
+name: Step 3 - Generate Server Code Lessons
 
 on:
   schedule:
@@ -49,27 +49,27 @@ jobs:
           state_path="code-examples/roadmap-lessons/tracker_state.json"
           mkdir -p "$(dirname "$state_path")"
           if [[ ! -f "$state_path" ]]; then
-            cp repo-example-impl/roadmap-impl/tracker_state.json "$state_path"
+            cp repo-example-impl/server-code-impl/tracker_state.json "$state_path"
           fi
 
-      - name: Test roadmap implementation scripts
-        working-directory: repo-example-impl/roadmap-impl
+      - name: Test server code implementation scripts
+        working-directory: repo-example-impl/server-code-impl
         run: python -m unittest -v
 
       - name: Generate one fresh lesson from live catalogs
         run: >-
-          python repo-example-impl/roadmap-impl/daily_roadmap_example.py
+          python repo-example-impl/server-code-impl/daily_server_code_example.py
           generate
-          --output-dir generated-roadmap-lesson
-          --state "$ROADMAP_STATE_PATH"
+          --output-dir generated-server-code-lesson
+          --state "$SERVER_CODE_STATE_PATH"
         env:
           GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
-          ROADMAP_STATE_PATH: ${{ github.ref == 'refs/heads/main' && 'code-examples/roadmap-lessons/tracker_state.json' || 'repo-example-impl/roadmap-impl/tracker_state.json' }}
+          SERVER_CODE_STATE_PATH: ${{ github.ref == 'refs/heads/main' && 'code-examples/roadmap-lessons/tracker_state.json' || 'repo-example-impl/server-code-impl/tracker_state.json' }}
 
       - uses: actions/upload-artifact@v7
         with:
-          name: roadmap-lesson
-          path: generated-roadmap-lesson/
+          name: server-code-lesson
+          path: generated-server-code-lesson/
           if-no-files-found: error
           retention-days: 1
 
@@ -82,8 +82,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: roadmap-lesson
-          path: generated-roadmap-lesson
+          name: server-code-lesson
+          path: generated-server-code-lesson
 
       - uses: actions/setup-python@v7
         with:
@@ -97,15 +97,15 @@ jobs:
       - name: Test generated lesson without secrets
         shell: bash
         run: |
-          language="$(python -c 'import json; print(json.load(open("generated-roadmap-lesson/source.json", encoding="utf-8"))["language"])')"
+          language="$(python -c 'import json; print(json.load(open("generated-server-code-lesson/source.json", encoding="utf-8"))["language"])')"
           if [[ "$language" == "Java" ]]; then
-            cd generated-roadmap-lesson
+            cd generated-server-code-lesson
             mkdir -p build
             javac -d build src/Main.java tests/ExampleTest.java
             java -cp build Main
             java -ea -cp build ExampleTest
           elif [[ "$language" == "Python" ]]; then
-            cd generated-roadmap-lesson
+            cd generated-server-code-lesson
             python -m unittest discover -s tests -v
             python src/example.py
           else
@@ -138,8 +138,8 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          name: roadmap-lesson
-          path: generated-roadmap-lesson
+          name: server-code-lesson
+          path: generated-server-code-lesson
 
       - name: Initialize no-repeat state in code-examples
         if: github.ref == 'refs/heads/main'
@@ -147,15 +147,15 @@ jobs:
           state_path="code-examples/roadmap-lessons/tracker_state.json"
           mkdir -p "$(dirname "$state_path")"
           if [[ ! -f "$state_path" ]]; then
-            cp repo-example-impl/roadmap-impl/tracker_state.json "$state_path"
+            cp repo-example-impl/server-code-impl/tracker_state.json "$state_path"
           fi
 
       - name: Advance no-repeat state in code-examples
         if: github.ref == 'refs/heads/main'
         run: >-
-          python repo-example-impl/roadmap-impl/daily_roadmap_example.py
+          python repo-example-impl/server-code-impl/daily_server_code_example.py
           publish
-          --input-dir generated-roadmap-lesson
+          --input-dir generated-server-code-lesson
           --project-dir code-examples
           --state code-examples/roadmap-lessons/tracker_state.json
           --tracker-only
@@ -164,7 +164,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: >-
           python repo-example-impl/publish_example.py
-          --input-dir generated-roadmap-lesson
+          --input-dir generated-server-code-lesson
           --repository-dir code-examples
 
       - name: Prepare lesson PR metadata
@@ -176,7 +176,7 @@ jobs:
           import os
           import re
 
-          with open("generated-roadmap-lesson/source.json", encoding="utf-8") as source_file:
+          with open("generated-server-code-lesson/source.json", encoding="utf-8") as source_file:
               record = json.load(source_file)
           directory = record["directory"]
           match = re.fullmatch(
@@ -184,13 +184,13 @@ jobs:
               directory,
           )
           if not match or match.group(1) != record["date"]:
-              raise ValueError("Generated Roadmap destination is invalid")
+              raise ValueError("Generated server-code destination is invalid")
           print(
-              "branch=roadmap-lesson/run-"
+              "branch=server-code-lesson/run-"
               f"{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
           )
           print(
-              f"title=docs(examples): add roadmap {match.group(2)} "
+              f"title=docs(examples): add server-code {match.group(2)} "
               f"lesson ({record['date']})"
           )
           PY
@@ -219,7 +219,7 @@ jobs:
             --base main \
             --head "$PR_BRANCH" \
             --title "$PR_TITLE" \
-            --body "This generated Roadmap lesson and updated no-repeat tracker passed the Step 3 workflow tests.")"
+            --body "This generated server-code lesson and updated no-repeat tracker passed the Step 3 workflow tests.")"
           echo "Created $pr_url" >> "$GITHUB_STEP_SUMMARY"
           gh pr merge "$pr_url" \
             --repo prafullkherde/code-examples \

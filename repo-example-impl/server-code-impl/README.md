@@ -1,18 +1,18 @@
-# Roadmap-based implementation
+# Server-code implementation
 
 This independent subproject uses the live Java and Python syllabus topics from
 [`nilbuild/developer-roadmap`](https://github.com/nilbuild/developer-roadmap),
 plus live project references from
 [`project-based-learning`](https://github.com/practical-tutorials/project-based-learning)
 and [`build-your-own-x`](https://github.com/codecrafters-io/build-your-own-x).
-Each successful run randomly picks one language and one not-yet-used roadmap
+Each successful run randomly picks one language and one not-yet-used syllabus
 topic. It pairs the topic with an unused project reference only when their
 titles share meaningful topic terms; otherwise, it creates a syllabus-focused
 lesson without claiming an unrelated project connection. The model retrieves
 the selected topic and, when relevant, project page, then creates a small
 original lesson rather than copying the upstream project.
 
-The independent **Step 3 - Generate Roadmap Lessons** Action supports manual
+The independent **Step 3 - Generate Server Code Lessons** Action supports manual
 dispatch and schedules randomized starts between 08:00–09:00 Asia/Kolkata
 Monday through Saturday mornings and 20:00–21:00 Monday through Friday
 evenings. GitHub may delay scheduled events; runs that start outside their
@@ -20,7 +20,7 @@ window are skipped. It does not depend on Repo Finder or the existing Step 2
 implementation workflow. Each successful run on `main` opens and merges a PR
 in `prafullkherde/code-examples` containing one tested lesson under
 `roadmap-lessons/YYYY-MM-DD-HH-MM/<language>-<lesson-concept>/`, updating that
-repository's Roadmap lessons index and its no-repeat state at
+repository's server-code lessons index and its no-repeat state at
 `roadmap-lessons/tracker_state.json`. The initial state is seeded from this
 repository's existing tracker history; generated runs do not commit to this
 repository. Folder timestamps use India Standard Time (IST, Asia/Kolkata).
@@ -86,7 +86,7 @@ on the default branch, pre-merge verification is available by adding the
 Run the offline selector and validation tests locally:
 
 ```bash
-cd repo-example-impl/roadmap-impl
+cd repo-example-impl/server-code-impl
 python -m unittest -v
 ```
 

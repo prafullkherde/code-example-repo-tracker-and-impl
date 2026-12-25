@@ -1,7 +1,7 @@
 # UI code implementation
 
 This is the UI-focused companion to
-[`roadmap-impl`](../roadmap-impl/README.md). The existing roadmap workflow
+[`server-code-impl`](../server-code-impl/README.md). The existing server-code workflow
 only generates Java and Python lessons, so it cannot cover Angular or React.
 This subproject tracks a dedicated Angular/React syllabus and produces one
 small, runnable TypeScript lesson per successful run.
@@ -48,7 +48,7 @@ cache invalidation.
 ## Workflow contract
 
 `daily_ui_example.py` follows the same generate → secret-free test → publish
-shape as the roadmap workflow:
+shape as the server-code workflow:
 
 1. Select the first unused safe syllabus topic.
 2. Ask the configured model for exactly one original TypeScript lesson.

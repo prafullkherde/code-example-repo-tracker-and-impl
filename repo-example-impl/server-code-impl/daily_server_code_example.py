@@ -852,7 +852,7 @@ def publish(input_dir, project_dir, state_path, tracker_only=False):
     if not tracker_only:
         index_path = project_dir / "INDEX.md"
         previous = index_path.read_text(encoding="utf-8") if index_path.exists() else (
-            "# Roadmap implementation lessons\n\n"
+            "# Server code implementation lessons\n\n"
             "One independently generated and tested lesson is added per successful run.\n\n"
             "## Lessons\n"
         )

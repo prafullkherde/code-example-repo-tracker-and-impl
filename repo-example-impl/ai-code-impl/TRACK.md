@@ -2,7 +2,7 @@
 
 This is the separate AI syllabus track. It publishes to
 `prafullkherde/code-examples/ai-lessons/` and keeps AI examples independent
-from UI and Java/Python roadmap lessons.
+from UI and Java/Python server code lessons.
 
 The existing catalog covers prompt/context engineering, LLM fundamentals,
 agentic workflows, RAG, tool calling and MCP, evaluation, guardrails,
