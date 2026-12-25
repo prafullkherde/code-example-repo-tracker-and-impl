@@ -619,7 +619,11 @@ def request_groq(
         system += (
             f"\nYour previous output failed validation: {validation_feedback[:500]}. "
             "Return a complete corrected JSON object, not a patch. Preserve every "
-            "required file and heading. If the failure mentions Video storyboard, "
+            "required file and heading. If the failure mentions a disallowed "
+            "import, remove it entirely; never use importlib, os, pathlib, sys, "
+            "subprocess, urllib, socket, or any dynamic-import, filesystem, "
+            "process, or network module. "
+            "If the failure mentions Video storyboard, "
             "the README must contain exactly an H2 'Video storyboard' followed by "
             "at least these three H3 headings: 'Scene 1', 'Scene 2', and 'Scene 3'. "
             "Each scene must explicitly include the labels 'Narration', 'Visual', "
