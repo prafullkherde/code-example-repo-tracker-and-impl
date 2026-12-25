@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "topics": [
+    {
+      "id": "platform/docker-images",
+      "area": "containers",
+      "title": "Docker images, layers, and reproducible builds",
+      "url": "https://docs.docker.com/get-started/docker-concepts/building-images/",
+      "status": "conceptual",
+      "capstone_required": true
+    },
+    {
+      "id": "platform/docker-compose",
+      "area": "containers",
+      "title": "Docker Compose service and network boundaries",
+      "url": "https://docs.docker.com/compose/",
+      "status": "conceptual",
+      "capstone_required": true
+    },
+    {
+      "id": "platform/container-security",
+      "area": "containers",
+      "title": "Container security, secrets, and least privilege",
+      "url": "https://docs.docker.com/engine/security/",
+      "status": "conceptual",
+      "capstone_required": true
+    },
+    {
+      "id": "platform/kubernetes-workloads",
+      "area": "kubernetes",
+      "title": "Kubernetes workloads, deployments, and services",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "status": "conceptual",
+      "capstone_required": true
+    },
+    {
+      "id": "platform/kubernetes-configuration",
+      "area": "kubernetes",
+      "title": "Kubernetes configuration, secrets, and health probes",
+      "url": "https://kubernetes.io/docs/concepts/configuration/",
+      "status": "conceptual",
+      "capstone_required": true
+    },
+    {
+      "id": "platform/kubernetes-ingress",
+      "area": "kubernetes",
+      "title": "Kubernetes ingress and traffic boundaries",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/ingress/",
+      "status": "conceptual",
+      "capstone_required": true
+    },
+    {
+      "id": "platform/kubernetes-observability",
+      "area": "kubernetes",
+      "title": "Kubernetes rollout, failure, and observability evidence",
+      "url": "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+      "status": "conceptual",
+      "capstone_required": true
+    }
+  ]
+}

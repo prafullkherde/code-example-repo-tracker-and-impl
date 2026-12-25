@@ -28,6 +28,9 @@ The next tracks are intentionally separate:
   `ai-lessons/`, including dedicated RAG and MCP coverage.
 - [`architecture-code-impl/`](architecture-code-impl/README.md) publishes
   system and solution architecture lessons to `architecture-lessons/`.
+- The roadmap track's curated catalog covers Java/Python service-layer
+  frameworks; [`roadmap-impl/PLATFORM_TRACK.md`](roadmap-impl/PLATFORM_TRACK.md)
+  defines the separate Docker/Kubernetes path and its capstone boundary.
 
 Each new lesson also carries a case study and an explicit status:
 `conceptual`, `runnable`, `production-inspired`, or `capstone`.
