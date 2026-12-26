@@ -103,5 +103,6 @@ jobs:
           git add README.md architecture-lessons
           git commit -m "$title"
           gh auth setup-git
+          git push --set-upstream origin "$branch"
           url="$(gh pr create --repo prafullkherde/code-examples --base main --head "$branch" --title "$title" --body "Generated architecture lesson passed secret-free tests.")"
           gh pr merge "$url" --repo prafullkherde/code-examples --squash --delete-branch

@@ -162,7 +162,16 @@ def validate_generated(generated):
     validate_python(generated["tests"])
     if "import unittest" not in generated["tests"]:
         raise ValueError("Generated tests must use unittest")
-    if "from src.example import" not in generated["tests"]:
+    try:
+        test_tree = ast.parse(generated["tests"])
+    except SyntaxError:
+        # validate_python already reports the syntax error with its contract message.
+        test_tree = None
+    imports_implementation = any(
+        isinstance(node, ast.ImportFrom) and node.module == "src.example"
+        for node in ast.walk(test_tree)
+    ) if test_tree else False
+    if not imports_implementation:
         raise ValueError("Generated tests must import the implementation from src.example")
     if "__name__" not in generated["implementation"] or "__main__" not in generated["implementation"]:
         raise ValueError("Generated implementation must include a __main__ demonstration")
