@@ -47,6 +47,9 @@ PACKAGE_JSON = {
         "test": "jest --runInBand",
     },
     "jest": JEST_CONFIG,
+    "dependencies": {
+        "rxjs": "7.8.2",
+    },
     "devDependencies": {
         "@types/jest": "29.5.14",
         "jest": "29.7.0",

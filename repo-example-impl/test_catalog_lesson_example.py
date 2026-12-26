@@ -55,3 +55,16 @@ class CatalogLessonValidationTests(unittest.TestCase):
         lesson["readme"] = lesson["readme"].replace("### Scene 3", "### Scene")
         with self.assertRaisesRegex(ValueError, "3 scenes"):
             catalog.validate_generated(lesson)
+
+    def test_accepts_parenthesized_implementation_import(self):
+        lesson = valid_lesson()
+        lesson["tests"] = (
+            "import unittest\n"
+            "from src.example import (\n"
+            "    solve,\n"
+            ")\n\n"
+            "class SolveTests(unittest.TestCase):\n"
+            "    def test_value(self):\n"
+            "        self.assertEqual(solve(1), 1)\n"
+        )
+        catalog.validate_generated(lesson)
