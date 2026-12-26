@@ -5,6 +5,9 @@ import ast
 import json
 import os
 import re
+import subprocess
+import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -198,6 +201,37 @@ def validate_generated(generated):
             raise ValueError(f"Generated {key} is empty")
 
 
+def validate_runnable(generated):
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        (root / "src").mkdir()
+        (root / "tests").mkdir()
+        (root / "src/example.py").write_text(generated["implementation"], encoding="utf-8")
+        (root / "tests/__init__.py").write_text("", encoding="utf-8")
+        (root / "tests/test_example.py").write_text(generated["tests"], encoding="utf-8")
+        commands = (
+            ([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"], root),
+            ([sys.executable, "src/example.py"], root),
+        )
+        for command, cwd in commands:
+            try:
+                result = subprocess.run(
+                    command,
+                    cwd=cwd,
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                    check=False,
+                )
+            except subprocess.TimeoutExpired as error:
+                raise ValueError(f"Generated lesson timed out running {' '.join(command)}") from error
+            if result.returncode:
+                output = (result.stdout + "\n" + result.stderr).strip()
+                raise ValueError(
+                    f"Generated lesson failed {' '.join(command)}: {output[-2000:]}"
+                )
+
+
 def slug(value):
     value = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
     return value[:80].rstrip("-") or "lesson"
@@ -244,6 +278,7 @@ def generate(args):
         generated = request_groq(topic, args.collection, correction)
         try:
             validate_generated(generated)
+            validate_runnable(generated)
             break
         except ValueError as error:
             if attempt == 1:

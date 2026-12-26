@@ -35,7 +35,7 @@ ALLOWED_FILES_BY_LANGUAGE = {
 TRACK_COLLECTIONS = {"ai-lessons", "architecture-lessons", "platform-lessons"}
 ALLOWED_FILES = ALLOWED_FILES_BY_LANGUAGE["Python"]
 DESTINATION_PATTERN = re.compile(
-    r"(?:examples|ui-lessons|ai-lessons|architecture-lessons|roadmap-lessons)/"
+    r"(?:examples|ui-lessons|ai-lessons|architecture-lessons|platform-lessons|roadmap-lessons)/"
     r"(?:[a-z0-9]+/)?"
     r"\d{4}-\d{2}-\d{2}-(?:[01]\d|2[0-3])-[0-5]\d/"
     r"[a-z0-9]+(?:-[a-z0-9]+)*"
@@ -69,6 +69,7 @@ def publish(input_dir, repository_dir):
         "ui-lessons",
         "ai-lessons",
         "architecture-lessons",
+        "platform-lessons",
         "roadmap-lessons",
     }:
         raise ValueError("Generated source metadata has an unsupported collection")
@@ -184,6 +185,7 @@ def update_index(readme_path, record):
         "ui-lessons": "## UI lessons",
         "ai-lessons": "## AI lessons",
         "architecture-lessons": "## Architecture lessons",
+        "platform-lessons": "## Platform lessons",
     }.get(collection, "## AI and other examples")
     if heading not in content:
         lines = content.splitlines()
@@ -214,6 +216,7 @@ def _order_collection_sections(content):
         "## UI lessons",
         "## AI lessons",
         "## Architecture lessons",
+        "## Platform lessons",
         "## Roadmap lessons",
         "## AI and other examples",
     ]

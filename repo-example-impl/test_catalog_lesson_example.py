@@ -68,3 +68,9 @@ class CatalogLessonValidationTests(unittest.TestCase):
             "        self.assertEqual(solve(1), 1)\n"
         )
         catalog.validate_generated(lesson)
+
+    def test_rejects_non_runnable_lesson(self):
+        lesson = valid_lesson()
+        lesson["tests"] = lesson["tests"].replace("solve(1), 1", "solve(1), 2")
+        with self.assertRaisesRegex(ValueError, "failed"):
+            catalog.validate_runnable(lesson)
