@@ -1,25 +1,25 @@
 {
-  "generated_at": "2026-12-20T08:39:25.997678Z",
+  "generated_at": "2026-12-26T07:34:04.015559Z",
   "implementation_queue": [],
   "learning_levels": [
     {
       "diagnostics": {
         "already_selected_examples": 0,
-        "example_folders_missing_readme": 3198,
-        "example_folders_with_large_source_files": 218,
+        "example_folders_missing_readme": 3199,
+        "example_folders_with_large_source_files": 287,
         "example_folders_with_short_readme": 0,
-        "example_folders_with_too_many_files": 116,
+        "example_folders_with_too_many_files": 119,
         "inspected": 80,
         "inspection_errors": [],
         "not_recently_pushed": 0,
         "query_errors": [],
         "run_limit_reached": 0,
-        "search_results": 298,
-        "unique_repositories": 296,
+        "search_results": 299,
+        "unique_repositories": 297,
         "without_documented_examples": 56,
-        "without_level_relevance": 22,
+        "without_level_relevance": 21,
         "without_license": 6,
-        "without_source_overview": 4
+        "without_source_overview": 5
       },
       "goal": "Study one small implementation of a foundational concept, such as arrays, functions, loops, parsing, recursion, or variables.",
       "name": "L1 - Foundational programming concepts",
@@ -29,7 +29,7 @@
     {
       "diagnostics": {
         "already_selected_examples": 1,
-        "example_folders_missing_readme": 238,
+        "example_folders_missing_readme": 239,
         "example_folders_with_large_source_files": 55,
         "example_folders_with_short_readme": 37,
         "example_folders_with_too_many_files": 35,
@@ -54,20 +54,20 @@
     },
     {
       "diagnostics": {
-        "already_selected_examples": 4,
-        "example_folders_missing_readme": 578,
-        "example_folders_with_large_source_files": 179,
+        "already_selected_examples": 3,
+        "example_folders_missing_readme": 559,
+        "example_folders_with_large_source_files": 160,
         "example_folders_with_short_readme": 0,
-        "example_folders_with_too_many_files": 39,
+        "example_folders_with_too_many_files": 37,
         "inspected": 80,
         "inspection_errors": [],
         "not_recently_pushed": 0,
         "query_errors": [],
         "run_limit_reached": 0,
         "search_results": 350,
-        "unique_repositories": 295,
-        "without_documented_examples": 39,
-        "without_level_relevance": 35,
+        "unique_repositories": 299,
+        "without_documented_examples": 41,
+        "without_level_relevance": 34,
         "without_license": 0,
         "without_source_overview": 6
       },
@@ -78,11 +78,11 @@
     },
     {
       "diagnostics": {
-        "already_selected_examples": 9,
-        "example_folders_missing_readme": 603,
-        "example_folders_with_large_source_files": 98,
+        "already_selected_examples": 8,
+        "example_folders_missing_readme": 600,
+        "example_folders_with_large_source_files": 88,
         "example_folders_with_short_readme": 0,
-        "example_folders_with_too_many_files": 31,
+        "example_folders_with_too_many_files": 33,
         "inspected": 80,
         "inspection_errors": [
           "sickn33/agentic-awesome-skills: GitHub truncated the repository tree; skipped for safety"
@@ -91,8 +91,8 @@
         "query_errors": [],
         "run_limit_reached": 1,
         "search_results": 300,
-        "unique_repositories": 234,
-        "without_documented_examples": 35,
+        "unique_repositories": 237,
+        "without_documented_examples": 36,
         "without_level_relevance": 32,
         "without_license": 1,
         "without_source_overview": 6
