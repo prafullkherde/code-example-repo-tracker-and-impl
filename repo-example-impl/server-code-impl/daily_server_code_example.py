@@ -405,7 +405,9 @@ def build_prompt(candidate, topic, tutorial):
         "dependencies, network "
         "access, file access, subprocesses, "
         "credentials, or hidden setup. Include deterministic tests that test "
-        "the implementation. The README must contain sections titled Problem "
+        "the implementation. Each Python file must import every name it uses; "
+        "test imports are independent of implementation imports. "
+        "The README must contain sections titled Problem "
         "to solve, Learning aim, Fundamentals, Mental model, How the code works, "
         "Code map, Evidence and sources, Video storyboard, Requirements, "
         "Run the example, Run the tests, Expected result, "
@@ -425,7 +427,9 @@ def build_prompt(candidate, topic, tutorial):
             " Use Python 3.12 and only the standard library. Return exactly "
             "README.md, src/example.py, tests/__init__.py, and "
             "tests/test_example.py. Tests must use unittest and import "
-            "src.example. The run command is python src/example.py and the "
+            "src.example. Do not import these modules: "
+            + ", ".join(sorted(PYTHON_FORBIDDEN_IMPORTS))
+            + ". The run command is python src/example.py and the "
             "test command is python -m unittest discover -s tests -v."
         )
     else:

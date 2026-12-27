@@ -317,6 +317,9 @@ class GeneratedLessonTests(unittest.TestCase):
             "",
         )
         self.assertIn("do not invent one", system)
+        self.assertIn("glob", system)
+        self.assertIn("text diagram", system)
+        self.assertIn("test imports are independent", system)
         self.assertIsNone(json.loads(user)["related_project_catalog_reference"])
 
     @mock.patch.object(roadmap.time, "sleep")

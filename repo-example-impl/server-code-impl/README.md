@@ -58,7 +58,9 @@ Generated code is treated as untrusted. Python lessons may use standard-library
 modules, but modules that expose operating-system, filesystem, network,
 process, or interpreter-level capabilities are blocked; `sys` is deliberately
 on that denylist because generated beginner examples do not need interpreter
-or process access. Do not remove the restriction just to make a generated
+or process access. The generation prompt lists the blocked modules, including
+`glob`, and explicitly requires the mental-model text diagram. Do not remove
+the restriction just to make a generated
 lesson pass; first check whether the import is necessary and safe.
 
 A failed generated lesson is not committed or published. The recommended
