@@ -75,13 +75,14 @@ def request_groq(topic, collection, correction=""):
             "Each Python file must import every standard-library name it uses; imports in the implementation are not available in the tests.",
             "The tests and implementation must agree on valid and invalid inputs and expected results.",
             f"Do not import any of these modules: {', '.join(sorted(FORBIDDEN_IMPORTS))}.",
+            "Keep the lesson small so all four complete string values fit in one valid JSON object; do not put extra brackets after a string.",
         ],
     }
     if correction:
         prompt["requirements"].append(
             f"Correct the previous validation failure exactly: {correction}"
         )
-    body = json.dumps({
+    payload = {
         "model": GROQ_MODEL,
         "response_format": {"type": "json_object"},
         "reasoning_effort": "low",
@@ -90,18 +91,18 @@ def request_groq(topic, collection, correction=""):
             {"role": "user", "content": json.dumps(prompt)},
         ],
         "max_completion_tokens": MAX_COMPLETION_TOKENS,
-    }).encode()
-    request = urllib.request.Request(
-        GROQ_API,
-        data=body,
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-            "User-Agent": "daily-code-example-implementation",
-        },
-        method="POST",
-    )
+    }
     for attempt in range(3):
+        request = urllib.request.Request(
+            GROQ_API,
+            data=json.dumps(payload).encode(),
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "User-Agent": "daily-code-example-implementation",
+            },
+            method="POST",
+        )
         try:
             with urllib.request.urlopen(request, timeout=90) as response:
                 result = json.loads(response.read().decode("utf-8"))
@@ -115,8 +116,15 @@ def request_groq(topic, collection, correction=""):
             except (json.JSONDecodeError, AttributeError):
                 error_code = None
             if error_code == "json_validate_failed" and attempt < 2:
+                prompt["requirements"].append(
+                    "The previous response was invalid JSON. Return a compact JSON object "
+                    "with exactly four string values; escape newlines and quotes inside strings."
+                )
+                payload["messages"][1]["content"] = json.dumps(prompt)
                 time.sleep(2)
                 continue
+            if error_code == "json_validate_failed":
+                raise RuntimeError("Groq could not produce valid JSON after retries") from error
             if attempt == 2:
                 raise RuntimeError(
                     f"Groq API returned HTTP {error.code}: {detail[:MAX_ERROR_BYTES]}"

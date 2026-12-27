@@ -1,5 +1,7 @@
+import io
 import json
 import unittest
+import urllib.error
 from types import SimpleNamespace
 from unittest import mock
 
@@ -74,6 +76,25 @@ class CatalogLessonValidationTests(unittest.TestCase):
 
 
 class CatalogGenerationTests(unittest.TestCase):
+    def test_json_validation_failure_retries_with_format_feedback(self):
+        invalid = urllib.error.HTTPError(
+            catalog.GROQ_API, 400, "Bad Request", {},
+            io.BytesIO(b'{"error":{"code":"json_validate_failed"}}'),
+        )
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({
+            "choices": [{"message": {"content": json.dumps(valid_lesson())}}],
+        }).encode()
+        with (
+            mock.patch.dict(catalog.os.environ, {"GROQ_API_KEY_FOR_CODE_EXAMPLES": "test-key"}),
+            mock.patch.object(catalog.time, "sleep"),
+            mock.patch.object(catalog.urllib.request, "urlopen", side_effect=[invalid, response]) as urlopen,
+        ):
+            catalog.request_groq({"id": "topic"}, "architecture-lessons")
+        body = json.loads(urlopen.call_args_list[1].args[0].data)
+        prompt = json.loads(body["messages"][1]["content"])
+        self.assertIn("previous response was invalid JSON", prompt["requirements"][-1])
+
     def test_prompt_includes_import_policy_and_independent_test_imports(self):
         response = mock.MagicMock()
         response.__enter__.return_value.read.return_value = json.dumps({
