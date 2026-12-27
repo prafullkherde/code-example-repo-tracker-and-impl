@@ -417,8 +417,9 @@ def build_prompt(candidate, topic, tutorial):
         "a short text diagram using input -> concept -> result. Code map must "
         "link to the implementation and tests. Evidence and sources must list "
         "the supplied roadmap/project URLs and explain which problem or solution "
-        "claim each supports. Video storyboard must contain 3-5 short scenes, "
-        "each with narration, visual/text prompt, and code moment. Use safe, benign examples only; "
+        "claim each supports. Video storyboard must contain at least three "
+        "H3 headings '### Scene 1', '### Scene 2', and '### Scene 3', "
+        "each with Narration, Visual, and Code moment. Use safe, benign examples only; "
         "do not create security tools, credential attacks, exploitation, "
         "malware, bypasses, or offensive network techniques."
     )
@@ -621,7 +622,7 @@ def request_groq(
     system, user = build_prompt(candidate, topic, tutorial)
     if validation_feedback:
         system += (
-            f"\nYour previous output failed validation: {validation_feedback[:500]}. "
+            f"\nPrevious outputs failed validation: {validation_feedback[-1000:]}. "
             "Return a complete corrected JSON object, not a patch. Preserve every "
             "required file and heading. If the failure mentions a disallowed "
             "import, remove it entirely; never use importlib, os, pathlib, sys, "
@@ -693,16 +694,17 @@ def request_groq(
         generated = json.loads(content)
         return validate_generated_files(language, generated)
     except (KeyError, IndexError, TypeError, json.JSONDecodeError, ValueError) as error:
-        if output_retry:
-            raise ValueError(f"Groq output failed validation after retry: {error}") from error
+        if output_retry >= 2:
+            raise ValueError(f"Groq output failed validation after retries: {error}") from error
+        feedback = "\n".join(filter(None, (validation_feedback, str(error))))
         return request_groq(
             language,
             candidate,
             topic,
             tutorial,
             api_key,
-            output_retry=1,
-            validation_feedback=str(error),
+            output_retry=output_retry + 1,
+            validation_feedback=feedback,
         )
 
 
