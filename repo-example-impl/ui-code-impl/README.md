@@ -63,7 +63,9 @@ shape as the server-code workflow:
    is never executed while the API secret is available.
 7. On the default branch, publish the tested lesson to the
    `ui-lessons/<track>/` collection in `code-examples` and record the topic only
-   after testing. Manual runs publish by default; disable `publish` only for
+   after testing. The destination PR must stage the full generated lesson along
+   with its index and tracker update, or publication fails. Manual runs publish
+   by default; disable `publish` only for
    a test-only run.
 8. Add a generated `case-study.md` containing Problem, Context, Decision,
    Implementation, Validation, Trade-offs, and Limitations.
