@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T07:34:04.015559Z",
+  "generated_at": "2026-12-27T09:18:15.412250Z",
   "implementation_queue": [],
   "learning_levels": [
     {
@@ -55,10 +55,10 @@
     {
       "diagnostics": {
         "already_selected_examples": 3,
-        "example_folders_missing_readme": 559,
-        "example_folders_with_large_source_files": 160,
+        "example_folders_missing_readme": 564,
+        "example_folders_with_large_source_files": 162,
         "example_folders_with_short_readme": 0,
-        "example_folders_with_too_many_files": 37,
+        "example_folders_with_too_many_files": 39,
         "inspected": 80,
         "inspection_errors": [],
         "not_recently_pushed": 0,
@@ -79,7 +79,7 @@
     {
       "diagnostics": {
         "already_selected_examples": 8,
-        "example_folders_missing_readme": 600,
+        "example_folders_missing_readme": 602,
         "example_folders_with_large_source_files": 88,
         "example_folders_with_short_readme": 0,
         "example_folders_with_too_many_files": 33,
@@ -95,7 +95,7 @@
         "without_documented_examples": 36,
         "without_level_relevance": 32,
         "without_license": 1,
-        "without_source_overview": 6
+        "without_source_overview": 7
       },
       "goal": "Choose one compact RAG, MCP, memory, or agent-tool example rather than studying a full agent platform.",
       "name": "L4 - Retrieval and agent patterns",
