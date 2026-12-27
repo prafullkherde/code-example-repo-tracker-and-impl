@@ -568,7 +568,20 @@ jobs:
           git config user.name "prafullkherde"
           git config user.email "prafullkherde@users.noreply.github.com"
           git switch -c "$branch"
-          git add README.md examples validation
+          git add README.md examples validation ui-lessons
+          mapfile -t lesson_sources < <(git diff --cached --name-only --diff-filter=A -- ui-lessons/ | grep '/source.json$')
+          if [[ "${#lesson_sources[@]}" -ne 1 ]]; then
+            echo "Expected exactly one newly staged UI lesson." >&2
+            exit 1
+          fi
+          lesson_dir="${lesson_sources[0]%/source.json}"
+          while IFS= read -r -d '' file; do
+            relative="${file#../generated-ui-lesson/}"
+            if ! git show ":$lesson_dir/$relative" | cmp -s - "$file"; then
+              echo "Missing or mismatched staged UI lesson file: $relative" >&2
+              exit 1
+            fi
+          done < <(find ../generated-ui-lesson -type f -print0)
           git commit -m "docs(ui): add ${topic_id} lesson and validation evidence"
           gh auth setup-git
           git push --set-upstream origin "$branch"

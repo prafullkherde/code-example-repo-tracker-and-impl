@@ -1,11 +1,54 @@
 import json
+import subprocess
 import tempfile
+import textwrap
 import unittest
 import urllib.error
 from unittest import mock
 from pathlib import Path
 
 import daily_ui_example as ui
+
+
+class UiWorkflowPublicationTests(unittest.TestCase):
+    def test_staged_lesson_must_match_generated_artifact(self):
+        workflow = (
+            Path(__file__).resolve().parents[2]
+            / ".github/workflows/daily-ui-code-implementation.yml"
+        ).read_text(encoding="utf-8")
+        start = workflow.index("          git add README.md examples validation ui-lessons\n")
+        end = workflow.index('          git commit -m "docs(ui):', start)
+        stage_and_check = textwrap.dedent(workflow[start:end])
+        check = stage_and_check[stage_and_check.index("mapfile -t lesson_sources"):]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            generated = root / "generated-ui-lesson"
+            lesson = root / "code-examples/ui-lessons/angular/lesson"
+            generated.mkdir()
+            lesson.mkdir(parents=True)
+            for name in ("source.json", "example.ts"):
+                (generated / name).write_text(name, encoding="utf-8")
+                (lesson / name).write_text(name, encoding="utf-8")
+            repo = root / "code-examples"
+            (repo / "README.md").write_text("index\n", encoding="utf-8")
+            (repo / "examples").mkdir()
+            (repo / "validation").mkdir()
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            result = subprocess.run(
+                ["bash", "-eo", "pipefail", "-c", stage_and_check],
+                cwd=repo, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            subprocess.run(
+                ["git", "rm", "--cached", "-q", "ui-lessons/angular/lesson/example.ts"],
+                cwd=repo, check=True,
+            )
+            result = subprocess.run(
+                ["bash", "-eo", "pipefail", "-c", check],
+                cwd=repo, capture_output=True, text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Missing or mismatched", result.stderr)
 
 
 def valid_files():
