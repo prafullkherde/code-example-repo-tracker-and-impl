@@ -13,50 +13,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  generate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - name: Generate one AI lesson
-        run: |
-          python repo-example-impl/catalog_lesson_example.py generate \
-            --collection ai-lessons \
-            --syllabus repo-example-impl/ai-code-impl/syllabus.json \
-            --state repo-example-impl/ai-code-impl/tracker_state.json \
-            --output-dir generated-ai-lesson
-        env:
-          GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ai-lesson
-          path: generated-ai-lesson/
-          if-no-files-found: error
-          retention-days: 1
-
-  test:
-    needs: generate
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: ai-lesson
-          path: generated-ai-lesson
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - name: Test generated lesson without secrets
-        working-directory: generated-ai-lesson
-        run: python -m unittest discover -s tests -v && python src/example.py
+  lesson:
+    uses: ./.github/workflows/catalog-lesson-validation.yml
+    with:
+      collection: ai-lessons
+      syllabus: repo-example-impl/ai-code-impl/syllabus.json
+      seed_state: repo-example-impl/ai-code-impl/tracker_state.json
+    secrets:
+      GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
 
   publish:
-    needs: test
+    needs: lesson
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -74,13 +41,13 @@ jobs:
           python-version: "3.12"
       - uses: actions/download-artifact@v8
         with:
-          name: ai-lesson
+          name: ${{ needs.lesson.outputs.artifact }}
           path: generated-ai-lesson
       - name: Initialize state
         run: |
           mkdir -p code-examples/ai-lessons
           test -f code-examples/ai-lessons/tracker_state.json || \
-            printf '{\n  "schema_version": 1,\n  "used_topics": []\n}\n' > code-examples/ai-lessons/tracker_state.json
+            cp repo-example-impl/ai-code-impl/tracker_state.json code-examples/ai-lessons/tracker_state.json
       - name: Record topic state
         run: |
           python repo-example-impl/catalog_lesson_example.py publish \

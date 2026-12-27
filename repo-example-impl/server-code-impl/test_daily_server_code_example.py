@@ -317,6 +317,9 @@ class GeneratedLessonTests(unittest.TestCase):
             "",
         )
         self.assertIn("do not invent one", system)
+        self.assertIn("glob", system)
+        self.assertIn("text diagram", system)
+        self.assertIn("test imports are independent", system)
         self.assertIsNone(json.loads(user)["related_project_catalog_reference"])
 
     @mock.patch.object(roadmap.time, "sleep")
@@ -428,6 +431,35 @@ class GeneratedLessonTests(unittest.TestCase):
             "descriptive H1 title",
             corrected_request["messages"][0]["content"],
         )
+
+    @mock.patch.object(roadmap.urllib.request, "urlopen")
+    def test_groq_retains_multiple_validation_failures_for_correction(self, urlopen):
+        first = valid_python_files()
+        first["README.md"] = first["README.md"].replace("### Scene 3", "### Last scene")
+        second = valid_python_files()
+        del second["tests/__init__.py"]
+        responses = []
+        for files in (first, second, valid_python_files()):
+            response = mock.MagicMock()
+            response.__enter__.return_value.read.return_value = json.dumps({
+                "choices": [{"message": {"content": json.dumps(files)}}],
+            }).encode("utf-8")
+            responses.append(response)
+        urlopen.side_effect = responses
+        candidate = {
+            "language": "Python",
+            "topic": {"url": "https://example.test/topic"},
+            "project": None,
+        }
+        roadmap.request_groq(
+            "Python", candidate, {"title": "Arrays", "description": "A syllabus"},
+            "", "test-key",
+        )
+        self.assertEqual(urlopen.call_count, 3)
+        request = json.loads(urlopen.call_args_list[2].args[0].data)
+        prompt = request["messages"][0]["content"]
+        self.assertIn("Video storyboard", prompt)
+        self.assertIn("exactly the Python files", prompt)
 
     def test_publish_records_topic_and_project_only_after_test_job_calls_it(self):
         with tempfile.TemporaryDirectory() as temporary:

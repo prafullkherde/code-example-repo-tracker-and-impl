@@ -21,3 +21,9 @@ jobs:
           python-version: "3.12"
       - name: Run repository Python tests
         run: PYTHONPATH=repo-example-impl python -m unittest discover -s repo-example-impl -p 'test_*.py' -v
+      - name: Run server lesson tests
+        working-directory: repo-example-impl/server-code-impl
+        run: python -m unittest -v
+      - name: Run UI lesson tests
+        working-directory: repo-example-impl/ui-code-impl
+        run: python -m unittest -v

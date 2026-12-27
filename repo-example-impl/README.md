@@ -35,6 +35,15 @@ The next tracks are intentionally separate:
 Each new lesson also carries a case study and an explicit status:
 `conceptual`, `runnable`, `production-inspired`, or `capstone`.
 
+Steps 5-7 use the destination collection's tracker state when selecting a
+topic, falling back to the checked-in seed only if the destination has no
+state. Generation checks structure without executing model output. A separate
+job runs the generated tests without secrets; if they fail, the workflow makes
+one fresh generation attempt and tests that output in another secret-free job.
+Only the artifact from a passing test can be published. Both failed attempts
+leave the workflow failed and the tracker unchanged. The retry increases Groq
+usage and cannot guarantee that a generated lesson will pass.
+
 The goal is to learn the underlying concept rather than copy a whole upstream
 project: each dated example explains its learning aim and fundamentals, walks
 through a small implementation, provides exact run/test instructions, and

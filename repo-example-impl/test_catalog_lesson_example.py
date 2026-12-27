@@ -1,4 +1,9 @@
+import io
+import json
 import unittest
+import urllib.error
+from types import SimpleNamespace
+from unittest import mock
 
 import catalog_lesson_example as catalog
 
@@ -69,8 +74,73 @@ class CatalogLessonValidationTests(unittest.TestCase):
         )
         catalog.validate_generated(lesson)
 
-    def test_rejects_non_runnable_lesson(self):
+
+class CatalogGenerationTests(unittest.TestCase):
+    def test_json_validation_failure_retries_with_format_feedback(self):
+        invalid = urllib.error.HTTPError(
+            catalog.GROQ_API, 400, "Bad Request", {},
+            io.BytesIO(b'{"error":{"code":"json_validate_failed"}}'),
+        )
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({
+            "choices": [{"message": {"content": json.dumps(valid_lesson())}}],
+        }).encode()
+        with (
+            mock.patch.dict(catalog.os.environ, {"GROQ_API_KEY_FOR_CODE_EXAMPLES": "test-key"}),
+            mock.patch.object(catalog.time, "sleep"),
+            mock.patch.object(catalog.urllib.request, "urlopen", side_effect=[invalid, response]) as urlopen,
+        ):
+            catalog.request_groq({"id": "topic"}, "architecture-lessons")
+        body = json.loads(urlopen.call_args_list[1].args[0].data)
+        prompt = json.loads(body["messages"][1]["content"])
+        self.assertIn("previous response was invalid JSON", prompt["requirements"][-1])
+
+    def test_prompt_includes_import_policy_and_independent_test_imports(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({
+            "choices": [{"message": {"content": json.dumps(valid_lesson())}}],
+        }).encode()
+        with (
+            mock.patch.dict(catalog.os.environ, {"GROQ_API_KEY_FOR_CODE_EXAMPLES": "test-key"}),
+            mock.patch.object(catalog.urllib.request, "urlopen", return_value=response) as urlopen,
+        ):
+            catalog.request_groq({"id": "topic"}, "platform-lessons")
+        body = json.loads(urlopen.call_args.args[0].data)
+        prompt = json.loads(body["messages"][1]["content"])
+        requirements = " ".join(prompt["requirements"])
+        self.assertIn("imports in the implementation are not available in the tests", requirements)
+        self.assertIn("sys", requirements)
+
+    def test_generation_never_executes_generated_code(self):
         lesson = valid_lesson()
-        lesson["tests"] = lesson["tests"].replace("solve(1), 1", "solve(1), 2")
-        with self.assertRaisesRegex(ValueError, "failed"):
-            catalog.validate_runnable(lesson)
+        lesson["implementation"] += "\nraise RuntimeError('must not run during generation')\n"
+        args = SimpleNamespace(
+            syllabus="syllabus", state="state", collection="ai-lessons",
+            output_dir="output", runtime_retry=False,
+        )
+        with (
+            mock.patch.object(catalog, "load_topics", return_value=[{"id": "topic"}]),
+            mock.patch.object(catalog, "load_state", return_value={"used_topics": []}),
+            mock.patch.object(catalog, "request_groq", return_value=lesson),
+            mock.patch.object(catalog, "write_lesson") as write_lesson,
+        ):
+            catalog.generate(args)
+        write_lesson.assert_called_once_with("output", "ai-lessons", {"id": "topic"}, lesson)
+
+    def test_runtime_retry_preserves_feedback_after_structural_failure(self):
+        invalid = valid_lesson()
+        invalid["tests"] = "import unittest\n"
+        args = SimpleNamespace(
+            syllabus="syllabus", state="state", collection="platform-lessons",
+            output_dir="output", runtime_retry=True,
+        )
+        with (
+            mock.patch.object(catalog, "load_topics", return_value=[{"id": "topic"}]),
+            mock.patch.object(catalog, "load_state", return_value={"used_topics": []}),
+            mock.patch.object(catalog, "request_groq", side_effect=[invalid, valid_lesson()]) as request,
+            mock.patch.object(catalog, "write_lesson"),
+        ):
+            catalog.generate(args)
+        feedback = request.call_args.args[2]
+        self.assertIn("independent runtime tests", feedback)
+        self.assertIn("import the implementation", feedback)

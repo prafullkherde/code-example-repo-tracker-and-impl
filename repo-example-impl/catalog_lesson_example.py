@@ -5,9 +5,6 @@ import ast
 import json
 import os
 import re
-import subprocess
-import sys
-import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -75,13 +72,17 @@ def request_groq(topic, collection, correction=""):
             "The case study must include Problem, Context, Decision, Implementation, Validation, Trade-offs, and Limitations.",
             "The README must include an H2 Video storyboard with H3 Scene 1, Scene 2, and Scene 3; every scene needs Narration, Visual, and Code moment.",
             "The tests must import the implementation from src.example and define unittest.TestCase methods.",
+            "Each Python file must import every standard-library name it uses; imports in the implementation are not available in the tests.",
+            "The tests and implementation must agree on valid and invalid inputs and expected results.",
+            f"Do not import any of these modules: {', '.join(sorted(FORBIDDEN_IMPORTS))}.",
+            "Keep the lesson small so all four complete string values fit in one valid JSON object; do not put extra brackets after a string.",
         ],
     }
     if correction:
         prompt["requirements"].append(
             f"Correct the previous validation failure exactly: {correction}"
         )
-    body = json.dumps({
+    payload = {
         "model": GROQ_MODEL,
         "response_format": {"type": "json_object"},
         "reasoning_effort": "low",
@@ -90,18 +91,18 @@ def request_groq(topic, collection, correction=""):
             {"role": "user", "content": json.dumps(prompt)},
         ],
         "max_completion_tokens": MAX_COMPLETION_TOKENS,
-    }).encode()
-    request = urllib.request.Request(
-        GROQ_API,
-        data=body,
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-            "User-Agent": "daily-code-example-implementation",
-        },
-        method="POST",
-    )
+    }
     for attempt in range(3):
+        request = urllib.request.Request(
+            GROQ_API,
+            data=json.dumps(payload).encode(),
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "User-Agent": "daily-code-example-implementation",
+            },
+            method="POST",
+        )
         try:
             with urllib.request.urlopen(request, timeout=90) as response:
                 result = json.loads(response.read().decode("utf-8"))
@@ -115,8 +116,15 @@ def request_groq(topic, collection, correction=""):
             except (json.JSONDecodeError, AttributeError):
                 error_code = None
             if error_code == "json_validate_failed" and attempt < 2:
+                prompt["requirements"].append(
+                    "The previous response was invalid JSON. Return a compact JSON object "
+                    "with exactly four string values; escape newlines and quotes inside strings."
+                )
+                payload["messages"][1]["content"] = json.dumps(prompt)
                 time.sleep(2)
                 continue
+            if error_code == "json_validate_failed":
+                raise RuntimeError("Groq could not produce valid JSON after retries") from error
             if attempt == 2:
                 raise RuntimeError(
                     f"Groq API returned HTTP {error.code}: {detail[:MAX_ERROR_BYTES]}"
@@ -201,37 +209,6 @@ def validate_generated(generated):
             raise ValueError(f"Generated {key} is empty")
 
 
-def validate_runnable(generated):
-    with tempfile.TemporaryDirectory() as temporary:
-        root = Path(temporary)
-        (root / "src").mkdir()
-        (root / "tests").mkdir()
-        (root / "src/example.py").write_text(generated["implementation"], encoding="utf-8")
-        (root / "tests/__init__.py").write_text("", encoding="utf-8")
-        (root / "tests/test_example.py").write_text(generated["tests"], encoding="utf-8")
-        commands = (
-            ([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"], root),
-            ([sys.executable, "src/example.py"], root),
-        )
-        for command, cwd in commands:
-            try:
-                result = subprocess.run(
-                    command,
-                    cwd=cwd,
-                    capture_output=True,
-                    text=True,
-                    timeout=30,
-                    check=False,
-                )
-            except subprocess.TimeoutExpired as error:
-                raise ValueError(f"Generated lesson timed out running {' '.join(command)}") from error
-            if result.returncode:
-                output = (result.stdout + "\n" + result.stderr).strip()
-                raise ValueError(
-                    f"Generated lesson failed {' '.join(command)}: {output[-2000:]}"
-                )
-
-
 def slug(value):
     value = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
     return value[:80].rstrip("-") or "lesson"
@@ -273,17 +250,20 @@ def generate(args):
     topics = load_topics(args.syllabus)
     state = load_state(args.state)
     topic = choose_topic(topics, state)
-    correction = ""
+    correction = (
+        "A previous generated lesson for this topic failed its independent runtime tests. "
+        "Regenerate it, checking imports, invalid inputs, and consistency of every test."
+        if args.runtime_retry else ""
+    )
     for attempt in range(2):
         generated = request_groq(topic, args.collection, correction)
         try:
             validate_generated(generated)
-            validate_runnable(generated)
             break
         except ValueError as error:
             if attempt == 1:
                 raise ValueError(f"Groq output failed validation after retry: {error}") from error
-            correction = str(error)
+            correction = f"{correction}\n{error}".strip()
     write_lesson(args.output_dir, args.collection, topic, generated)
 
 
@@ -310,6 +290,7 @@ def main():
     parser.add_argument("--state", required=True)
     parser.add_argument("--output-dir", default="generated-catalog-lesson")
     parser.add_argument("--input-dir", default="generated-catalog-lesson")
+    parser.add_argument("--runtime-retry", action="store_true")
     args = parser.parse_args()
     generate(args) if args.command == "generate" else publish(args)
 

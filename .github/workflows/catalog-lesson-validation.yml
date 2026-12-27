@@ -1,0 +1,159 @@
+name: Generate and test catalog lesson
+
+on:
+  workflow_call:
+    inputs:
+      collection:
+        type: string
+        required: true
+      syllabus:
+        type: string
+        required: true
+      seed_state:
+        type: string
+        required: true
+    secrets:
+      GROQ_API_KEY_FOR_CODE_EXAMPLES:
+        required: true
+    outputs:
+      artifact:
+        value: ${{ jobs.select.outputs.artifact }}
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: prafullkherde/code-examples
+          path: code-examples
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Generate lesson
+        env:
+          GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
+          COLLECTION: ${{ inputs.collection }}
+          SYLLABUS: ${{ inputs.syllabus }}
+          SEED_STATE: ${{ inputs.seed_state }}
+        run: |
+          state="code-examples/$COLLECTION/tracker_state.json"
+          if [[ ! -f "$state" ]]; then state="$SEED_STATE"; fi
+          python repo-example-impl/catalog_lesson_example.py generate \
+            --collection "$COLLECTION" --syllabus "$SYLLABUS" \
+            --state "$state" --output-dir generated-lesson
+      - uses: actions/upload-artifact@v7
+        with:
+          name: catalog-lesson-first
+          path: generated-lesson/
+          if-no-files-found: error
+          retention-days: 1
+
+  test:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      outcome: ${{ steps.test.outputs.outcome }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: catalog-lesson-first
+          path: generated-lesson
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Test generated lesson without secrets
+        id: run
+        continue-on-error: true
+        working-directory: generated-lesson
+        run: python -m unittest discover -s tests -v && python src/example.py
+      - name: Record test outcome
+        id: test
+        env:
+          OUTCOME: ${{ steps.run.outcome }}
+        run: echo "outcome=$OUTCOME" >> "$GITHUB_OUTPUT"
+
+  regenerate:
+    needs: test
+    if: needs.test.outputs.outcome == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: prafullkherde/code-examples
+          path: code-examples
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Regenerate after test failure
+        env:
+          GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
+          COLLECTION: ${{ inputs.collection }}
+          SYLLABUS: ${{ inputs.syllabus }}
+          SEED_STATE: ${{ inputs.seed_state }}
+        run: |
+          state="code-examples/$COLLECTION/tracker_state.json"
+          if [[ ! -f "$state" ]]; then state="$SEED_STATE"; fi
+          python repo-example-impl/catalog_lesson_example.py generate \
+            --collection "$COLLECTION" --syllabus "$SYLLABUS" \
+            --state "$state" --output-dir generated-lesson --runtime-retry
+      - uses: actions/upload-artifact@v7
+        with:
+          name: catalog-lesson-retry
+          path: generated-lesson/
+          if-no-files-found: error
+          retention-days: 1
+
+  retest:
+    needs: regenerate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: catalog-lesson-retry
+          path: generated-lesson
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Test regenerated lesson without secrets
+        working-directory: generated-lesson
+        run: python -m unittest discover -s tests -v && python src/example.py
+
+  select:
+    needs: [generate, test, regenerate, retest]
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.select.outputs.artifact }}
+    steps:
+      - name: Select a tested lesson or fail
+        id: select
+        env:
+          GENERATE_RESULT: ${{ needs.generate.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+          TEST_OUTCOME: ${{ needs.test.outputs.outcome }}
+          RETEST_RESULT: ${{ needs.retest.result }}
+        run: |
+          if [[ "$GENERATE_RESULT" == success && "$TEST_RESULT" == success && "$TEST_OUTCOME" == success ]]; then
+            echo "artifact=catalog-lesson-first" >> "$GITHUB_OUTPUT"
+          elif [[ "$TEST_RESULT" == success && "$TEST_OUTCOME" == failure && "$RETEST_RESULT" == success ]]; then
+            echo "artifact=catalog-lesson-retry" >> "$GITHUB_OUTPUT"
+          else
+            echo "No generated lesson passed the secret-free tests." >&2
+            exit 1
+          fi

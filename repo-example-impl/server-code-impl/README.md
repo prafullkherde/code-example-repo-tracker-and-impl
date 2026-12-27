@@ -45,7 +45,9 @@ No external lesson dependencies are installed. Generation uses Groq's
 `openai/gpt-oss-120b` in JSON Object mode, low reasoning effort, and a 3,000
 completion-token ceiling. The code validator enforces the exact file contract;
 transient API failures retry, and 429 responses honor `Retry-After` within a
-bounded window. Configure the repository Actions secrets
+bounded window. Structural validation permits two correction requests,
+retaining earlier validation feedback so a later repair does not overlook
+an earlier error. Configure the repository Actions secrets
 `GROQ_API_KEY_FOR_CODE_EXAMPLES` and `CODE_EXAMPLES_TOKEN` to enable generation
 and publishing. `CODE_EXAMPLES_TOKEN` needs contents-write and pull-request
 access to `prafullkherde/code-examples`; it creates and merges a PR only after
@@ -58,7 +60,9 @@ Generated code is treated as untrusted. Python lessons may use standard-library
 modules, but modules that expose operating-system, filesystem, network,
 process, or interpreter-level capabilities are blocked; `sys` is deliberately
 on that denylist because generated beginner examples do not need interpreter
-or process access. Do not remove the restriction just to make a generated
+or process access. The generation prompt lists the blocked modules, including
+`glob`, and explicitly requires the mental-model text diagram. Do not remove
+the restriction just to make a generated
 lesson pass; first check whether the import is necessary and safe.
 
 A failed generated lesson is not committed or published. The recommended

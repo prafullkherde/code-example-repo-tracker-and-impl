@@ -405,7 +405,9 @@ def build_prompt(candidate, topic, tutorial):
         "dependencies, network "
         "access, file access, subprocesses, "
         "credentials, or hidden setup. Include deterministic tests that test "
-        "the implementation. The README must contain sections titled Problem "
+        "the implementation. Each Python file must import every name it uses; "
+        "test imports are independent of implementation imports. "
+        "The README must contain sections titled Problem "
         "to solve, Learning aim, Fundamentals, Mental model, How the code works, "
         "Code map, Evidence and sources, Video storyboard, Requirements, "
         "Run the example, Run the tests, Expected result, "
@@ -415,8 +417,9 @@ def build_prompt(candidate, topic, tutorial):
         "a short text diagram using input -> concept -> result. Code map must "
         "link to the implementation and tests. Evidence and sources must list "
         "the supplied roadmap/project URLs and explain which problem or solution "
-        "claim each supports. Video storyboard must contain 3-5 short scenes, "
-        "each with narration, visual/text prompt, and code moment. Use safe, benign examples only; "
+        "claim each supports. Video storyboard must contain at least three "
+        "H3 headings '### Scene 1', '### Scene 2', and '### Scene 3', "
+        "each with Narration, Visual, and Code moment. Use safe, benign examples only; "
         "do not create security tools, credential attacks, exploitation, "
         "malware, bypasses, or offensive network techniques."
     )
@@ -425,7 +428,9 @@ def build_prompt(candidate, topic, tutorial):
             " Use Python 3.12 and only the standard library. Return exactly "
             "README.md, src/example.py, tests/__init__.py, and "
             "tests/test_example.py. Tests must use unittest and import "
-            "src.example. The run command is python src/example.py and the "
+            "src.example. Do not import these modules: "
+            + ", ".join(sorted(PYTHON_FORBIDDEN_IMPORTS))
+            + ". The run command is python src/example.py and the "
             "test command is python -m unittest discover -s tests -v."
         )
     else:
@@ -617,7 +622,7 @@ def request_groq(
     system, user = build_prompt(candidate, topic, tutorial)
     if validation_feedback:
         system += (
-            f"\nYour previous output failed validation: {validation_feedback[:500]}. "
+            f"\nPrevious outputs failed validation: {validation_feedback[-1000:]}. "
             "Return a complete corrected JSON object, not a patch. Preserve every "
             "required file and heading. If the failure mentions a disallowed "
             "import, remove it entirely; never use importlib, os, pathlib, sys, "
@@ -689,16 +694,17 @@ def request_groq(
         generated = json.loads(content)
         return validate_generated_files(language, generated)
     except (KeyError, IndexError, TypeError, json.JSONDecodeError, ValueError) as error:
-        if output_retry:
-            raise ValueError(f"Groq output failed validation after retry: {error}") from error
+        if output_retry >= 2:
+            raise ValueError(f"Groq output failed validation after retries: {error}") from error
+        feedback = "\n".join(filter(None, (validation_feedback, str(error))))
         return request_groq(
             language,
             candidate,
             topic,
             tutorial,
             api_key,
-            output_retry=1,
-            validation_feedback=str(error),
+            output_retry=output_retry + 1,
+            validation_feedback=feedback,
         )
 
 
