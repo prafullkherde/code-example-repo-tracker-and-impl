@@ -26,8 +26,8 @@ This repository contains learning-workflow subprojects:
 1. **`repo-example-impl/ui-code-impl/`** tracks a focused Angular/React
    syllabus and generates tested TypeScript lessons for UI architecture,
    reactivity, state, testing, tooling, APIs, web standards, and delivery.
-   The lessons are published through Step 4 in the `examples/` AI and other examples
-   collection.
+   The lessons are published through Step 4 in the canonical `ui-lessons/`
+   collection in the destination repository.
 2. **`repo-example-impl/server-code-impl/`** independently selects unused Java or
    Python syllabus topics and relevant project references, then creates one
    tested lesson per successful run. Server-code lessons explicitly identify
@@ -38,7 +38,8 @@ This repository contains learning-workflow subprojects:
 4. **`repo-example-impl/`** reads the latest finder report and creates original,
    documented, tested Python lessons from its unique candidates in the separate
    [`prafullkherde/code-examples`](https://github.com/prafullkherde/code-examples)
-   repository. These are published last under `examples/` as AI and other examples.
+   repository. These are published last under the canonical `examples/` AI and
+   other examples collection.
    The planned AI-focused coverage catalog is maintained in
    `repo-example-impl/ai-code-impl/`.
 
@@ -154,6 +155,10 @@ and saves finder state in `repo-finder/tracker_state.json`.
 | `prafullkherde/code-examples` | Separate destination repository for AI and other examples under `examples/` and server-code lessons under `roadmap-lessons/` |
 
 Audit status and remediation history are recorded in [AUDIT.md](AUDIT.md).
+
+The destination repository is migrating older dated UI lessons out of
+`examples/` into track-specific directories. See
+[`MIGRATION.md`](MIGRATION.md) for the path policy and lesson-status labels.
 
 ## Contributing
 
