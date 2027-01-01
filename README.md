@@ -1,6 +1,27 @@
 # Daily Code Example Learning Project
 
-This repository contains four learning-workflow subprojects:
+[![Repository CI](https://github.com/prafullkherde/code-example-repo-tracker-and-impl/actions/workflows/repository-ci.yml/badge.svg)](https://github.com/prafullkherde/code-example-repo-tracker-and-impl/actions/workflows/repository-ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+This project is an automated learning laboratory: it discovers focused
+repositories, generates small lessons, validates them without secrets, and
+publishes successful examples through pull requests.
+
+## Project status
+
+- Pull requests run repository CI across the finder, generator, server-code,
+  and UI-code test suites.
+- Steps 1-7 are active scheduled or manually triggered workflows for discovery
+  and lesson generation.
+- Lesson generation is incremental. A syllabus entry describes planned
+  coverage; it is not evidence that every topic has already been implemented.
+- Some lessons are deliberately conceptual models that use framework-free
+  TypeScript or Python so they can run quickly and safely in CI. They must not
+  be presented as complete Angular, React, cloud, or production deployments.
+- Real framework applications and deployment exercises belong in explicitly
+  labeled capstones.
+
+This repository contains learning-workflow subprojects:
 
 1. **`repo-example-impl/ui-code-impl/`** tracks a focused Angular/React
    syllabus and generates tested TypeScript lessons for UI architecture,
@@ -133,3 +154,16 @@ and saves finder state in `repo-finder/tracker_state.json`.
 | `prafullkherde/code-examples` | Separate destination repository for AI and other examples under `examples/` and server-code lessons under `roadmap-lessons/` |
 
 Audit status and remediation history are recorded in [AUDIT.md](AUDIT.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local checks, lesson expectations,
+and the pull-request workflow. Issues and lesson suggestions are welcome,
+especially when they identify a concrete framework behavior or runnable
+capstone that the current catalog does not cover.
+
+## License
+
+This repository is licensed under the [MIT License](LICENSE). Discovered
+upstream repositories and their source files may have separate licenses;
+their provenance and licensing status must be verified before reuse.
