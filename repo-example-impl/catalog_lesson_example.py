@@ -68,7 +68,7 @@ def request_groq(topic, collection, correction=""):
             "Use fixture data; do not use network, filesystem, subprocesses, secrets, or model calls.",
             "Return one compact JSON object with exactly these keys: readme, implementation, tests, case_study. Values must be only the file contents, never a filename prefix or Markdown code fence.",
             "The implementation must expose a focused public function, include a small if __name__ == '__main__' demonstration, and the tests must use unittest.",
-            "The README must use exact H2 headings: Problem to solve, Mental model, Code map, Run, Validation, Trade-offs, Limitations, and Video storyboard. Video storyboard must have exact H3 headings Scene 1, Scene 2, Scene 3, each with Narration, Visual, and Code moment.",
+            "The README must use these exact H2 headings on separate lines: Problem to solve, Mental model, Code map, Run, Validation, Trade-offs, Limitations, and Video storyboard. Never omit or rename any heading. Video storyboard must have exact H3 headings Scene 1, Scene 2, Scene 3, each with Narration, Visual, and Code moment.",
             "The case study must include Problem, Context, Decision, Implementation, Validation, Trade-offs, and Limitations.",
             "The README must include an H2 Video storyboard with H3 Scene 1, Scene 2, and Scene 3; every scene needs Narration, Visual, and Code moment.",
             "The tests must import the implementation from src.example and define unittest.TestCase methods.",
@@ -255,13 +255,13 @@ def generate(args):
         "Regenerate it, checking imports, invalid inputs, and consistency of every test."
         if args.runtime_retry else ""
     )
-    for attempt in range(2):
+    for attempt in range(3):
         generated = request_groq(topic, args.collection, correction)
         try:
             validate_generated(generated)
             break
         except ValueError as error:
-            if attempt == 1:
+            if attempt == 2:
                 raise ValueError(f"Groq output failed validation after retry: {error}") from error
             correction = f"{correction}\n{error}".strip()
     write_lesson(args.output_dir, args.collection, topic, generated)
