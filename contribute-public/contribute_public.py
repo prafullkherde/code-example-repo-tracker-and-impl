@@ -122,10 +122,14 @@ def parse_patch_paths(patch: str) -> list:
     return entries
 
 
-def verify_patch(target: dict, patch: str, label: str) -> list:
+def verify_patch(target: dict, patch: str, label: str,
+                 check_blocked: bool = True) -> list:
     """Return a list of violations for `patch` against the target policy.
 
-    Empty list means the patch is within policy.
+    Empty list means the patch is within policy. `check_blocked=False` is
+    used for the oracle's own test patch: blocked_path_patterns exist to
+    keep the FIX away from test/spec files, but the oracle's whole job is
+    to add one new test file, so those patterns must not apply to it.
     """
     violations = []
     paths = parse_patch_paths(patch)
@@ -137,11 +141,12 @@ def verify_patch(target: dict, patch: str, label: str) -> list:
     if total_lines > limits["max_lines"]:
         violations.append(
             f"{label}: changes {total_lines} lines, limit is {limits['max_lines']}")
-    for path, _, _ in paths:
-        for pattern in target["blocked_path_patterns"]:
-            if re.search(pattern, path):
-                violations.append(
-                    f"{label}: touches blocked path {path} (pattern {pattern})")
+    if check_blocked:
+        for path, _, _ in paths:
+            for pattern in target["blocked_path_patterns"]:
+                if re.search(pattern, path):
+                    violations.append(
+                        f"{label}: touches blocked path {path} (pattern {pattern})")
     return violations
 
 
@@ -384,14 +389,21 @@ def run_oracle(args) -> None:
                 "expected_symptom"):
         if not oracle.get(key):
             raise RuntimeError(f"oracle output missing key {key!r}")
-    violations = verify_patch(target, oracle["test_patch"], "test patch")
+    violations = verify_patch(target, oracle["test_patch"], "test patch",
+                              check_blocked=False)
+    # the oracle may add ONLY the test file it declared, never anything else
+    touched = [path for path, _, _ in parse_patch_paths(oracle["test_patch"])]
+    if touched != [oracle["test_path"]]:
+        violations.append(
+            "test patch must add only the declared test file, got: "
+            + ", ".join(touched))
     if violations:
         raise RuntimeError("oracle test patch violates policy: "
                            + "; ".join(violations))
     run_dir = Path(args.output)
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "issue.json").write_text(
-        json.dumps({"title": issue["title"], "html_url": url,
+        json.dumps({"title": issue["title"], "html_url": issue["html_url"],
                     "body": issue.get("body") or ""}, indent=2),
         encoding="utf-8")
     (run_dir / "rca.md").write_text(

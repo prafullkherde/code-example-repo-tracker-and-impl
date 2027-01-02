@@ -163,6 +163,82 @@ class TestPrompts(unittest.TestCase):
             cp.fetch_issue("https://github.com/a/b/pull/1", token=None)
 
 
+class TestOracleCommand(unittest.TestCase):
+    """Regression: run_oracle end to end with mocked network + model."""
+
+    def test_run_oracle_writes_run_dir(self):
+        import shutil
+        work = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, work, ignore_errors=True)
+        out = work / "run"
+
+        issue = {"title": "Bug", "html_url": "https://github.com/a/b/issues/1",
+                 "body": "add is wrong"}
+        oracle = {"feasible": True, "rca_symptom": "s", "rca_cause": "c",
+                  "rca_offending_line": "src/add.ts", "rca_blast_radius": "r",
+                  "test_path": "src/add.spec.ts", "expected_symptom": "s",
+                  "test_patch": GOOD_TEST_PATCH}
+        orig_fetch, orig_chat = cp.fetch_issue, cp.groq_chat
+        cp.fetch_issue = lambda url, token: dict(issue)
+        cp.groq_chat = lambda messages, api_key: json.dumps(oracle)
+        try:
+            args = type("A", (), {"targets": str(HERE / "targets.json"),
+                                  "target": "optimus-ui",
+                                  "issue_url": issue["html_url"],
+                                  "output": str(out)})()
+            cp.run_oracle(args)
+        finally:
+            cp.fetch_issue, cp.groq_chat = orig_fetch, orig_chat
+        saved_issue = json.loads((out / "issue.json").read_text())
+        self.assertEqual(saved_issue["html_url"], issue["html_url"])
+        self.assertEqual((out / "test.patch").read_text(), GOOD_TEST_PATCH)
+        self.assertIn("# RCA:", (out / "rca.md").read_text())
+
+    def test_oracle_test_patch_may_touch_spec_files_but_only_one(self):
+        # blocked-path patterns target the FIX; the oracle must be allowed
+        # to add its .spec.ts test file...
+        self.assertEqual(
+            cp.verify_patch(OPTIMUS, GOOD_TEST_PATCH, "test patch",
+                           check_blocked=False), [])
+        # ...but never more than the one declared test file.
+        orig_fetch, orig_chat = cp.fetch_issue, cp.groq_chat
+        issue = {"title": "t", "html_url": "https://github.com/a/b/issues/1",
+                 "body": "b"}
+        oracle = {"feasible": True, "rca_symptom": "s", "rca_cause": "c",
+                  "rca_offending_line": "src/add.ts", "rca_blast_radius": "r",
+                  "test_path": "src/add.spec.ts", "expected_symptom": "s",
+                  "test_patch": GOOD_TEST_PATCH + GOOD_FIX_PATCH}
+        cp.fetch_issue = lambda url, token: dict(issue)
+        cp.groq_chat = lambda messages, api_key: json.dumps(oracle)
+        try:
+            args = type("A", (), {"targets": str(HERE / "targets.json"),
+                                  "target": "optimus-ui",
+                                  "issue_url": issue["html_url"],
+                                  "output": "unused"})()
+            with self.assertRaises(RuntimeError) as caught:
+                cp.run_oracle(args)
+            self.assertIn("only the declared test file", str(caught.exception))
+        finally:
+            cp.fetch_issue, cp.groq_chat = orig_fetch, orig_chat
+
+    def test_run_oracle_stops_on_infeasible(self):
+        issue = {"title": "t", "html_url": "https://github.com/a/b/issues/1",
+                 "body": "b"}
+        orig_fetch, orig_chat = cp.fetch_issue, cp.groq_chat
+        cp.fetch_issue = lambda url, token: dict(issue)
+        cp.groq_chat = lambda messages, api_key: json.dumps(
+            {"feasible": False, "rca_cause": "vague"})
+        try:
+            args = type("A", (), {"targets": str(HERE / "targets.json"),
+                                  "target": "optimus-ui",
+                                  "issue_url": issue["html_url"],
+                                  "output": "unused"})()
+            with self.assertRaises(RuntimeError):
+                cp.run_oracle(args)
+        finally:
+            cp.fetch_issue, cp.groq_chat = orig_fetch, orig_chat
+
+
 class TestOracleGateEndToEnd(unittest.TestCase):
     """Run oracle_gate.sh against a real throwaway git repository."""
 
