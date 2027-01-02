@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "targets": [
+    {
+      "id": "optimus-ui",
+      "repository": "openng-org/optimus-ui",
+      "enabled": true,
+      "policy": {
+        "ai_disclosure_in_pr_body": true,
+        "ai_coauthor_trailers_forbidden": true,
+        "max_open_prs": 2,
+        "notes": "CONTRIBUTING.md asks for focused changes, tests, lint, and Conventional Commits. Commitlint rejects AI Co-authored-by trailers: commit as yourself and disclose AI assistance in the PR body. If maintainers object to AI-assisted PRs, disable this target."
+      },
+      "setup_commands": [
+        "pnpm install",
+        "pnpm run build:optimus-ui",
+        "pnpm exec playwright install chromium"
+      ],
+      "test_command": [
+        "pnpm",
+        "--filter",
+        "@openng/optimus-ui",
+        "test:unit",
+        "--include={spec}"
+      ],
+      "lint_command": ["pnpm", "run", "lint"],
+      "diff_limits": {
+        "max_files": 3,
+        "max_lines": 100
+      },
+      "blocked_path_patterns": [
+        "\\.spec\\.ts$",
+        "\\.test\\.ts$",
+        "^package\\.json$",
+        "^pnpm-lock\\.yaml$"
+      ]
+    }
+  ]
+}

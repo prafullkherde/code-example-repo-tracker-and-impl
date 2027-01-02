@@ -15,6 +15,13 @@ cd ../repo-example-impl && python -m unittest -v
 cd server-code-impl && python -m unittest -v
 ```
 
+For the Step 8 external-contribution pipeline:
+
+```bash
+cd contribute-public
+python -m unittest -v
+```
+
 For UI workflow changes:
 
 ```bash

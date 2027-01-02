@@ -27,3 +27,6 @@ jobs:
       - name: Run UI lesson tests
         working-directory: repo-example-impl/ui-code-impl
         run: python -m unittest -v
+      - name: Run contribute-public tests
+        working-directory: contribute-public
+        run: python -m unittest -v

@@ -108,6 +108,12 @@ Steps 2–7 share the `groq-lesson-generation` concurrency
 group, so only one Groq-backed lesson generation can run at a time. Step 1
 does not consume Groq and remains independent.
 
+Step 8 (contribute-public) runs its no-secret scout on weekdays at 04:30
+UTC and lists candidate upstream issues in the job summary. The
+contribution path is dispatched manually with a chosen issue URL and ends
+with an evidence bundle for human review; it never opens a pull request
+itself. See [`contribute-public/README.md`](contribute-public/README.md).
+
 To run the offline tests locally, no keys or extra packages are needed:
 
 ```bash
@@ -151,6 +157,8 @@ and saves finder state in `repo-finder/tracker_state.json`.
 | `.github/workflows/daily-ai-lesson-implementation.yml` | Daily/manual Step 5 workflow for AI lessons |
 | `.github/workflows/daily-architecture-lesson-implementation.yml` | Daily/manual Step 6 workflow for architecture lessons |
 | `.github/workflows/daily-platform-lesson-implementation.yml` | Daily/manual Step 7 workflow for Docker/Kubernetes platform lessons |
+| `contribute-public/` | Step 8 external-contribution pipeline: scout, oracle test, RCA, policy-checked fix, red→green gate, adversarial review, and a human-only PR gate |
+| `.github/workflows/contribute-public.yml` | Daily scout plus manual-issue dispatch for the Step 8 external contribution pipeline; it never opens a PR itself |
 | `repo-example-impl/catalog_lesson_example.py` | Shared safe Python generator for AI, architecture, and platform catalogs |
 | `prafullkherde/code-examples` | Separate destination repository for AI and other examples under `examples/` and server-code lessons under `roadmap-lessons/` |
 
