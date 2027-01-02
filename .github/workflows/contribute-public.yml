@@ -1,0 +1,281 @@
+name: Step 8 - Contribute Public
+
+# External contribution pipeline with human review. Never opens a PR:
+# the human reviews the evidence bundle and opens the PR from their fork.
+#
+# scout        (no secrets, no target code) top candidates -> job summary
+# oracle       (LLM key, no target code) independent failing test + RCA
+# reproduce    (no secrets, runs target code) test must fail for the
+#              reported reason before any fix is generated
+# fix          (LLM key, no target code) minimal fix patch, policy-checked
+# gate         (no secrets, runs target code) red -> green + lint
+# review       (LLM key, no target code) adversarial second-model review
+# report       evidence bundle artifact for human review
+
+on:
+  schedule:
+    - cron: "30 4 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      issue_url:
+        description: "Target issue URL from a scout report (empty = scout only)"
+        required: false
+        default: ""
+      target_id:
+        description: "Target id from contribute-public/targets.json"
+        required: false
+        default: "optimus-ui"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contribute-public
+  cancel-in-progress: false
+
+jobs:
+  scout:
+    if: github.event_name == 'schedule' || inputs.issue_url == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Run offline tests first
+        working-directory: contribute-public
+        run: python -m unittest -v
+      - name: Scout candidate issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python contribute-public/contribute_public.py scout \
+            --target "${{ inputs.target_id || 'optimus-ui' }}" \
+            --output reports/contribute
+          cat reports/contribute/contribute-scout-*.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v9
+        with:
+          name: contribute-scout
+          path: reports/contribute/
+          retention-days: 14
+
+  oracle:
+    if: inputs.issue_url != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Draft oracle test and RCA
+        env:
+          GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python contribute-public/contribute_public.py oracle \
+            --target "${{ inputs.target_id }}" \
+            --issue-url "${{ inputs.issue_url }}" \
+            --output run
+          cat run/rca.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v9
+        with:
+          name: contribute-run-oracle
+          path: run/
+          retention-days: 14
+
+  reproduce:
+    if: inputs.issue_url != ''
+    needs: oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: contribute-run-oracle
+          path: run
+      - name: Clone target repository (public, no credentials)
+        run: |
+          repo="$(jq -r '.repository' contribute-public/targets.json)"
+          git clone --quiet "https://github.com/$repo.git" target
+      - name: Target setup (commands from reviewed targets.json)
+        working-directory: target
+        run: |
+          jq -r '.setup_commands[]' "$GITHUB_WORKSPACE/contribute-public/targets.json" | while IFS= read -r cmd; do
+            echo "> $cmd"
+            eval "$cmd"
+          done
+      - name: Record base SHA and build fix context bundle
+        run: |
+          python contribute-public/contribute_public.py context \
+            --repo target --output run
+      - name: Oracle test must fail for the reported reason
+        working-directory: target
+        run: |
+          spec="$(jq -r '.test_path' "$GITHUB_WORKSPACE/run/oracle.json")"
+          symptom="$(jq -r '.expected_symptom' "$GITHUB_WORKSPACE/run/oracle.json")"
+          git apply --index "$GITHUB_WORKSPACE/run/test.patch"
+          mapfile -t cmd < <(jq -r --arg t "${{ inputs.target_id }}" \
+            '.targets[] | select(.id == $t) | .test_command[]' \
+            "$GITHUB_WORKSPACE/contribute-public/targets.json")
+          for i in "${!cmd[@]}"; do cmd[$i]=${cmd[$i]//\{spec\}/$spec}; done
+          if out=$("${cmd[@]}" 2>&1); then
+            echo "REPRODUCE STOP: oracle test passes without a fix"; exit 1
+          fi
+          echo "$out"
+          if ! grep -qF -- "$symptom" <<<"$out"; then
+            echo "REPRODUCE STOP: test failed for a different reason than '$symptom'"; exit 1
+          fi
+          echo "Reproduced: oracle test fails with the reported symptom."
+      - uses: actions/upload-artifact@v9
+        with:
+          name: contribute-run-reproduce
+          path: run/
+          retention-days: 14
+
+  fix:
+    if: inputs.issue_url != ''
+    needs: reproduce
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: contribute-run-reproduce
+          path: run
+      - name: Draft fix patch (LLM sees context bundle, not the repo)
+        env:
+          GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
+        run: |
+          python contribute-public/contribute_public.py fix \
+            --target "${{ inputs.target_id }}" --input run
+      - uses: actions/upload-artifact@v9
+        with:
+          name: contribute-run-fix
+          path: run/
+          retention-days: 14
+
+  gate:
+    if: inputs.issue_url != ''
+    needs: fix
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: contribute-run-fix
+          path: run
+      - name: Clone target repository (public, no credentials)
+        run: |
+          repo="$(jq -r '.repository' contribute-public/targets.json)"
+          git clone --quiet "https://github.com/$repo.git" target
+      - name: Target setup (commands from reviewed targets.json)
+        working-directory: target
+        run: |
+          jq -r '.setup_commands[]' "$GITHUB_WORKSPACE/contribute-public/targets.json" | while IFS= read -r cmd; do
+            echo "> $cmd"
+            eval "$cmd"
+          done
+      - name: Red -> green oracle gate
+        working-directory: target
+        run: |
+          spec="$(jq -r '.test_path' "$GITHUB_WORKSPACE/run/oracle.json")"
+          symptom="$(jq -r '.expected_symptom' "$GITHUB_WORKSPACE/run/oracle.json")"
+          mapfile -t cmd < <(jq -r --arg t "${{ inputs.target_id }}" \
+            '.targets[] | select(.id == $t) | .test_command[]' \
+            "$GITHUB_WORKSPACE/contribute-public/targets.json")
+          for i in "${!cmd[@]}"; do cmd[$i]=${cmd[$i]//\{spec\}/$spec}; done
+          bash "$GITHUB_WORKSPACE/contribute-public/oracle_gate.sh" \
+            "$(cat "$GITHUB_WORKSPACE/run/base_sha.txt")" \
+            "$GITHUB_WORKSPACE/run/test.patch" \
+            "$GITHUB_WORKSPACE/run/fix.patch" \
+            "$symptom" "${cmd[@]}" 2>&1 | tee "$GITHUB_WORKSPACE/run/gate.log"
+      - name: Target lint (commands from reviewed targets.json)
+        working-directory: target
+        run: |
+          git apply --index "$GITHUB_WORKSPACE/run/fix.patch"
+          git apply --index "$GITHUB_WORKSPACE/run/test.patch"
+          mapfile -t lint < <(jq -r --arg t "${{ inputs.target_id }}" \
+            '.targets[] | select(.id == $t) | .lint_command[]' \
+            "$GITHUB_WORKSPACE/contribute-public/targets.json")
+          "${lint[@]}"
+      - uses: actions/upload-artifact@v9
+        with:
+          name: contribute-run-gate
+          path: run/
+          retention-days: 14
+
+  review:
+    if: inputs.issue_url != ''
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: contribute-run-gate
+          path: run
+      - name: Adversarial review by a second model
+        env:
+          GROQ_API_KEY_FOR_CODE_EXAMPLES: ${{ secrets.GROQ_API_KEY_FOR_CODE_EXAMPLES }}
+        run: |
+          python contribute-public/contribute_public.py review \
+            --target "${{ inputs.target_id }}" --input run
+      - uses: actions/upload-artifact@v9
+        with:
+          name: contribute-run-review
+          path: run/
+          retention-days: 14
+
+  report:
+    if: inputs.issue_url != ''
+    needs: review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: contribute-run-review
+          path: run
+      - name: Assemble human-review evidence bundle
+        run: python contribute-public/contribute_public.py report --input run
+      - name: Human review gate
+        run: |
+          cat run/evidence.md >> "$GITHUB_STEP_SUMMARY"
+          echo "Pipeline complete. NO PR was opened." >> "$GITHUB_STEP_SUMMARY"
+          echo "You must review evidence.md, apply the patches to your fork," >> "$GITHUB_STEP_SUMMARY"
+          echo "run the target's full tests yourself, and open the PR by hand." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v9
+        with:
+          name: contribution-evidence
+          path: run/
+          retention-days: 30
